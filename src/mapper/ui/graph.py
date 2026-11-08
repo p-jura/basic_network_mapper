@@ -47,6 +47,9 @@ def project(graph, query='', vlan='all', expand=False):
     for nid in sorted(shown):
         n = nodes[nid]
         label = ', '.join(n.get('names') or n.get('ips') or n.get('macs') or []) or n.get('label', n['kind'])
+        if n['kind']=='local_interface':label='Ten komputer · '+', '.join(n.get('ips',[]))
+        elif n['kind']=='segment':label='Sieć lokalna · '+str(n.get('label','')).split(':',1)[-1]+' · VLAN nieustalony'
+        elif n.get('gateway_by_route'):label='Brama domyślna · '+label
         memberships = sorted(by_vlan.get(nid, set()))
         result.append({'data': {'id': nid, 'label': label, 'kind': n['kind'], 'gateway': 1 if n.get('gateway_by_route') else 0, 'color': COLORS[memberships[0] % len(COLORS)] if len(memberships) == 1 else '#728497'},
                        'classes': 'context' if nid not in chosen else ''})
@@ -77,8 +80,9 @@ def details(graph, ident):
             return {'IP': node.get('ips', []), 'MAC': node.get('macs', []), 'Nazwa': node.get('names', []),
                     'Rola według dowodów': node['kind'], 'Producent': 'nieustalony',
                     **({'MAC zgłaszane w cache dla własnego IP (niezweryfikowane)': node['neighbor_mac_claims'],
-                        'Ograniczenie': 'Cache nie potwierdza MAC lokalnej karty; możliwy konflikt IP.'}
+                        'Ograniczenie': 'Sam wpis ARP nie potwierdza MAC lokalnej karty ani konfliktu IP. Sprawdź dostępne dowody.'}
                        if node.get('neighbor_mac_claims') else {}),
+                    **({'Informacja o bramie':'Brama domyślna według ustawień tego komputera; nie dowodzi bezpośredniego kabla do hostów.'} if node.get('gateway_by_route') else {}),
                     'Ostatnia obserwacja': node.get('last_seen'), 'Świeża obecność': node.get('fresh_presence'),
                     'Przypisania switch / port / VLAN': assignments or 'nieustalone',
                     'Dowody i ograniczenia': node}
@@ -87,6 +91,7 @@ def details(graph, ident):
 
 STYLES = [
     {'selector': 'node', 'style': {'label': 'data(label)', 'background-color': 'data(color)', 'color': '#dce7ee', 'text-background-color': '#122130', 'text-background-opacity': .9, 'text-background-padding': 3, 'font-size': 11, 'width': 30, 'height': 30}},
+    {'selector': 'node[kind="local_interface"]', 'style': {'background-color':'#68b7a2','width':38,'height':38}},
     {'selector': 'node[kind="collection_endpoint"]', 'style': {'shape': 'round-rectangle', 'width': 45}},
     {'selector': 'node[kind="gateway_candidate"], node[gateway=1]', 'style': {'shape': 'triangle'}},
     {'selector': 'node[kind="segment"]', 'style': {'shape': 'diamond', 'background-color': '#b89752'}},

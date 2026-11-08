@@ -32,100 +32,45 @@ def preview_text(plan, env):
     lines = []
     b = plan.get('basic')
     if b:
-        lines += [f"Interfejs: {b['interface']}", f"Źródło IPv4: {b['source_ip']} / {b['netmask']}",
+        lines += [f"Połączenie: {b['interface']}", f"Źródło IPv4: {b['source_ip']} / {b['netmask']}",
                   f"Brama według tras: {b.get('gateway') or 'nieustalona'}", f"Zakres: {b['cidr']} · celów: {b['targets']}",
-                  f"Tempo: {b['rate']}/s · równolegle: {b['parallel']} · limit: {b['timeout']} s"]
-    lines.append('Seedy: ' + (', '.join(t['ip'] + ':' + str(t['port']) for t in plan['targets']) or 'brak'))
-    lines.append('Dozwolone zakresy zarządzania: ' + (', '.join(plan['allowed_ranges']) or 'brak'))
+                  f"Tempo: {b['rate']}/s · równocześnie: {b['parallel']} · budżet: {b['timeout']} s"]
     if plan['targets']:
+        lines.append('Urządzenia: ' + ', '.join(t['ip']+' · port usługi '+str(t['port'])+' · profil '+t['profile_id'] for t in plan['targets']))
+        lines.append('Dozwolone zakresy zarządzania: '+(', '.join(plan['allowed_ranges']) or 'brak'))
         limits = plan['limits']
-        lines.append(f"Odczyty równolegle: {limits['parallel']} (SSH {limits['ssh_parallel']}) · limit cyklu {limits['cycle_timeout']} s")
+        lines.append(f"Równoczesne odczyty: {limits['parallel']} (SSH {limits['ssh_parallel']}) · budżet cyklu {limits['cycle_timeout']} s")
     if plan['recursive']:
-        lines.append(f"LLDP: do {plan['limits']['recursion_devices']} urządzeń / {plan['limits']['recursion_depth']} przejść")
+        lines.append(f"Sąsiedzi LLDP: do {plan['limits']['recursion_devices']} urządzeń / {plan['limits']['recursion_depth']} przejść")
     for name, present in env.items():
-        lines.append(f"ENV {name}: {'dostępna' if present else 'BRAK'}")
-    lines.append('Podgląd nie wysłał sond. Start dotyczy wskazanego zakresu.')
+        lines.append(f"Wymagana zmienna ENV {name}: {'dostępna' if present else 'BRAK — przygotuj przed uruchomieniem aplikacji'}")
+    lines.append('Podgląd nie wysłał sond ani zapytań SNMP/SSH. Start wykona wyłącznie ten plan.')
     return '\n'.join(lines)
 
 
 def create_panel(control, assets):
-    from dash import Dash, dcc, html, Input, Output, State, ctx, no_update
+    from dash import Dash, dcc, html, Input, Output, State, ctx, no_update, ClientsideFunction
     import dash_cytoscape as cyto
     cyto.load_extra_layouts()  # Bundled SVG renderer; no CDN.
     app = Dash(__name__, assets_folder=str(assets), serve_locally=True, title='Mapper sieci', update_title=None)
-    def button(label, ident, **kwargs):
-        return html.Button(label, id=ident, n_clicks=0, **kwargs)
-    app.layout = html.Div([
-        dcc.Store(id='interface-facts'), dcc.Store(id='form-project'), dcc.Store(id='view-ref'), dcc.Store(id='job-ref'), dcc.Store(id='approval'),
-        dcc.Interval(id='poll', interval=1000), dcc.Download(id='download'),
-        html.Header([html.Div([html.Span('FL / MAPPER', className='brand'), html.H1('Mapa Twojej sieci'),
-                    html.P('Lokalne odkrywanie IPv4 · topologia oparta na dowodach')]),
-                    html.Div('OFFLINE — kolektory zablokowane' if control.offline else 'TRYB LOKALNY · start ręczny', className='badge')]),
-        html.Section([
-            html.Div([html.Label('Projekt'), dcc.Dropdown(id='project', options=projects(control.root), placeholder='Wybierz projekt', clearable=False)]),
-            dcc.Input(id='new-name', placeholder='Nazwa nowego projektu', maxLength=128),
-            button('Utwórz', 'create'), button('Demo offline', 'demo'), button('Odśwież listę', 'refresh-projects'),
-            dcc.Upload(id='upload', children=button('Importuj snapshot JSON', 'upload-label'), multiple=False, accept='.json'),
-        ], className='project-bar'),
-        html.Div(id='message', role='status', className='message'),
-        html.Main([
-            html.Aside([
-                html.H2('Odkrywanie'),
-                html.P('Wybierz interfejs i zakres. Start panelu nie wysyła sond.'),
-                button('Odczytaj lokalne interfejsy', 'interfaces', disabled=control.offline),
-                dcc.Dropdown(id='interface', placeholder='Interfejs IPv4'),
-                dcc.Input(id='cidr', placeholder='Zakres CIDR, np. 192.0.2.0/24', type='text', debounce=True),
-                html.Div(id='interface-info', className='muted'),
-                html.Details([html.Summary('Seedy i profile — opcjonalnie'),
-                    html.Label('Seedy JSON'), dcc.Textarea(id='seeds', value='[]'),
-                    html.Label('Profile JSON — tylko nazwy zmiennych ENV'), dcc.Textarea(id='profiles', value='{}'),
-                    html.Label('Dozwolone zakresy zarządzania JSON'), dcc.Textarea(id='ranges', value='[]'),
-                    dcc.Checklist(id='recursive', options=[{'label': 'Rekurencja LLDP w dozwolonym zakresie', 'value': 'yes'}], value=[]),
-                    dcc.Input(id='recursive-profile', placeholder='Identyfikator profilu LLDP'),
-                    html.P('SNMP2: community_env. SNMP3: user_env, auth_key_env, priv_key_env. SSH: user_env, known_hosts; platforma cisco_ios. Wartości sekretów ustaw przed startem procesu.', className='muted')]),
-                html.Details([html.Summary('Budżety pracy'), dcc.Textarea(id='limits', value='{}')]),
-                button('Zapisz konfigurację', 'save'),
-                button('Pokaż zakres — bez sond', 'prepare', disabled=control.offline),
-                html.Pre(id='preview', children='Najpierw przygotuj i sprawdź zakres.', className='preview'),
-                dcc.Checklist(id='repeat', options=[{'label': 'Powtarzaj ten plan po zakończeniu cyklu', 'value': 'yes'}], value=[]),
-                html.Label('Interwał od zakończenia zadania (minuty)'), dcc.Input(id='minutes', type='number', min=1, max=10080, value=15),
-                button('Odkryj wskazany zakres', 'start', disabled=control.offline, className='primary'),
-                button('Anuluj aktywny cykl', 'cancel'), button('Zatrzymaj odświeżanie', 'disarm'),
-                html.Pre(id='status', className='status')
-            ], className='settings'),
-            html.Section([
-                html.Div([html.H2('Topologia'), html.Span(id='snapshot-meta', className='muted')], className='map-heading'),
-                html.Div([dcc.Dropdown(id='snapshot', options=[{'label': 'Najnowszy wynik', 'value': 'latest'}], value='latest', clearable=False),
-                          button('Wczytaj mapę', 'load'), dcc.Input(id='search', placeholder='Szukaj IP / MAC / nazwy', debounce=True),
-                          dcc.Dropdown(id='vlan', options=[{'label': 'Wszystkie VLAN-y', 'value': 'all'}, {'label': 'VLAN nieustalony', 'value': 'unknown'}], value='all', clearable=False),
-                          dcc.Checklist(id='expand', options=[{'label': 'Pokaż hosty w dużym grafie', 'value': 'yes'}], value=[]),
-                          button('Dopasuj i ułóż', 'layout'), button('Wyczyść filtry', 'clear-filters')], className='filters'),
-                html.P('Zielona: przypisanie · niebieska: LLDP · przerywana: relacja logiczna lub kandydat. Obramowanie przerywane: kontekst filtra.', className='legend'),
-                html.Div(id='visible-count', className='muted'),
-                cyto.Cytoscape(id='map', elements=[], layout={'name': 'circle', 'radius': 220, 'padding': 65}, stylesheet=STYLES,
-                               minZoom=.05, maxZoom=3, style={'height': '58vh', 'width': '100%'}),
-                html.Div([button('PNG widoku', 'png'), button('SVG widoku', 'svg'),
-                    dcc.Dropdown(id='format', options=[{'label': label, 'value': val} for label, val in [
-                        ('Topologia JSON — pełny graf', 'topology-json'), ('Urządzenia CSV — pełny graf', 'nodes-csv'),
-                        ('Relacje CSV — pełny graf', 'edges-csv'), ('Snapshot źródłowy JSON — replay', 'source-json'),
-                        ('Obserwacje źródłowe CSV', 'source-csv')]], value='topology-json', clearable=False),
-                    button('Zapisz prywatny eksport', 'export'), button('Pobierz kopię', 'download-data')], className='exports'),
-                html.P('Obrazy obejmują widoczny kadr i filtry. Dane obejmują pełny wybrany snapshot. Pobrana kopia zawiera dane sieci; jej uprawnieniami zarządza przeglądarka.', className='muted'),
-                html.Div(id='export-status', role='status'),
-                html.Details([html.Summary('Historia i ograniczenia'), html.Pre(id='history')], open=False),
-            ], className='workspace'),
-            html.Aside([html.H2('Szczegóły'), html.Div(id='details', children='Wczytaj mapę i wybierz urządzenie lub połączenie.')], className='details')
-        ]), html.Footer('Pawel Juroszek · FL Development / Dane lokalne · tylko odczyt urządzeń')
-    ], className='shell')
+    from .layout import create
+    from .forms import register, active_config, mode_for, editors_dirty, EDITOR_IDS
+    from .messages import problem, describe, ROLES, WARNINGS
+    app.layout = create(control)
+    register(app)
 
     def view(ref, pid):
         if not ref or ref.get('pid') != pid:
             raise MapperError('VIEW_REQUIRED')
         return control.view(ref['key'], pid)
 
-    def form_config(pid, interface, cidr, seeds, profiles, ranges, limits, recursive, recursive_profile):
+    def form_config(pid, interface, cidr, seeds, profiles, ranges, limits, recursive, recursive_profile, mode, range_text, rate, parallel, timeout, editor_values):
         cfg = config_read(control.root, pid)
-        if bool(interface) != bool(cidr and cidr.strip()):
+        if mode not in {'local','managed','combined'}:
+            raise MapperError('UI_MODE_REQUIRED')
+        if editors_dirty(mode,*editor_values,seeds,profiles):
+            raise MapperError('UI_EDITOR_PENDING')
+        if mode != 'managed' and bool(interface) != bool(cidr and cidr.strip()):
             raise MapperError('BASIC_INTERFACE_AND_CIDR_REQUIRED')
         try:
             cfg.update(basic={'interface': interface, 'cidr': cidr} if interface and cidr else None,
@@ -138,28 +83,30 @@ def create_panel(control, assets):
             cfg['recursive_profile_id'] = recursive_profile
         else:
             cfg.pop('recursive_profile_id', None)
-        return validate_config(cfg, pid)
+        cfg = active_config(cfg, mode, ranges=range_text, rate=rate, parallel=parallel, timeout=timeout)
+        control._scope(cfg)
+        return cfg
 
     @app.callback(Output('interface', 'value'), Output('cidr', 'value'), Output('seeds', 'value'),
                   Output('profiles', 'value'), Output('ranges', 'value'), Output('limits', 'value'),
                   Output('recursive', 'value'), Output('recursive-profile', 'value'),
                   Output('interface', 'options'), Output('interface-facts', 'data'),
-                  Output('interface-info', 'children'), Output('form-project', 'data'),
+                  Output('interface-info', 'children'), Output('form-project', 'data'), Output('source-mode','value'),
                   Input('project', 'value'), Input('interfaces', 'n_clicks'), State('interface', 'value'))
     def config_form(pid, _, selected):
         if ctx.triggered_id == 'interfaces':
             if control.offline:
-                return [no_update] * 12
+                return [no_update] * 13
             from ..discovery.system import interfaces as local_interfaces
             try:
                 rows = [i for i in local_interfaces() if i['is_up']]
-                options = [{'label': f"{i['interface']} · {i['ip']} / {i['netmask']}", 'value': i['interface']} for i in rows]
+                options = [{'label': f"Połączenie sieciowe · {i['interface']} · {i['ip']} / {i['netmask']}", 'value': i['interface']} for i in rows]
                 if selected and selected not in {i['value'] for i in options}:
                     options.append({'label': selected + ' · zapisany, obecnie niedostępny', 'value': selected})
-                return [no_update] * 8 + [options, rows, 'Zakres i aktualność interfejsu sprawdzisz w podglądzie.', no_update]
+                return [no_update] * 8 + [options, rows, 'Adres źródłowy i trasę potwierdzimy w podglądzie.', no_update, no_update]
             except Exception:
-                return [no_update] * 10 + ['Nie udało się odczytać interfejsów.', no_update]
-        empty = [None, '', '[]', '{}', '[]', '{}', [], '', [], [], '', None]
+                return [no_update] * 10 + ['Nie udało się odczytać połączeń. Spróbuj ponownie.', no_update, no_update]
+        empty = [None, '', '[]', '{}', '[]', '{}', [], '', [], [], '', None, None]
         if not pid:
             return empty
         try:
@@ -168,15 +115,23 @@ def create_panel(control, assets):
             selected = basic.get('interface')
             options = [{'label': selected + ' · zapisany; sprawdź podgląd', 'value': selected}] if selected else []
             dumps = lambda value: json.dumps(value, ensure_ascii=False, indent=2)
-            return [selected, basic.get('cidr', ''), dumps(cfg.get('seeds', [])), dumps(cfg.get('profiles', {})), dumps(cfg.get('allowed_ranges', [])), dumps(cfg.get('limits', {})), ['yes'] if cfg.get('recursive') else [], cfg.get('recursive_profile_id', ''), options, [], 'Konfiguracja wczytana; bez odczytu sieci.', pid]
+            return [selected, basic.get('cidr', ''), dumps(cfg.get('seeds', [])), dumps(cfg.get('profiles', {})), dumps(cfg.get('allowed_ranges', [])), dumps(cfg.get('limits', {})), ['yes'] if cfg.get('recursive') else [], cfg.get('recursive_profile_id'), options, [], 'Konfiguracja wczytana. Odczytaj aktualne połączenia przed lokalnym skanem.', pid, mode_for(cfg)]
         except (MapperError, OSError):
             return empty
 
-    @app.callback(Output('save', 'disabled'), Output('prepare', 'disabled'), Output('start', 'disabled'),
-                  Input('project', 'value'), Input('form-project', 'data'), Input('approval', 'data'))
-    def ready(pid, loaded, approval):
+    @app.callback(Output('save', 'disabled'), Output('prepare', 'disabled'), Output('start', 'disabled'), Output('start-reason','children'),
+                  Input('project', 'value'), Input('form-project', 'data'), Input('approval', 'data'), Input('source-mode','value'), Input('editors-pending','data'))
+    def ready(pid, loaded, approval, mode, editing):
         pending = not pid or loaded != pid
-        return pending, pending or control.offline, pending or control.offline or not approval
+        invalid = mode not in {'local','managed','combined'} or bool(editing)
+        reason = ('Wybierz projekt i poczekaj na wczytanie ustawień.' if pending else
+                  'Wybierz sposób odkrywania.' if mode not in {'local','managed','combined'} else
+                  'Zapisz lub porzuć edycję urządzenia/profilu.' if editing else
+                  'Tryb offline blokuje odczyty urządzeń.' if control.offline else
+                  'Przygotuj brakujące ENV i uruchom aplikację z właściwym środowiskiem.' if (approval or {}).get('missing') else
+                  'Najpierw sprawdź konfigurację. Podgląd pozwala na jeden start.' if not approval else
+                  'Możesz rozpocząć dokładnie pokazany plan.')
+        return pending or invalid, pending or invalid or control.offline, pending or invalid or control.offline or not approval or bool((approval or {}).get('missing')), reason
 
     @app.callback(Output('project', 'options'), Output('project', 'value'), Output('view-ref', 'data'),
                   Output('job-ref', 'data'), Output('approval', 'data'), Output('preview', 'children'),
@@ -188,12 +143,15 @@ def create_panel(control, assets):
                   Input('interface', 'value'), Input('cidr', 'value'), Input('seeds', 'value'),
                   Input('profiles', 'value'), Input('ranges', 'value'), Input('limits', 'value'),
                   Input('recursive', 'value'), Input('recursive-profile', 'value'),
+                  Input('source-mode','value'), Input('management-ranges','value'), Input('rate','value'), Input('ping-parallel','value'), Input('basic-timeout','value'), Input('editors-pending','data'),
                   State('form-project', 'data'), State('new-name', 'value'), State('snapshot', 'value'), State('view-ref', 'data'),
                   State('job-ref', 'data'), State('approval', 'data'), State('repeat', 'value'), State('minutes', 'value'),
+                  *[State(i,'value') for i in EDITOR_IDS], State('interface-facts','data'),
                   prevent_initial_call=True)
     def actions(_create, _demo, _refresh, upload, pid, _load, _save, _prepare, _start, _cancel, _disarm, _poll,
                 interface, cidr, seeds, profiles, ranges, limits, recursive, recursive_profile,
-                loaded_project, name, cycle, ref, jobref, approval, repeat, minutes):
+                mode, range_text, rate, parallel, timeout, editing, loaded_project, name, cycle, ref, jobref, approval, repeat, minutes, *extra):
+        editor_values, facts = extra[:-1], extra[-1]
         output = [no_update] * 10
         trigger = ctx.triggered_id
         try:
@@ -211,7 +169,7 @@ def create_panel(control, assets):
                     if job.get('project_id') and job['project_id'] != pid:
                         return output
                     if job.get('error'):
-                        output[6] = job['error']
+                        output[6] = problem(job['error'],facts=facts,interface=interface,cidr=cidr)
                         return output
                     result = job.get('result') or {}
                     if result.get('project'):
@@ -219,6 +177,7 @@ def create_panel(control, assets):
                         output[6] = 'Projekt gotowy. Wczytaj mapę, jeśli zawiera snapshot.'
                     if result.get('approval'):
                         output[4] = {'token': result['approval'], 'config': result['config']} if 'config' in result else {'token': result['approval']}
+                        output[4]['missing'] = not all(result['credentials'].values())
                         output[5] = preview_text(result['plan'], result['credentials'])
                         output[6] = 'Sprawdź zakres. Podgląd jest ważny przez 120 s i służy do jednego startu.'
                     if result.get('view'):
@@ -227,12 +186,12 @@ def create_panel(control, assets):
                         if job['label'] != 'Odkrywanie i topologia' or cycle == 'latest':
                             output[2] = {'key': result['view'], 'pid': pid}
                         output[7] = [{'label': 'Najnowszy wynik', 'value': 'latest'}] + [
-                            {'label': s['started_at'] + ' · ' + s['coverage_status'], 'value': s['cycle_id']} for s in new_view['snapshots']]
-                        output[6] = 'Wynik dostępny · ' + {'complete': 'pełny', 'partial': 'częściowy'}.get(result.get('coverage_status'), 'dane zapisane')
+                            {'label': s['started_at'] + ' · ' + {'complete':'wykonano plan','partial':'częściowy'}.get(s['coverage_status'],'status nieustalony'), 'value': s['cycle_id']} for s in new_view['snapshots']]
+                        output[6] = 'Zakończono zaplanowane odczyty — ' + {'complete': 'plan wykonany; kompletność wykrycia hostów nie jest gwarantowana', 'partial': 'wynik częściowy; sprawdź ograniczenia'}.get(result.get('coverage_status'), 'otwarto zapisany wynik')
                 return output
-            if trigger in {'interface', 'cidr', 'seeds', 'profiles', 'ranges', 'limits', 'recursive', 'recursive-profile'}:
+            if trigger in {'interface', 'cidr', 'seeds', 'profiles', 'ranges', 'limits', 'recursive', 'recursive-profile', 'source-mode', 'management-ranges', 'rate', 'ping-parallel', 'basic-timeout', 'editors-pending'}:
                 control.invalidate()
-                output[4], output[5] = None, 'Konfiguracja zmieniona — przygotuj nowy podgląd.'
+                output[4], output[5] = None, 'Szkic zmieniony. Sprawdź konfigurację; przy zapisie aktywne są wyłącznie źródła wybranego trybu.'
                 return output
             if trigger == 'project':
                 control.invalidate()
@@ -257,7 +216,7 @@ def create_panel(control, assets):
                 job_id = control.load(pid, None if cycle == 'latest' else cycle)
             elif trigger in {'save', 'prepare'}:
                 control.invalidate()
-                cfg = form_config(pid, interface, cidr, seeds, profiles, ranges, limits, recursive, recursive_profile)
+                cfg = form_config(pid, interface, cidr, seeds, profiles, ranges, limits, recursive, recursive_profile, mode, range_text, rate, parallel, timeout, editor_values)
                 save_config(control.root, pid, cfg)
                 output[4] = None
                 if trigger == 'save':
@@ -266,7 +225,7 @@ def create_panel(control, assets):
                 job_id = control.prepare(pid)
             elif trigger == 'start':
                 # Compare the form again; a forged/late callback cannot reuse an old preview.
-                cfg = form_config(pid, interface, cidr, seeds, profiles, ranges, limits, recursive, recursive_profile)
+                cfg = form_config(pid, interface, cidr, seeds, profiles, ranges, limits, recursive, recursive_profile, mode, range_text, rate, parallel, timeout, editor_values)
                 if digest(cfg) != digest(config_read(control.root, pid)):
                     control.invalidate()
                     raise MapperError('CONFIG_CHANGED_PREVIEW_REQUIRED')
@@ -283,7 +242,7 @@ def create_panel(control, assets):
             output[3] = {'id': job_id, 'handled': False}
             output[6] = 'Zadanie uruchomione.'
         except (MapperError, OSError, ValueError, TypeError) as exc:
-            output[6] = exc.code if isinstance(exc, MapperError) else 'LOCAL_OPERATION_FAILED'
+            output[6] = problem(exc.code if isinstance(exc, MapperError) else 'LOCAL_OPERATION_FAILED',facts=facts,interface=interface,cidr=cidr)
         return output
 
     @app.callback(Output('map', 'elements'), Output('visible-count', 'children'), Output('snapshot-meta', 'children'),
@@ -295,21 +254,20 @@ def create_panel(control, assets):
             data = view(ref, pid); g = data['graph']
             elements, counts = project(g, query, vlan, 'yes' in (expand or []))
             stamp = next((s['started_at'] for s in data['snapshots'] if s['snapshot_id'] == g['snapshot_id']), '')
-            meta = f"{stamp} · {g['snapshot_id'][:8]} · {g['origin']} · reguły {g['rules_version']}"
+            origin = {'live':'odczyt sieci','synthetic':'przykład syntetyczny','imported':'importowany wynik'}.get(g['origin'],'zapisany wynik')
+            meta = f"{stamp} · {g['snapshot_id'][:8]} · {origin}"
             count = f"Widoczne urządzenia: {counts['nodes']}/{counts['all_nodes']} · relacje: {counts['edges']}/{counts['all_edges']}"
             if not counts['nodes']:
                 count += ' · Brak wyników — wyczyść wyszukiwanie lub wybierz wszystkie VLAN-y.'
-            return elements, count, meta, defaults + [{'label': f'VLAN {v}', 'value': str(v)} for v in vlans(g)], json.dumps({'zdarzenia': data['history'], 'ostrzeżenia': g['warnings']}, ensure_ascii=False, indent=2)
+            warning_items = [html.Li(WARNINGS.get(w['code'],'Ograniczenie danych — sprawdź szczegóły diagnostyczne.')) for w in g['warnings']]
+            source_items = [html.Li([html.Strong(r['source'].upper()+' · '+r['table_name']+': '),html.Span(describe(r.get('reason'))[0] if r.get('reason') else 'Odczyt niepełny lub nieobsługiwany.')]) for r in data.get('collector_statuses',[]) if r['status'] not in {'ok','cache'}]
+            history_view = html.Div([html.Ul(source_items) if source_items else None,html.Ul(warning_items) if warning_items else html.P('Brak dodatkowych ostrzeżeń.'), html.P(f"Zdarzenia historii: {len(data['history'])}"),html.Details([html.Summary('Szczegóły dowodów i historii'),html.Pre(json.dumps({'zdarzenia':data['history'],'ostrzeżenia':g['warnings']},ensure_ascii=False,indent=2))])])
+            return elements, count, meta, defaults + [{'label': f'VLAN {v}', 'value': str(v)} for v in vlans(g)], history_view
         except (MapperError, ValueError):
             return [], 'Wczytaj mapę.', '', defaults, ''
 
-    @app.callback(Output('map', 'layout'), Input('layout', 'n_clicks'), Input('map', 'elements'))
-    def arrange(clicks, elements):
-        # Depend on rendered elements, not the view token: otherwise layout can
-        # fit an empty graph before its parallel projection callback returns.
-        count = sum('source' not in e['data'] for e in (elements or []))
-        return {'name': 'circle', 'radius': max(220, min(1200, count * 16)), 'padding': 75,
-                'animate': False, 'fit': True, '_mapper_revision': digest(elements or []) + str(clicks)}
+    app.clientside_callback(ClientsideFunction(namespace='mapper',function_name='arrange'),
+                           Output('map','layout'),Input('layout','n_clicks'),Input('map','elements'))
 
     @app.callback(Output('details', 'children'), Input('map', 'tapNodeData'), Input('map', 'tapEdgeData'),
                   Input('view-ref', 'data'), State('project', 'value'))
@@ -325,6 +283,8 @@ def create_panel(control, assets):
                     value = html.Ul([html.Li([html.Span(f"{a['Switch']} · {a['Port']} · VLAN {a['VLAN']}"),
                         html.Br(), html.Small(a['Typ'] + ' · pewność ' + confidence.get(a['Pewność'], a['Pewność']) +
                         (' · uplink' if 'UPLINK' in a['Uzasadnienie'] else ''))]) for a in sorted(value, key=lambda a: a['Typ'] != 'przypisanie')])
+                elif label == 'Rola według dowodów':
+                    value = ROLES.get(value,'Rola nieustalona')
                 elif isinstance(value, bool):
                     value = 'Tak' if value else 'Nie — sprawdź świeżość dowodów'
                 elif isinstance(value, list) and not any(isinstance(v, dict) for v in value):
@@ -347,17 +307,12 @@ def create_panel(control, assets):
         except MapperError:
             return no_update
 
-    @app.callback(Output('cidr', 'value', allow_duplicate=True),
+    # Synchronous browser default avoids a delayed HTTP callback overwriting typed CIDR.
+    # The controller still validates source, prefix and route on prepare and start.
+    app.clientside_callback(ClientsideFunction(namespace='mapper',function_name='interfaceDefault'),
+                  Output('cidr', 'value', allow_duplicate=True),
                   Output('interface-info', 'children', allow_duplicate=True),
                   Input('interface', 'value'), State('interface-facts', 'data'), State('cidr', 'value'), prevent_initial_call=True)
-    def interface_default(interface, rows, cidr):
-        import ipaddress
-        candidates = [i for i in (rows or []) if i['interface'] == interface]
-        if len(candidates) != 1:
-            return no_update, 'Źródło nieustalone — sprawdź jednoznaczność adresu interfejsu w podglądzie.'
-        i = candidates[0]
-        prefix = str(ipaddress.IPv4Network(i['ip'] + '/' + i['netmask'], strict=False))
-        return prefix if not cidr else no_update, f"Źródło {i['ip']} · maska {i['netmask']} · lokalna podsieć {prefix}"
 
     @app.callback(Output('search', 'value'), Output('vlan', 'value'), Output('expand', 'value'),
                   Input('clear-filters', 'n_clicks'), prevent_initial_call=True)
@@ -375,5 +330,5 @@ def create_panel(control, assets):
                 return dcc.send_file(str(path)), 'Zapisano prywatny oryginał; pobrana kopia ma uprawnienia przeglądarki.'
             return no_update, 'Prywatny eksport: ' + str(path)
         except (MapperError, OSError) as exc:
-            return no_update, exc.code if isinstance(exc, MapperError) else 'EXPORT_FAILED'
+            return no_update, problem(exc.code if isinstance(exc, MapperError) else 'EXPORT_FAILED')
     return app

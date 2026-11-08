@@ -8,7 +8,9 @@ Mapa odróżnia przynależność logiczną od przypisania do portu. Brak dostęp
 
 ## Stan
 
-Wersja kandydująca **0.5.0rc2**. Wdrożono samodzielną paczkę **macOS ARM64 z dołączonym Pythonem**: rozpakowanie całego ZIP i start przez `Uruchom Mapper.command`. Instrukcja README/START_TUTAJ jest w paczce. Dane pozostają poza katalogiem programu.
+Wersja kandydująca **0.5.0rc3**. Etap 5B dodaje formularze, trzy jawne sposoby odkrywania, polskie komunikaty, pomoc „i” oraz czytelne oznaczenie laptopa, segmentu i bramy. [Instrukcja obsługi](docs/poradniki/ETAP_5B_URUCHOMIENIE_I_OBSLUGA.md) · [raport i otwarte odbiory](docs/etap-5b/RAPORT_ETAP_5B.md).
+
+ Wdrożono samodzielną paczkę **macOS ARM64 z dołączonym Pythonem**: rozpakowanie całego ZIP i start przez `Uruchom Mapper.command`. Instrukcja README/START_TUTAJ jest w paczce. Dane pozostają poza katalogiem programu.
 
 Dla **Windows 10 22H2 i Windows 11 x64** przygotowano wspólny kod/spec i [zestaw natywnego budowania](docs/etap-5a/BUDOWANIE_I_ODBIOR_WINDOWS.md). **Nie ma jeszcze samodzielnego Windows .exe**: jego build i odbiór wymagają stanowiska Windows. Starsze ZIP-y 0.5.0rc1 nadal wymagają zainstalowanego Python 3.13; zachowano je bez zmian.
 
@@ -34,9 +36,9 @@ Z katalogu repozytorium, w przygotowanym środowisku z lokalnymi zależnościami
 ./.venv/bin/mapper panel --offline
 ```
 
-Panel otwiera przeglądarkę po gotowości serwera. Wybierz projekt albo „Demo offline”, następnie „Wczytaj mapę”. Tryb offline blokuje kolektory. Interfejs i eksporty korzystają z lokalnych zasobów.
+Panel otwiera przeglądarkę po gotowości serwera. Wybierz projekt albo „Demo offline”, następnie „Pokaż zapisany wynik”. Tryb offline blokuje kolektory. Interfejs i eksporty korzystają z lokalnych zasobów.
 
-Do samodzielnego odkrywania autoryzowanej sieci uruchom `./.venv/bin/mapper panel`, wybierz projekt/interfejs/zakres i sprawdź podgląd przed przyciskiem startu. Samo uruchomienie nie wysyła sond. Zmienisz port przez `--port 8051`; `--no-browser` pomija otwarcie przeglądarki. Dotychczasowe CLI i `topology view` nadal działają.
+Do samodzielnego odkrywania autoryzowanej sieci uruchom `./.venv/bin/mapper panel`, wybierz projekt, sposób odkrywania, połączenie i zakres; kliknij „Sprawdź konfigurację — bez skanowania”, następnie „Rozpocznij odkrywanie”. Samo uruchomienie nie wysyła sond. Zmienisz port przez `--port 8051`; `--no-browser` pomija otwarcie przeglądarki. Dotychczasowe CLI i `topology view` nadal działają.
 
 [Instrukcja uruchomienia i odbioru panelu](docs/poradniki/ETAP_4_URUCHOMIENIE_I_ODBIOR.md) · [raport Etapu 4](docs/etap-4/RAPORT_ETAP_4.md).
 

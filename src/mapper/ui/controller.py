@@ -141,7 +141,9 @@ class Controller:
             with self._lock:
                 self._approvals = {token: {'pid': pid, 'config': digest(cfg), 'plan': digest(plan),
                                           'expires': self.clock() + 120}}
-            return {'approval': token, 'plan': plan, 'credentials': credential_status(cfg)}
+            used={s['profile_id'] for s in cfg.get('seeds',[])}
+            if cfg.get('recursive'):used.add(cfg['recursive_profile_id'])
+            return {'approval': token, 'plan': plan, 'credentials': credential_status({'profiles':{k:cfg['profiles'][k] for k in used}})}
         return self.submit('Podgląd zakresu — bez sond', pid, work)
 
     @staticmethod

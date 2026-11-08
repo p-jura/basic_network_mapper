@@ -1,0 +1,98 @@
+{
+  "version": "0.5.0rc3",
+  "authorization": "wdroz plan",
+  "scope": "Etap 5B B0-B6",
+  "report_date": "2026-11-08",
+  "base_head": "dda80d89d901e2a4fee5dc074c6c507130821315",
+  "base_worktree_preserved": true,
+  "critical_tests": {
+    "count": 71,
+    "result": "OK",
+    "seconds": 2.059,
+    "network": "fakes; internal loopback socketpair only"
+  },
+  "pip_check": "No broken requirements found",
+  "javascript_syntax": "node --check help.js and map_view.js: exit 0",
+  "macos": {
+    "platform": "macOS 26.6.2 ARM64",
+    "hardware": "Apple M2 Max, 32 GB",
+    "python": "bundled 3.13.0",
+    "zip_verify": "verified",
+    "runtime_check": "runtime_ok",
+    "receipt": {
+      "nodes": 3,
+      "edges": 2,
+      "sqlite_integrity": "ok",
+      "foreign_key_errors": 0,
+      "data_exports": 5
+    },
+    "panel_url": "http://127.0.0.1:8053/",
+    "auto_browser_url": "Chrome inventory confirmed 8053",
+    "duplicate_port": "exit 2, PANEL_PORT_UNAVAILABLE; first listener continued",
+    "source_files_match": 46
+  },
+  "windows_kit": {
+    "files_verified": 482,
+    "source_files_match": 46,
+    "native_build": "not performed",
+    "Windows10": "open",
+    "Windows11": "open"
+  },
+  "browser": {
+    "local_fake_flow": "passed",
+    "bad_range": "passed; readable error; no probes",
+    "managed_forms": "passed; missing ENV blocks start",
+    "combined_preview": "passed",
+    "inactive_profiles": "do not block local preview",
+    "help": "click, focus, Enter, Space, Escape observed",
+    "native_demo": "3 nodes, 2 relations; first visible fit; host details checked",
+    "physical_internet_disconnection": "not performed",
+    "png_svg_files": "not accepted; native Chrome automation timed out; no downloaded-file visual receipt",
+    "narrow_touch": "not performed"
+  },
+  "new_live_scans": 0,
+  "new_device_reads": 0,
+  "git_commit": false,
+  "git_push": false,
+  "open": [
+    "Windows native build and Windows 10/11 receipt",
+    "PNG/SVG downloaded-file inspection",
+    "physical Internet disconnection/cache-disabled receipt",
+    "narrow touch/hover receipt",
+    "physical SNMP/SSH and many VLANs",
+    "clean OS without Python",
+    "full L01 component review",
+    "combined application and browser RAM"
+  ],
+  "artifacts": [
+    {
+      "name": "mapper-sieci-0.5.0rc3-macos-arm64-standalone.zip",
+      "bytes": 128100667,
+      "sha256": "38b0728bdbd8cf7fd05f72b4f085b59b269783ea5c649b26e47a0528605c239f"
+    },
+    {
+      "name": "mapper-sieci-0.5.0rc3-windows-x64-build-kit.zip",
+      "bytes": 116660148,
+      "sha256": "413d1279621d68553391a7ab3b9d960b678c75c3ce24f8d4982021855d028d7a"
+    }
+  ],
+  "handover": {
+    "report_date": "2026-11-08",
+    "main_project_tests": {
+      "count": 71,
+      "result": "OK",
+      "seconds": 2.16
+    },
+    "pip_check": "OK",
+    "git_diff_check": "OK",
+    "documentation_links": "OK",
+    "zip_hashes_after_copy": "OK",
+    "ctrl_c_rc3": "exit 0 / panel_closed",
+    "projects_backed_up": 3,
+    "running_url": "http://127.0.0.1:8051/",
+    "running_version": "0.5.0rc3",
+    "autoscans": false,
+    "repeat_armed": false,
+    "live_scans": 0
+  }
+}

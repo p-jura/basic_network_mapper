@@ -9,6 +9,7 @@ Aktualizacja **1 listopada 2026 r.** Plan i ADR-009 zatwierdzone słowami „ok 
 - ZIP i dokładne sumy: `dist/etap-5a-2026-11-01/ARTEFAKTY.json`; macOS standalone oraz Windows **build kit**, bez .exe.
 - Testowe stanowisko macOS ma zainstalowany Python; ukrycie PATH/PYTHONHOME sprawdzono, lecz nie zastępuje czystego OS.
 - Przeglądarka IAB; brak fizycznego odłączenia Internetu/cache. Wyłącznie dane syntetyczne i loopback; brak sond LAN.
+- Próba operatora Windows rc2: instalacja i pip check OK, testy 63/21 niepowodzeń/1 pominięty, zatrzymanie przed PyInstaller. [Poprawka r1](POPRAWKA_TESTOW_WINDOWS_2026-11-01.md) sprawdzona z wymuszonym fallbackiem na macOS; ponowienie na Windows oczekuje. Nowa próba: build-kit-r1; istniejąca: mały windows-test-fix-r1.
 - Docelowy Windows: **jeden ZIP x64, oddzielny odbiór Windows 10 22H2 i Windows 11**. Dostęp wykonawczy niepotwierdzony.
 
 ## Rejestr

@@ -132,6 +132,42 @@
       "bytes": 116632131,
       "sha256": "f7d0c3b7d0e7e67c2452f2e09c55d5c216238dee03966ce8872e8f3cd7f4a4f9",
       "type": "Windows native build kit; not exe"
+    },
+    {
+      "file": "mapper-sieci-0.5.0rc2-windows-test-fix-r1.zip",
+      "bytes": 11811,
+      "sha256": "bde50d26b5a6284d3cc458c08172b367824af0dec9d2f85b7fb81e1f90915e63",
+      "type": "Windows repair/resume; not exe"
+    },
+    {
+      "file": "mapper-sieci-0.5.0rc2-windows-x64-build-kit-r1.zip",
+      "bytes": 116640604,
+      "sha256": "b0718fb58bc63f8b9c8b48d2c98bf405bac9203a5791f1067ffb70e424eab32f",
+      "type": "Corrected Windows native build kit r1; not exe"
     }
-  ]
+  ],
+  "windows_build_attempt": {
+    "reported_by_operator": true,
+    "dependencies_and_pip_check": "OK",
+    "tests": 63,
+    "failures": 21,
+    "skipped": 1,
+    "pyinstaller_started": false,
+    "cause": "test guard blocks CPython fallback socketpair during asyncio initialization",
+    "fix": "windows-test-fix-r1; fixture only",
+    "regression_host": "macOS Python 3.13.0",
+    "fallback_before_failures": 21,
+    "fallback_after": {
+      "tests": 65,
+      "result": "OK",
+      "seconds": 1.609
+    },
+    "native_macos_after": {
+      "tests": 65,
+      "result": "OK",
+      "seconds": 1.597
+    },
+    "windows_rerun": "pending",
+    "windows_batch_executed_by_agent": false
+  }
 }

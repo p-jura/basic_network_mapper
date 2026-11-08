@@ -73,7 +73,8 @@ def read_view(root, pid, cycle=None):
     with Repository(root, pid, forbidden=forbidden(config)) as repo:
         graph = build(repo, cycle)
         repo._json(graph)
-        return {'graph': graph, 'history': history(repo, limit=100, rules_version=graph['rules_version']), 'snapshots': repo.snapshots()}
+        statuses=[dict(r) for r in repo.db.execute('SELECT r.source,r.table_name,r.status,r.reason FROM collector_runs r JOIN snapshots s ON s.cycle_id=r.cycle_id WHERE s.snapshot_id=?',(graph['snapshot_id'],))]
+        return {'graph': graph, 'history': history(repo, limit=100, rules_version=graph['rules_version']), 'snapshots': repo.snapshots(), 'collector_statuses':statuses}
 
 
 def credential_status(config):

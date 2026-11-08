@@ -1,10 +1,49 @@
 # Windows 10 i 11 — natywne budowanie i odbiór 5A
 
-Status 1 listopada 2026: **przygotowano zestaw budowania; nie utworzono samodzielnego .exe**. Celem jest **jeden ZIP Windows x64**, odebrany oddzielnie na Windows 10 22H2 i Windows 11. Mac nie kompiluje tego wyniku. Windows ARM i wcześniejsze wydania nie mają deklaracji wsparcia.
+Status 1 listopada 2026: **pierwsza próba operatora zainstalowała zależności, lecz zatrzymała się na blokadzie testowej asyncio/socketpair. Poprawka r1 gotowa; ponowienie na Windows oczekuje. Samodzielnego .exe jeszcze nie potwierdzono**. Celem jest **jeden ZIP Windows x64**, odebrany oddzielnie na Windows 10 22H2 i Windows 11. Mac nie kompiluje tego wyniku. Windows ARM i wcześniejsze wydania nie mają deklaracji wsparcia.
+
+## Wznowienie Twojej próby po błędzie 21 testów
+
+Nie instaluj ponownie Pythona ani bibliotek; ich instalacja i `pip check` w przekazanym logu zakończyły się poprawnie. Nie usuwaj `work`. Nie uruchamiaj ponownie starego BUDUJ_WINDOWS.cmd w tym samym katalogu: bootstrap oczekuje nowego work.
+
+1. Skopiuj na Windows mały ZIP `mapper-sieci-0.5.0rc2-windows-test-fix-r1.zip` z `dist/etap-5a-2026-11-01/` projektu i rozpakuj go.
+2. Z niego skopiuj **cały folder `poprawka-windows-r1`** bezpośrednio do istniejącego zestawu. Przy Twojej ścieżce układ ma być taki:
+
+```text
+C:\instalatory\mapper-sieci-0.5.0rc2-windows-x64-build-kit\
+  BUDUJ_WINDOWS.cmd
+  repo\
+  work\build-env\Scripts\python.exe
+  poprawka-windows-r1\
+    NAPRAW_I_WZNOW_WINDOWS.cmd
+    resume_windows_test_fix.py
+    test_stage2.py
+    patch.json
+    README.md
+```
+
+3. Wejdź do `poprawka-windows-r1` i uruchom dwuklikiem **NAPRAW_I_WZNOW_WINDOWS.cmd**. Możesz też z cmd w głównym katalogu istniejącego zestawu wykonać:
+
+```bat
+poprawka-windows-r1\NAPRAW_I_WZNOW_WINDOWS.cmd
+```
+
+Nie twórz i nie edytuj ręcznie plików .py. Skrypt używa istniejącego `work/build-env`, weryfikuje hashe i zachowuje oryginał testu w `old/2026-11-01/windows-test-fix/`. Odmawia nadpisania własnych zmian operatora lub wcześniejszego wyniku natywnego budowania. Pierwotny SHA256SUMS pozostaje opisem zestawu przed jawną poprawką; hash zmienionego testu zapisuje `WINDOWS_TEST_FIX.json`.
+
+4. Kolejność: `pip check` → wszystkie **65 testów** → budowanie PyInstaller → ZIP i suma. Błąd testów zatrzymuje budowanie. Nie ma nowej instalacji pakietów ani sond LAN. Okno pozostanie otwarte po zakończeniu.
+5. Sukces: w `dist` **istniejącego zestawu Windows** znajdziesz `mapper-sieci-0.5.0rc2-windows-x64-standalone.zip` i `.zip.sha256`. Rozpakuj cały wynikowy ZIP w nowym katalogu. Nie wyjmuj Mapper.exe z sąsiadującego `_internal` i reszty plików. Pierwsze uruchomienie w cmd z katalogu wynikowej aplikacji:
+
+```bat
+Mapper.exe panel --offline
+```
+
+Jeżeli wystąpi kolejny błąd, zachowaj komunikat i cały `work`; log PyInstaller, jeśli ten krok się rozpoczął, jest w `work/native/pyinstaller.log`. Poprawka obsługuje konkretny błąd przed PyInstaller. Dla nowej próby użyj pełnego zestawu z końcówką **build-kit-r1.zip**, rozpakowanego osobno. Nie nakładaj pełnego zestawu na stary katalog.
+
+[Przyczyna i wyniki regresji](POPRAWKA_TESTOW_WINDOWS_2026-11-01.md). Mechanizm sprawdzono na macOS z wymuszoną implementacją socketpair Windows; nie zastępuje to ponowienia i odbioru na Windows 10/11.
 
 ## Stanowisko budowania
 
-Zestaw `mapper-sieci-0.5.0rc2-windows-x64-build-kit.zip` znajduje się w `dist/etap-5a-2026-11-01/` repozytorium. Nie jest paczką do uruchamiania mappera. Zawiera źródła, testy krytyczne, 50 lokalnych kół runtime z lockiem (dodatkowo historyczne koło aplikacji nie jest instalowane), przypięte narzędzia PyInstaller, istniejące materiały komponentów i nowe materiały runtime.
+Do nowej próby wybierz poprawiony zestaw `mapper-sieci-0.5.0rc2-windows-x64-build-kit-r1.zip` znajduje się w `dist/etap-5a-2026-11-01/` repozytorium. Nie jest paczką do uruchamiania mappera. Zawiera źródła, testy krytyczne, 50 lokalnych kół runtime z lockiem (dodatkowo historyczne koło aplikacji nie jest instalowane), przypięte narzędzia PyInstaller, istniejące materiały komponentów i nowe materiały runtime.
 
 1. Na Windows x64 przygotuj **Python 3.13 x64 i launcher py** dla dewelopera. Odbiorca wynikowego Mapper.exe nie potrzebuje Pythona.
 2. Porównaj SHA-256 zestawu z plikiem obok; rozpakuj wszystko do nowego lokalnego folderu NTFS użytkownika, np. `C:\Users\TwojeKonto\Mapper build`. Bez administratora i bez nadpisywania poprzedniej próby.

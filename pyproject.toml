@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mapper-sieci"
-version = "0.5.0rc2"
+version = "0.5.0rc3"
 description = "Local read-only IPv4 discovery and evidence snapshots"
 authors = [{name = "Pawel Juroszek (FL Development)"}]
 license = {file = "LICENSE"}
@@ -23,4 +23,4 @@ where = ["src"]
 [tool.setuptools.package-data]
 "mapper.storage" = ["migrations/*.sql"]
 
-"mapper.ui" = ["assets/*.css"]
+"mapper.ui" = ["assets/*.css", "assets/*.js"]

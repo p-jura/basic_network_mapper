@@ -4,6 +4,14 @@ Data: **1 listopada 2026 r.** Wersja **0.5.0rc2**, baza Git `20889851ed6a113ba85
 
 **Wynik:** kod i samodzielny ZIP macOS ARM64 wdrożone. Przygotowano Windows build kit ze skryptem, źródłami i lokalnymi zależnościami. **Windows .exe nie zbudowano** — brak potwierdzonego dostępu wykonawczego do natywnego stanowiska. Pełny odbiór 5A i Etapu 5 pozostaje otwarty. Nie deklarujemy ukończonego MVP.
 
+## Uzupełnienie — błąd pierwszej próby Windows
+
+Operator przekazał log rc2: instalacja aplikacji i zależności oraz pip check OK; 63 testy, 21 niepowodzeń, 1 pominięty. Blokada połączeń testowych zatrzymywała wewnętrzny socketpair asyncio na Windows. Nie rozpoczęto PyInstaller. Poprawiono wyłącznie fixture testowy, bez zmian produkcyjnego asyncio, zależności ani wersji aplikacji.
+
+Odtworzono 21 niepowodzeń na macOS po wymuszeniu CPython `_fallback_socketpair`. Po poprawce: 65/65 OK z wymuszonym fallbackiem oraz 65/65 OK ze zwykłym socketpair. Przygotowano mały ZIP naprawy/wznowienia istniejącego środowiska oraz pełny build kit **r1** dla nowej próby. Historyczne ZIP-y i ich sumy zachowano. **Ponowienie na Windows nadal oczekuje; nie zaliczono natywnego builda ani odbioru obu OS.**
+
+[Instrukcja naprawy](BUDOWANIE_I_ODBIOR_WINDOWS.md#wznowienie-twojej-próby-po-błędzie-21-testów) · [szczegółowy raport poprawki](POPRAWKA_TESTOW_WINDOWS_2026-11-01.md).
+
 ## Co zmieniono
 
 - PyInstaller **6.22.3**, hooks **2026.9**, natywny onedir; narzędzia i koła sprawdzone względem oficjalnych hashy PyPI. Osobne locki build-time i runtime. Dotychczasowe wersje bibliotek aplikacji bez zmian; Python macOS **3.13.0** pochodzi z istniejącego stanowiska budowania.
@@ -57,4 +65,4 @@ Rzeczywiste logi i receipt są poza repozytorium; publiczne [podsumowanie prób]
 
 Natywny Windows build i testy obu OS, efektywne NTFS, start z Findera/Explorera i rzeczywista kopia ZIP między komputerami, czysty macOS/Windows bez Pythona, fizyczny brak Internetu/cache, odbiór PNG/SVG, łączny RAM oraz materiały L01. Pozostają również sprzętowe warunki Etapu 5: rzeczywiste SNMP/SSH i źródło IPv4 Windows. Pakowanie nie autoryzuje nowego skanu.
 
-**Następny krok:** wykonać przygotowany BUDUJ_WINDOWS.cmd na natywnym Windows x64 i przekazać wynik; następnie odebrać ten sam ZIP na Windows 10 i 11 oraz czystym macOS. Do tego czasu brak deklaracji pełnej zgodności i ukończenia A4/A6/A7.
+**Następny krok:** wznowić istniejącą próbę przez NAPRAW_I_WZNOW_WINDOWS.cmd albo rozpakować pełny build-kit-r1 w nowym miejscu i wykonać BUDUJ_WINDOWS.cmd na natywnym Windows x64; przekazać wynik; następnie odebrać ten sam ZIP na Windows 10 i 11 oraz czystym macOS. Do tego czasu brak deklaracji pełnej zgodności i ukończenia A4/A6/A7.

@@ -28,13 +28,36 @@ def forbid_network(*_a, **_k):
     raise AssertionError("Tests must not open network connections")
 
 
+_SOCKET_CONNECT = socket.socket.connect
+_SOCKETPAIR_CODE = socket._fallback_socketpair.__code__
+
+
+def guarded_connect(sock, address):
+    # Windows asyncio needs CPython's TCP socketpair for its internal wakeup pipe.
+    # Allow only that exact call to its own loopback listener, not loopback in general.
+    caller = sys._getframe(1)
+    try:
+        if caller.f_code is _SOCKETPAIR_CODE and sock is caller.f_locals.get("csock"):
+            listener = caller.f_locals.get("lsock")
+            if (isinstance(listener, socket.socket)
+                    and isinstance(address, tuple) and len(address) == 2
+                    and address[0] in ("127.0.0.1", "::1")
+                    and isinstance(address[1], int) and 0 < address[1] <= 65535
+                    and listener.getsockname()[:2] == address):
+                return _SOCKET_CONNECT(sock, address)
+    finally:
+        del caller
+    return forbid_network()
+
+
 class ProtectedTest(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         for name in ["connect", "connect_ex", "sendto"]:
-            self.guard = patch.object(socket.socket, name, forbid_network)
+            guard = guarded_connect if name == "connect" else forbid_network
+            self.guard = patch.object(socket.socket, name, guard)
             self.guard.start(); self.addCleanup(self.guard.stop)
 
     def project(self):
@@ -43,6 +66,25 @@ class ProtectedTest(unittest.TestCase):
 
 def neighbor():
     return Observation("neighbor", "192.0.2.20", {"ip": "192.0.2.20", "mac": "02:00:00:00:00:20", "interface": "fixture0", "state": "cached"}, freshness="cached")
+
+
+class NetworkGuardTests(ProtectedTest):
+    def test_socketpair_wakeup_and_asyncio_without_external_connections(self):
+        # Force the same fallback used by Windows, even on macOS/Linux.
+        with patch.object(socket, "socketpair", socket._fallback_socketpair):
+            async def wakeup():
+                await asyncio.sleep(0)
+                return await asyncio.to_thread(lambda: "awake")
+            self.assertEqual(asyncio.run(wakeup()), "awake")
+
+    def test_direct_connections_still_blocked_including_loopback(self):
+        with socket.socket() as tcp, socket.socket(type=socket.SOCK_DGRAM) as udp:
+            for host in ("192.0.2.1", "127.0.0.1"):
+                for method in (tcp.connect, tcp.connect_ex):
+                    with self.assertRaisesRegex(AssertionError, "Tests must not open"):
+                        method((host, 9))
+                with self.assertRaisesRegex(AssertionError, "Tests must not open"):
+                    udp.sendto(b"fixture", (host, 9))
 
 
 class StorageTests(ProtectedTest):

@@ -1,8 +1,10 @@
 # Plan wdrożenia — własny mapper z darmowych komponentów
 
-Data aktualizacji: 1 listopada 2026 r. Etapy 0–2 mają zapisane wcześniejsze zatwierdzenia. Na bazie implementacji 0.3.1 użytkownik zatwierdził plan Etapu 4 słowami „masz zgode na dzialanie. Wdrazaj”. Wdrożono 0.4.0 i wykonano odbiór techniczny offline; użytkownik zatwierdził wynik 25 października 2026 r. Użytkownik osobno zatwierdził wdrożenie Etapu 5; przygotowano kandydata 0.5.0rc1, a odbiór całości pozostaje otwarty. Rzeczywiste SNMP/SSH i Windows/NTFS pozostają nieodebrane. Dokument nie zastępuje raportów sprzętowych i nie autoryzuje nowych sond.
+Data aktualizacji: 8 listopada 2026 r. Etapy 0–2 mają zapisane wcześniejsze zatwierdzenia. Na bazie implementacji 0.3.1 użytkownik zatwierdził plan Etapu 4 słowami „masz zgode na dzialanie. Wdrazaj”. Wdrożono 0.4.0 i wykonano odbiór techniczny offline; użytkownik zatwierdził wynik 25 października 2026 r. Użytkownik osobno zatwierdził wdrożenie Etapu 5; przygotowano kandydata 0.5.0rc1, a odbiór całości pozostaje otwarty. Rzeczywiste SNMP/SSH i Windows/NTFS pozostają nieodebrane. Dokument nie zastępuje raportów sprzętowych i nie autoryzuje nowych sond.
 
 **Nowe planowanie:** na polecenie „ok utworz plan dzialania” przygotowano [Etap 5A — paczki bez systemowego Pythona](poradniki/ETAP_5A_SAMODZIELNE_PACZKI_BEZ_PYTHONA.md), [propozycję ADR-009](decisions/ADR-009-samodzielne-paczki-z-interpreterem.md) i [kartę prób](etap-5a/KARTA_ODBIORU_ETAP_5A.md). Zatwierdzone do wdrożenia słowami „ok implementuj plan”. Wersja 0.5.0rc2: samodzielny macOS i zestaw natywnego budowania jednej paczki Windows x64 dla Windows 10 22H2/11; .exe i odbiór Windows jeszcze niewykonane. [Raport 5A](etap-5a/RAPORT_ETAP_5A.md) opisuje wyniki i otwarte warunki; historyczne rc1 zachowano.
+
+**Etap 5B — zatwierdzony i wdrożony 0.5.0rc3 (7–8 listopada 2026 r.):** [Etap 5B — czytelny panel i konfiguracja](poradniki/ETAP_5B_CZYTELNY_PANEL_I_KONFIGURACJA.md). B0–B6 obejmuje komunikaty, formularze lokalne/zarządzające/łączone, podpowiedzi „i”, prezentację mapy, minimalną regresję i nowego kandydata 0.5.0rc3. Użytkownik zatwierdził wdrożenie słowami „wdroz plan”. [Raport](etap-5b/RAPORT_ETAP_5B.md) podaje 71 testów OK, nowy ZIP macOS, zestaw Windows i jawnie otwarte próby. Następnie osobny odbiór wielu VLAN-ów (5C), a dopiero po jego wynikach plan uzupełnień L3/routowanych sond (5D). Otwarte warunki Windows i Etapu 5A pozostają aktualne; brak autoryzacji nowych skanów.
 
 ## 1. Cel i granica wykorzystania istniejących rozwiązań
 
@@ -118,6 +120,86 @@ Wyszukiwanie IP/MAC/nazwa, filtr VLAN z kategorią „nieustalony”, historia i
 
 Offline: lokalny snapshot, panel i eksport bez Internetu, CDN i uruchamiania kolektorów. To osobna opcja od odkrywania aktywnego LAN bez dostępu do Internetu.
 
+### 7.1. Czytelny język panelu — wymaganie z 7 listopada 2026 r.
+
+Status: dopisane na polecenie użytkownika po odbiorze MacBooka M2; **wdrożone w 0.5.0rc3; odbiory według raportu 5B**. Dotyczy komunikatów, przycisków, interfejsów laptopa, portów urządzeń, stanów zadań i opisów grafu. Nie zmienia limitów ani zakresu sondowania.
+
+- Główny komunikat po polsku wyjaśnia, co się stało, jaki zakres/element jest objęty problemem i co użytkownik może zrobić dalej. Kod techniczny pozostaje w rozwijanych szczegółach diagnostycznych; nigdy jako jedyna treść błędu. Nie ujawniaj sekretów ani surowych wyjątków.
+- `LOCAL_INTERFACE_NOT_UNIQUE` wymaga rozróżnienia przyczyny: zakres poza lokalną podsiecią, nieaktywny interfejs albo kilka pasujących adresów. Przykład dla pierwszej: „Wybrany zakres nie należy do sieci tego połączenia. Bieżąca sieć: 192.0.2.0/24. Wybierz jej zakres albo użyj odczytu urządzeń sieciowych”. Nie sugeruj automatycznej zmiany IP, maski lub tras.
+- `PANEL_PORT_UNAVAILABLE`: „Panel nie może wystartować, bo port jest zajęty. Zamknij swoją poprzednią instancję lub wybierz inny port”. `SNMP_TIMEOUT`: „Urządzenie nie odpowiedziało na odczyt SNMP. Sprawdź adres zarządzania, dostęp sieciowy i ustawienia SNMP”; timeout nie dowodzi błędnego hasła. Błąd dostępu, pusty odczyt, brak obsługiwanej tabeli i brak urządzeń są odrębnymi stanami.
+- Połączenie laptopa ma opis, adres i nazwę systemową, np. „Połączenie sieciowe — en0 — 192.0.2.10/24”. Wi-Fi/Ethernet i nazwa usługi pojawiają się tylko po potwierdzeniu przez system; `en0` nie oznacza automatycznie Wi-Fi. Port switcha zachowuje prawdziwe ifName/ifAlias, np. „Gi1/0/1 — biuro”; nie zmieniamy numeracji i identyfikatorów dowodów.
+- Nazwy działań opisują efekt i oddzielają odczyt lokalny, podgląd oraz aktywną kolekcję. Proponowane etykiety do odbioru:
+
+| Obecna etykieta | Proponowana etykieta |
+|---|---|
+| Odczytaj lokalne interfejsy | Pokaż dostępne połączenia |
+| Pokaż zakres — bez sond | Sprawdź zakres — bez skanowania |
+| Odkryj wskazany zakres | Rozpocznij odkrywanie |
+| Anuluj aktywny cykl | Przerwij bieżące odkrywanie |
+| Zatrzymaj odświeżanie | Wyłącz kolejne uruchomienia |
+| Wczytaj mapę | Pokaż zapisany wynik |
+| Seedy i profile — opcjonalnie | Dostęp do routerów i switchy — opcjonalnie |
+
+Dla odczytu infrastruktury podgląd i opis przycisku startowego muszą wskazywać urządzenia/protokoły, a dla ICMP zakres adresów. „Uruchomienie” nie może sugerować, że wyłączenie harmonogramu przerwało bieżące zadanie.
+
+Kryterium odbioru: użytkownik potrafi wybrać połączenie, rozpoznać niepasujący zakres, odróżnić podgląd od startu i zatrzymać bieżące/przyszłe zadania bez znajomości kodów błędów. Krótki odbiór ręczny plus małe sprawdzenie kontekstowego komunikatu i redakcji sekretów; bez rozbudowy testów/CI.
+
+### 7.1.1. Układ ustawień prowadzący przez konfigurację
+
+Wymaganie użytkownika z 7 listopada 2026 r.: ustawienia muszą odzwierciedlać rzeczywistą procedurę odkrywania i umożliwiać poprawną konfigurację bez szukania powiązanych opcji w nieoczywistych sekcjach. **Status: wdrożone w 0.5.0rc3; część odbiorów otwarta.**
+
+Układ pracy, wspólny dla prostego i rozszerzonego odkrywania:
+
+1. **Projekt** — wybór lub utworzenie środowiska, wyraźne wskazanie miejsca zapisu danych.
+2. **Co chcesz odkryć?** — jawny wybór lokalnej sieci laptopa albo odczytu routerów/switchy; odtwarzanie zapisanego wyniku osobno. Obecna obsługa urządzeń pozostaje źródłem danych SNMP/SSH, nie obietnicą skanowania dowolnych podsieci za routerem.
+3. **Połączenie i zakres / Urządzenia i dostęp** — dla lokalnej sieci połączenie, źródłowy IPv4, proponowany CIDR i brama; dla infrastruktury lista adresów zarządzania, protokół, przypisany profil dostępu oraz jawnie dozwolony zakres urządzeń. Pola wymagane i opcjonalne są oznaczone. Interfejs prowadzi przez wybór profilu i istniejący mechanizm ENV; nie wymaga wklejania sekretów do JSON, czatu lub zwykłych pól/logów. Zmiana mechanizmu przechowywania sekretów wymaga odrębnej decyzji.
+4. **Limity i powtarzanie** — widoczne wartości domyślne z jednostkami; ustawienia rzadko używane w sekcji zaawansowanej. Domyślnie pojedyncze uruchomienie.
+5. **Sprawdź konfigurację** — walidacja pól oraz podsumowanie planu bez sond. Pokaż, które dane będą odczytywane, skąd i z jakim obciążeniem. Przy błędzie przejdź do właściwego pola/sekcji z opisem poprawki.
+6. **Rozpocznij odkrywanie → Postęp → Wynik** — start dostępny dopiero dla poprawnego, aktualnego podglądu. Anulowanie bieżącego zadania i wyłączenie przyszłych uruchomień są rozdzielone i łatwo dostępne; mapa i eksport są w obszarze wyników.
+
+Zmiana trybu ma jawnie wyjaśniać wpływ na konfigurację i zachowywać wprowadzone ustawienia do powrotu, zamiast kasować je po cichu. Nie wymagaj ręcznego czyszczenia dwóch niepowiązanych pól, aby przejść z ICMP do samych odczytów SNMP/SSH. Pola nieaktywne nie uczestniczą w podsumowaniu wykonywanego zadania. Wcześniejszy podgląd traci ważność po zmianie istotnych ustawień; start nie może użyć ukrytej lub nieaktualnej konfiguracji.
+
+Zwykła konfiguracja urządzeń i profili ma korzystać z opisanych formularzy, z dodawaniem/edycją elementów oraz walidacją. Edycja JSON może pozostać wyłącznie opcją zaawansowaną, nie obowiązkowym krokiem podstawowej obsługi. Nie ukrywaj podstawowych ustawień infrastruktury pod nazwą „seedy”.
+
+### 7.1.2. Ikony „i” i krótkie podpowiedzi przy ustawieniach
+
+Każde pole wymagające wyjaśnienia oraz nieoczywiste działanie otrzymuje obok etykiety spójną ikonę **„i”**. Podpowiedź ma dotyczyć dokładnie tego elementu, mieć 1–2 krótkie zdania po polsku i podawać znaczenie, potrzebny format/jednostkę lub skutek działania. Dłuższa instrukcja może być dostępna osobno; tooltip nie zastępuje widocznej nazwy pola, wartości, komunikatu błędu ani podsumowania zakresu.
+
+- Podpowiedź pojawia się po najechaniu kursorem i po ustawieniu fokusu klawiaturą. Kliknięcie/dotknięcie umożliwia jej otwarcie także bez myszy; Escape lub ponowne kliknięcie pozwala ją zamknąć.
+- Ikona ma dostępną nazwę, np. „Informacja: zakres IPv4”, widoczny fokus i odpowiednie powiązanie z treścią pomocy. Daje się obsłużyć klawiszami Tab i Enter/Spacja. Pomoc przy niedostępnym przycisku nadal jest dostępna i wyjaśnia, dlaczego działanie jest zablokowane.
+- Podpowiedź jest czytelna i nie zasłania edytowanego pola ani przycisku startu. Można przenieść na nią kursor, aby ją przeczytać. Pomoc działa lokalnie/offline, bez CDN, połączeń z urządzeniami i uruchamiania kolektorów.
+- Walidacja i niezbędne ostrzeżenia są widoczne przy polu, nie tylko w ikonie. Teksty nie zawierają rzeczywistych sekretów ani przykładów zachęcających do wklejania haseł w jawne pola.
+
+Przykładowe treści do wdrożenia:
+
+| Element | Podpowiedź „i” |
+|---|---|
+| Połączenie sieciowe | Wybierz połączenie laptopa używane do badania tej sieci. Pokazujemy jego aktualny adres IPv4. |
+| Zakres IPv4 | Adres sieci z maską, np. 192.0.2.0/24. W trybie lokalnym zakres musi należeć do sieci wybranego połączenia. |
+| Urządzenia startowe | Routery lub switche, z których odczytamy dane o sieci. Wpisz ich adresy zarządzania. |
+| Profil dostępu | Wybierz przygotowany dostęp SNMP lub SSH tylko do odczytu. Dostępność protokołu i uprawnień zależy od urządzenia. |
+| Dozwolony zakres zarządzania | Ogranicza urządzenia, do których wolno wysłać zapytania zarządzania. Nie uruchamia skanowania wszystkich hostów w tych podsieciach. |
+| Odkrywanie sąsiadów LLDP | Pozwala odczytywać kolejne urządzenia wskazane przez LLDP, wyłącznie w dozwolonym zakresie. Wymaga pasującego profilu dostępu. |
+| Tempo | Maksymalna liczba nowych celów ICMP na sekundę. Wyższa wartość zwiększa obciążenie sieci. |
+| Równoległość | Maksymalna liczba jednocześnie badanych celów. Nie określa liczby prób dla jednego adresu. |
+| Powtarzanie | Po zakończeniu zadania uruchamia kolejne po wybranym interwale. Wyłączenie powtarzania nie przerywa bieżącego zadania. |
+| Sprawdź konfigurację | Weryfikuje ustawienia i pokazuje plan bez sondowania hostów ani odczytów SNMP/SSH. |
+| Filtr VLAN | Pokazuje urządzenia i relacje dla VLAN-u ustalonego z danych infrastruktury. Nie zmienia VLAN-u laptopa. |
+| Eksport obrazu | Zapisuje widoczny widok mapy z aktualnymi filtrami. Eksport danych obejmuje pełny wybrany wynik. |
+
+Krótki odbiór ręczny: nowy użytkownik konfiguruje lokalną sieć oraz odczyt urządzeń z przygotowanym profilem, bez edycji JSON i bez znajomości pojęcia „seed”; rozpoznaje zakres i uruchamia tylko wybrany tryb. Osobno sprawdzamy tooltip kursorem, klawiaturą i kliknięciem, pomoc przy zablokowanym starcie oraz działanie offline. Chronimy automatycznie jedynie istotne granice: zgodność trybu/konfiguracji/podglądu, brak niejawnego startu i redakcję sekretów.
+
+### 7.2. Czytelna mapa sieci i rola routera
+
+Status: poprawa prezentacji do wdrożenia. Obecna mapa lokalna przedstawia relacje z segmentem; położenie węzłów nie potwierdza przebiegu kabla. Laptop nie jest korzeniem fizycznej infrastruktury.
+
+- Węzeł źródłowy: „Ten komputer”; segment: „Sieć lokalna … — VLAN nieustalony”, dopóki nie ma dowodu VLAN ID. Podsieć IPv4 i VLAN to różne informacje.
+- Brama wyróżniona jako „Brama domyślna — według ustawień laptopa”. Rola routera z tras nie dowodzi bezpośredniego fizycznego podłączenia każdego hosta do tego routera.
+- Widok logiczny ma jednoznacznie pokazywać relacje urządzenie–segment i brama–segment, z legendą „Wspólna sieć; połączenia kablowe nieustalone”. Układ nie może sugerować, że hosty są podłączone do laptopa.
+- Widok infrastruktury przedstawia router/switch L3 → switche → hosty tylko dla potwierdzonych relacji. Kandydaci, uplinki, nieznane urządzenia pośrednie i niepełne porty pozostają widoczne jako niepewność. Sam ARP/ping nie uprawnia do narysowania kabli host–router.
+
+Odbiór: prosty LAN bez SNMP ma czytelnie wyróżnioną bramę i segment; fixture zarządzalny z VLAN/LLDP pokazuje infrastrukturę i rzeczywiste porty, bez dopowiadania kabli przy braku dowodów.
+
 ## 8. Etapy i punkty odbioru
 
 **Aktualny krok:** Etap 4 zatwierdzony w przedstawionym zakresie 25 października 2026 r. Przygotowano [plan Etapu 5 — odbiór i pakowanie MVP](poradniki/ETAP_5_ODBIOR_I_PAKOWANIE_MVP.md), [propozycję ADR-007](decisions/ADR-007-pakowanie-i-odbior-wydania.md) oraz [kartę prób](etap-5/KARTA_ODBIORU_ETAP_5.md). Plan zatwierdzono do wdrożenia słowami „Tak, zatwierdzam wdrożenie Etapu 5”. [Raport kandydata](etap-5/RAPORT_ETAP_5.md) opisuje wykonany odbiór macOS i pozostałe warunki. Nie potwierdzono jeszcze Windows/NTFS, realnego SNMP/SSH, pełnego testu bez Internetu/cache ani łącznego RAM aplikacja+karta; odbiór Etapu 4 nie zamyka tych zadań. Baza poprawek LAN: 0.4.1; bieżący kandydat pakietu: 0.5.0rc1. Późniejszy [rzeczywisty odbiór LAN](etap-4/ODBIOR_LAN_2026-10-25.md) wykazał poprawną kolekcję, ale błędny endpoint rozgłoszeniowy i duplikat własnego IPv4. Poprawiono je w 0.4.1: [raport regresji offline](etap-4-1/RAPORT_ETAP_4_1.md). Formularz odtworzono i poprawiono w rzeczywistej przeglądarce na danych syntetycznych. Pełny odbiór przyszłej paczki pozostaje niewykonany; implementację Etapu 5 zatwierdzono osobno, a końcowy odbiór nadal wymaga wyników.
@@ -131,6 +213,7 @@ Offline: lokalny snapshot, panel i eksport bez Internetu, CDN i uruchamiania kol
 | 4. Panel | Scenariusz bez seedów, opcjonalne profile, postęp, mapa, filtry, szczegóły, eksporty | Kompletny przepływ operatora |
 | 4.1. Poprawki LAN | Broadcast, własny IPv4, odtwarzanie formularza i wersja reguł | Wdrożono 0.4.1, 54 testy i replay offline OK; wynik do zatwierdzenia |
 | 5. Odbiór i pakowanie | Windows/macOS, instalacja, protokoły i materiały komponentów | 0.5.0rc1: paczki obu platform, odbiór macOS OK; pełny odbiór otwarty |
+| 5B. Czytelny panel i konfiguracja | Komunikaty, formularze, tryby źródeł, pomoc „i”, mapa i nowy kandydat | [Wdrożono 0.5.0rc3](etap-5b/RAPORT_ETAP_5B.md); 71 testów OK, macOS ZIP i Windows kit; próby częściowo otwarte |
 
 Cel organizacyjny: tygodnie pracy, bez wielomiesięcznego budowania własnych protokołów. Wstępna rezerwa: Etap 1 2–4 dni; Etap 2 4–6; Etap 3 3–4; Etap 4 3–4; Etap 5 2–3. Łącznie 14–21 dni pracy i 3–5 dni bufora po przygotowaniu stanowisk; szacunek do korekty po Etapie 1. Oczekiwanie na urządzenia i drugi OS zwiększa czas kalendarzowy. Nie jest to obietnica pełnego wsparcia każdego producenta, VRF/MLAG ani każdego hosta.
 
@@ -192,6 +275,19 @@ Stan przekazania Etapu 1 i dostępność dowodów zapisujemy w zadaniu 2.0 noweg
 Nie otwieramy ponownie zatwierdzonych D01–D14. Sprawdzamy nowe szczegóły: zgodność `psutil`, parsery tras/sąsiadów i wywołania ping na obu OS, zachowanie cache i Wi-Fi oraz proponowane krótkie deadline'y. Wersje przypinamy dopiero po próbie.
 
 Do wykonania pozostają materiały laboratoryjne SNMPv3/SSH, źródło OUI i warunki zależności, rzeczywiste zasoby stanowisk oraz przypadki VRF/LAG/stack/MLAG. Nazwy przez aktywne DNS/mDNS, bezpośrednie sondy ARP wymagające uprawnień, dodatkowe parsery SSH i Linux mogą być rozszerzeniami po podstawowym MVP.
+
+### 11.1. Kolejność po odbiorze lokalnego LAN — czytelność i wiele VLAN-ów
+
+Szczegółowy zakres, pakiety prac B0–B6, kryteria U1–U10 i dalsze kroki 5C/5D zawiera [plan Etapu 5B](poradniki/ETAP_5B_CZYTELNY_PANEL_I_KONFIGURACJA.md). Status: zatwierdzony i wdrożony 0.5.0rc3, z otwartymi warunkami według karty 5B.
+
+1. Wdrożono wymagania językowe, formularze, ikony „i” i prezentację mapy w 0.5.0rc3. Domknąć otwarte próby z [karty 5B](etap-5b/KARTA_ODBIORU_ETAP_5B.md), bez powtarzania testów sprzętowych na podstawie samego planu.
+2. Przygotować odrębny odbiór rozszerzony: urządzenie L3 z ARP dla co najmniej dwóch VLAN-ów oraz zarządzalne switche z FDB/VLAN/IF-MIB/LLDP. Korzystać z istniejących kolektorów SNMPv2c/v3 lub obsługiwanego SSH; nie pisać własnego protokołu.
+3. Potwierdzić widoczność tabel i konteksty/VRF, następnie korelację IP–MAC–port–VLAN oraz relacje infrastruktury. Domyślny kontekst SNMP nie dowodzi wspólnej domeny adresowej. Nie scalać routera i switcha wyłącznie dlatego, że pola context są puste lub nazwy identyczne. Kontekst oznaczyć jako znany dopiero po potwierdzeniu; nie wpisywać zmyślonego contextName do agenta.
+4. Spisać faktyczne luki: odczyt adresów/prefiksów interfejsów L3/SVI i ich powiązania z VLAN, identyfikacja ról urządzeń, wymagane konteksty producenta i parsery. Obecny wykaz tabel nie zawiera IP-MIB ipAddressTable/ipAddressPrefixTable ani pełnej topologii routingu. Sama nazwa „Vlan10”, ifIndex lub VLAN ID nie dowodzi podsieci.
+5. Odkrywanie VLAN-ów przez odczyt switcha, hosty widoczne w ARP/FDB i aktywne sondowanie wielu podsieci traktować jako osobne wyniki. Odczyt zarządzania może dostarczyć dane spoza VLAN-u laptopa; nie potrzebuje przełączania laptopa do każdego VLAN-u, jeśli istnieje dostęp do właściwych agentów i tabel.
+6. Obsługa aktywnych sond w sieciach routowanych pozostaje **propozycją rozszerzenia**. Przed implementacją osobny plan i ADR dotyczące źródła/trasy, jawnie dopuszczonych prefiksów, budżetu całego zadania, kontekstów i MAC niedostępnego przez lokalny ARP. Nie poszerzać automatycznie zakresu na podstawie znalezionych VLAN-ów, tras ani LLDP.
+
+Odbiór sprzętowy wymaga osobnego polecenia operatora i zakresu urządzeń zarządzania. Przypadek minimalny: dwa VLAN-y, host aktywny, host tylko w cache, switch pośredni/uplink, częściowo niedostępna tabela oraz brak scalania nieznanych VRF. Dokumentacja operatora: [odkrywanie VLAN-ów z dostępem do urządzeń](poradniki/ODKRYWANIE_VLAN_Z_DOSTEPEM_DO_URZADZEN.md).
 
 Instrukcje: [Etap 0](poradniki/ETAP_0_USTALENIA.md), [karta decyzji](poradniki/KARTA_ETAP_0.md), [Etap 1 — komponenty](poradniki/ETAP_1_PROBA_KOMPONENTOW.md), [Etap 1 — odkrywanie podstawowe](poradniki/ETAP_1_ODKRYWANIE_PODSTAWOWE.md).
 

@@ -23,7 +23,7 @@ Mapper.exe maintenance runtime-check
 ./Mapper maintenance runtime-check
 ```
 
-W panelu wybierz „Demo offline”, wczytaj mapę, sprawdź szczegóły i eksporty. `runtime-check` sprawdza importy, parser oraz tworzy silnik SNMP bez transportu; nie bada urządzeń. Inny port: `Mapper.exe panel --offline --port 8051` lub `./Mapper panel --offline --port 8051`. `--no-browser` pokazuje URL bez otwierania przeglądarki. Dla normalnej pracy pomiń `--offline`; zakres i limity potwierdzasz przed startem kolekcji.
+W panelu wybierz „Demo offline”, kliknij „Pokaż zapisany wynik”, sprawdź szczegóły i eksporty. Ikony „i” wyjaśniają ustawienia po najechaniu, kliknięciu i wybraniu klawiaturą; Escape zamyka pomoc. `runtime-check` sprawdza importy, parser oraz tworzy silnik SNMP bez transportu; nie bada urządzeń. Inny port: `Mapper.exe panel --offline --port 8051` lub `./Mapper panel --offline --port 8051`. `--no-browser` pokazuje URL bez otwierania przeglądarki. Dla normalnej pracy pomiń `--offline`; zakres i limity potwierdzasz przed startem kolekcji.
 
 ## Dane, odbiór i backup
 
@@ -46,3 +46,15 @@ Zachowaj cały katalog i kod błędu z konsoli. `verify` wykrywa brakujące/doda
 Kandydat macOS jest podpisany ad hoc, Windows może nie mieć Authenticode. System może zgłosić ostrzeżenie po przeniesieniu ZIP między komputerami. Nie wyłączaj globalnie ochrony systemu, antywirusa ani firewalla; sprawdź pochodzenie i skonsultuj blokadę. Lokalny build nie potwierdza publicznej notaryzacji ani działania na każdym OS.
 
 Start z Findera/Explorera może nie odziedziczyć ENV terminala. Przy profilach SNMP/SSH uruchom program ze środowiska zawierającego prywatne zmienne; aplikacja przechowuje tylko ich nazwy. Nie wpisuj poświadczeń w argumenty, README, raporty ani konfigurację jawną. Nie ma zmian konfiguracji urządzeń. Brak dowodów oznacza nieustalony port/VLAN, a nie zgadywane połączenie fizyczne.
+
+## Konfiguracja w panelu
+
+1. Wybierz lub utwórz projekt. Miejsce zapisu danych sprawdzisz u góry panelu; --data-dir trzeba stosować konsekwentnie przy kolejnych uruchomieniach.
+2. Wybierz „Sieć tego komputera”, „Routery i switche” albo wariant łączony. Zapisany wynik otworzysz także bez wyboru źródeł.
+3. Dla sieci lokalnej pokaż dostępne połączenia, wybierz jedno i sprawdź CIDR. Dla urządzeń dodaj profil, urządzenia i jawny zakres zarządzania. Nazwy ENV w profilu odwołują się do środowiska procesu; nie wpisuj wartości haseł w formularzu.
+4. Zapisz lub porzuć otwartą edycję urządzenia/profilu. Kliknij „Sprawdź konfigurację — bez skanowania” i sprawdź plan. Podgląd jest ważny przez 120 s i pozwala na jeden start.
+5. „Rozpocznij odkrywanie” wykonuje wyłącznie sprawdzony plan. „Przerwij bieżące odkrywanie” anuluje zadanie, „Wyłącz kolejne uruchomienia” wyłącza harmonogram. Domyślnie powtarzanie jest wyłączone.
+
+Zmiana źródeł unieważnia podgląd. Ukryte ustawienia pozostają w szkicu karty, ale zapis i zadanie obejmują tylko źródła wybranego trybu. Zapisz ustawienia przed zmianą projektu/odświeżeniem; nieaktywny szkic nie jest trwałym magazynem. Normalna obsługa nie wymaga JSON; edycja JSON jest opcją zaawansowaną.
+
+Mapa logiczna pokazuje segment i bramę według tras, nie kable prowadzące od laptopa do hostów. Porty/VLAN wymagają danych infrastruktury. Lokalny skan nie bada podsieci za routerem; odczyty SNMP/SSH mogą dostarczyć danych wielu VLAN-ów w zakresie udostępnianym przez agentów.

@@ -1,6 +1,6 @@
 # Dokumentacja mappera sieci
 
-Aktualny kandydat to **0.5.0rc2**: samodzielny macOS ARM64 z interpreterem oraz zestaw budowania Windows x64. Plan 5A jest zatwierdzony i wdrożony w dostępnym zakresie; **samodzielnego Windows .exe nie zbudowano**. [Raport](etap-5a/RAPORT_ETAP_5A.md) i [karta prób](etap-5a/KARTA_ODBIORU_ETAP_5A.md) zachowują otwarte odbiory. Historyczny rc1 wymaga zainstalowanego Python 3.13.
+Aktualny kandydat to **0.5.0rc3**: czytelny panel, formularze, pomoc „i”, samodzielny macOS ARM64 i nowy zestaw budowania Windows x64. [Instrukcja](poradniki/ETAP_5B_URUCHOMIENIE_I_OBSLUGA.md), [raport 5B](etap-5b/RAPORT_ETAP_5B.md) i [karta prób](etap-5b/KARTA_ODBIORU_ETAP_5B.md). **Samodzielnego Windows .exe nie zbudowano**. Otwarte warunki [5A](etap-5a/KARTA_ODBIORU_ETAP_5A.md) pozostają aktualne. Historyczny rc1 wymaga systemowego Python 3.13.
 
 ## Wymagania i decyzje
 
@@ -19,6 +19,11 @@ Aktualny kandydat to **0.5.0rc2**: samodzielny macOS ARM64 z interpreterem oraz 
 
 ## Poradniki
 
+- [Etap 5B — zatwierdzony plan czytelnego panelu i konfiguracji](poradniki/ETAP_5B_CZYTELNY_PANEL_I_KONFIGURACJA.md) — wdrożony 0.5.0rc3; odbiory częściowo otwarte.
+
+- [Odkrywanie wielu VLAN-ów z dostępem do routerów/switchy — obecne możliwości i ograniczenia](poradniki/ODKRYWANIE_VLAN_Z_DOSTEPEM_DO_URZADZEN.md).
+- [Plan poprawy komunikatów, nazw połączeń i czytelności mapy](PLAN_STARTOWY.md#71-czytelny-język-panelu--wymaganie-z-7-listopada-2026-r).
+
 | Etap | Zakres | Dokumenty |
 |---|---|---|
 | 0 | Założenia i karta decyzji | [Ustalenia](poradniki/ETAP_0_USTALENIA.md), [karta](poradniki/KARTA_ETAP_0.md) |
@@ -30,8 +35,11 @@ Aktualny kandydat to **0.5.0rc2**: samodzielny macOS ARM64 z interpreterem oraz 
 | 4.1 | Poprawki po rzeczywistym odbiorze LAN | [Raport i uruchomienie](etap-4-1/RAPORT_ETAP_4_1.md), [ADR-008](decisions/ADR-008-poprawki-po-odbiorze-lan.md) |
 | 5 | Pakowanie wdrożone, odbiór całości otwarty | [Plan](poradniki/ETAP_5_ODBIOR_I_PAKOWANIE_MVP.md), [raport](etap-5/RAPORT_ETAP_5.md), [karta prób](etap-5/KARTA_ODBIORU_ETAP_5.md), [instalacja i Windows](etap-5/URUCHOMIENIE_I_ODBIOR_WINDOWS.md) |
 | 5A | Samodzielny macOS wdrożony; build i odbiór Windows otwarte | [Plan działania](poradniki/ETAP_5A_SAMODZIELNE_PACZKI_BEZ_PYTHONA.md), [karta prób](etap-5a/KARTA_ODBIORU_ETAP_5A.md), [raport](etap-5a/RAPORT_ETAP_5A.md), [Windows](etap-5a/BUDOWANIE_I_ODBIOR_WINDOWS.md) |
+| 5B | Panel i konfiguracja wdrożone; częściowe odbiory otwarte | [Obsługa](poradniki/ETAP_5B_URUCHOMIENIE_I_OBSLUGA.md), [raport](etap-5b/RAPORT_ETAP_5B.md), [karta](etap-5b/KARTA_ODBIORU_ETAP_5B.md) |
 
 ## Raporty i dowody odbioru
+
+- [Poprawka testów Windows rc2 — socketpair, wznowienie i zestaw r1](etap-5a/POPRAWKA_TESTOW_WINDOWS_2026-11-01.md).
 
 - [Etap 1 — raport](etap-1/RAPORT_ETAP_1.md).
 - [Etap 2 — raport](etap-2/RAPORT_ETAP_2.md) i [odbiór 23 października 2026](etap-2/ODBIOR_2026-10-23.md).
