@@ -16,7 +16,7 @@ def validate_ip(value):
         return None, ""
     try:
         ipaddress.IPv4Address(value.strip())
-        return "valid", ""
+        return "valid", "✅ Adres jest poprawny"
     except ValueError:
         return "invalid", f"❌ '{value}' nie jest poprawnym IP (format: 192.0.2.10)"
 
@@ -27,7 +27,7 @@ def validate_cidr(value):
         return None, ""
     try:
         ipaddress.IPv4Network(value.strip(), strict=False)
-        return "valid", ""
+        return "valid", "✅ Zakres CIDR jest poprawny"
     except ValueError:
         return "invalid", f"❌ '{value}' nie jest poprawnym CIDR (format: 192.0.2.0/24)"
 
@@ -39,7 +39,7 @@ def validate_port(value):
     try:
         port = int(value)
         if 1 <= port <= 65535:
-            return "valid", ""
+            return "valid", "✅ Port jest poprawny"
         else:
             return "invalid", f"❌ Port {port} poza zakresem 1-65535"
     except (ValueError, TypeError):
@@ -150,7 +150,7 @@ def editors_dirty(mode,selected,ip,profile,port,context,status,chosen,name,kind,
 def register(app):
     from dash import html, Input,Output,State,ctx,no_update
     
-    # Real-time validation callbacks (Kod 10.1)
+    # Real-time validation callbacks (Kod 10.1) — P0.2 range validation + P0.4 success feedback
     @app.callback(
         Output('device-ip-status', 'children'),
         Output('device-ip', 'className'),
@@ -162,6 +162,8 @@ def register(app):
         className = 'dash-input-element'
         if status == 'invalid':
             className += ' input-error'
+        elif status == 'valid':
+            className += ' input-valid'
         return msg, className
     
     @app.callback(
@@ -175,6 +177,8 @@ def register(app):
         className = 'dash-input-stepper'
         if status == 'invalid':
             className += ' input-error'
+        elif status == 'valid':
+            className += ' input-valid'
         return msg, className
     
     @app.callback(
@@ -188,6 +192,8 @@ def register(app):
         className = 'dash-input-element'
         if status == 'invalid':
             className += ' input-error'
+        elif status == 'valid':
+            className += ' input-valid'
         return msg, className
     
     # Existing callbacks below

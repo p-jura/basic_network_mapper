@@ -60,6 +60,17 @@
     outline-offset: 2px;
 }
 
+/* Input valid state (P0.4 — success feedback) */
+.input-valid {
+    border-color: #28a745 !important;
+    background: rgba(40, 167, 69, 0.08) !important;
+}
+
+.input-valid:focus {
+    outline: 2px solid #28a745;
+    outline-offset: 2px;
+}
+
 /* Validation error messages */
 .validation-error {
     color: #c41e3a;

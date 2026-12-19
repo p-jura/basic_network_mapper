@@ -332,50 +332,24 @@ def create_panel(control, assets):
         except (MapperError, OSError) as exc:
             return no_update, problem(exc.code if isinstance(exc, MapperError) else 'EXPORT_FAILED')
     
-    # Real-time validation callbacks dla P0 pól (UX fix P0)
+    # P0.3: Button disable on validation error
     @app.callback(
-        Output('device-ip-status', 'children'),
-        Output('device-ip', 'className'),
-        Input('device-ip', 'value'),
-        prevent_initial_call=True
+        Output('prepare', 'disabled', allow_duplicate=True),
+        Input('source-mode', 'value'),
+        Input('cidr-status', 'children'),
+        Input('device-ip-status', 'children'),
+        Input('device-port-status', 'children'),
+        prevent_initial_call=False
     )
-    def validate_device_ip_live(value):
-        """Real-time validation dla adresu IPv4 zarządzania."""
-        from .forms import validate_ip
-        status, msg = validate_ip(value)
-        className = 'dash-input-element'
-        if status == 'invalid':
-            className += ' input-error'
-        return msg, className
-
-    @app.callback(
-        Output('device-port-status', 'children'),
-        Output('device-port', 'className'),
-        Input('device-port', 'value'),
-        prevent_initial_call=True
-    )
-    def validate_device_port_live(value):
-        """Real-time validation dla portu usługi."""
-        from .forms import validate_port
-        status, msg = validate_port(value)
-        className = 'dash-input-element'
-        if status == 'invalid':
-            className += ' input-error'
-        return msg, className
-
-    @app.callback(
-        Output('cidr-status', 'children'),
-        Output('cidr', 'className'),
-        Input('cidr', 'value'),
-        prevent_initial_call=True
-    )
-    def validate_cidr_live(value):
-        """Real-time validation dla zakresu IPv4 (CIDR)."""
-        from .forms import validate_cidr
-        status, msg = validate_cidr(value)
-        className = 'dash-input-element'
-        if status == 'invalid':
-            className += ' input-error'
-        return msg, className
+    def disable_prepare_on_error(mode, cidr_err, ip_err, port_err):
+        """Disable prepare button when validation errors present (P0.3)."""
+        if mode == 'local':
+            cidr_has_error = cidr_err and str(cidr_err).startswith('❌')
+            return cidr_has_error
+        elif mode == 'managed':
+            ip_has_error = ip_err and str(ip_err).startswith('❌')
+            port_has_error = port_err and str(port_err).startswith('❌')
+            return ip_has_error or port_has_error
+        return False
     
     return app
