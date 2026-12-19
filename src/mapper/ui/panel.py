@@ -331,4 +331,51 @@ def create_panel(control, assets):
             return no_update, 'Prywatny eksport: ' + str(path)
         except (MapperError, OSError) as exc:
             return no_update, problem(exc.code if isinstance(exc, MapperError) else 'EXPORT_FAILED')
+    
+    # Real-time validation callbacks dla P0 pól (UX fix P0)
+    @app.callback(
+        Output('device-ip-status', 'children'),
+        Output('device-ip', 'className'),
+        Input('device-ip', 'value'),
+        prevent_initial_call=True
+    )
+    def validate_device_ip_live(value):
+        """Real-time validation dla adresu IPv4 zarządzania."""
+        from .forms import validate_ip
+        status, msg = validate_ip(value)
+        className = 'dash-input-element'
+        if status == 'invalid':
+            className += ' input-error'
+        return msg, className
+
+    @app.callback(
+        Output('device-port-status', 'children'),
+        Output('device-port', 'className'),
+        Input('device-port', 'value'),
+        prevent_initial_call=True
+    )
+    def validate_device_port_live(value):
+        """Real-time validation dla portu usługi."""
+        from .forms import validate_port
+        status, msg = validate_port(value)
+        className = 'dash-input-element'
+        if status == 'invalid':
+            className += ' input-error'
+        return msg, className
+
+    @app.callback(
+        Output('cidr-status', 'children'),
+        Output('cidr', 'className'),
+        Input('cidr', 'value'),
+        prevent_initial_call=True
+    )
+    def validate_cidr_live(value):
+        """Real-time validation dla zakresu IPv4 (CIDR)."""
+        from .forms import validate_cidr
+        status, msg = validate_cidr(value)
+        className = 'dash-input-element'
+        if status == 'invalid':
+            className += ' input-error'
+        return msg, className
+    
     return app
