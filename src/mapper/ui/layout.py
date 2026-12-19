@@ -39,7 +39,7 @@ def create(control):
             button('Usuń z listy','device-remove'),button('Porzuć edycję urządzenia','device-cancel')],className='button-row'),
         html.Div(id='device-status',role='status'),
         html.Details([html.Summary('Profile dostępu — dodaj lub edytuj'),
-            label('Profile dostępu','profiles'), dcc.Dropdown(id='profile-edit',placeholder='Nowy profil lub wybór do edycji'),
+            label('Profile dostępu','profile-editor'), dcc.Dropdown(id='profile-edit',placeholder='Nowy profil lub wybór do edycji'),
             label('Nazwa profilu', 'profile-id', required=True),
             help_inline("Wyróżniająca nazwa profilu dostępu", "Switch_biuro, Router_centrum"),
             text('profile-id','np. Switch biuro',maxLength=128),

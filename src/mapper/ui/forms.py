@@ -154,47 +154,63 @@ def register(app):
     @app.callback(
         Output('device-ip-status', 'children'),
         Output('device-ip', 'className'),
+        Output('device-ip-label', 'className'),
         Input('device-ip', 'value'),
         prevent_initial_call=False
     )
     def validate_device_ip_cb(value):
         status, msg = validate_ip(value)
-        className = 'dash-input-element'
+        input_class = 'dash-input-element'
+        label_class = 'field-label label-required'
+        
         if status == 'invalid':
-            className += ' input-error'
+            input_class += ' input-error'
         elif status == 'valid':
-            className += ' input-valid'
-        return msg, className
+            input_class += ' input-valid'
+            label_class += ' label-valid'  # Green label for valid input
+        
+        return msg, input_class, label_class
     
     @app.callback(
         Output('device-port-status', 'children'),
         Output('device-port', 'className'),
+        Output('device-port-label', 'className'),
         Input('device-port', 'value'),
         prevent_initial_call=False
     )
     def validate_device_port_cb(value):
         status, msg = validate_port(value)
-        className = 'dash-input-stepper'
+        input_class = 'dash-input-stepper'
+        label_class = 'field-label'
+        
         if status == 'invalid':
-            className += ' input-error'
+            input_class += ' input-error'
         elif status == 'valid':
-            className += ' input-valid'
-        return msg, className
+            input_class += ' input-valid'
+            label_class += ' label-valid'  # Green label for valid input
+        
+        return msg, input_class, label_class
     
     @app.callback(
         Output('cidr-status', 'children'),
         Output('cidr', 'className'),
+        Output('cidr-label', 'className'),
         Input('cidr', 'value'),
         prevent_initial_call=False
     )
     def validate_cidr_input_cb(value):
         status, msg = validate_cidr(value)
-        className = 'dash-input-element'
+        input_class = 'dash-input-element'
+        label_class = 'field-label'
+        
         if status == 'invalid':
-            className += ' input-error'
+            input_class += ' input-error'
+            label_class += ' label-required'  # Keep required styling
         elif status == 'valid':
-            className += ' input-valid'
-        return msg, className
+            input_class += ' input-valid'
+            label_class += ' label-valid'  # Add green styling for label
+        
+        return msg, input_class, label_class
     
     # Existing callbacks below
     @app.callback(Output('local-section','style'),Output('managed-section','style'),Input('source-mode','value'))

@@ -4,6 +4,7 @@ HELP = {
  'cidr':'Adres sieci z maską, np. 192.0.2.0/24. W trybie lokalnym zakres musi należeć do sieci wybranego połączenia.',
  'devices':'Adresy zarządzania routerów i switchy, z których odczytamy dane. Nie jest to lista wszystkich hostów do pingowania.',
  'profiles':'Wybierz przygotowany dostęp tylko do odczytu. Formularz przechowuje nazwy zmiennych ENV, nigdy wartości haseł.',
+ 'profile-editor':'Utwórz lub edytuj profil dostępu tylko do odczytu. Wpisuj nazwy zmiennych ENV, nie wartości haseł.',
  'ranges':'Ogranicza urządzenia, do których wolno wysłać zapytania zarządzania. Nie uruchamia pingowania wszystkich hostów w tych podsieciach.',
  'recursive':'Odczytuje kolejne urządzenia wskazane przez LLDP, tylko w dozwolonym zakresie. Wymaga pasującego profilu dostępu.',
  'rate':'Maksymalna liczba nowych celów ICMP na sekundę. Większa wartość zwiększa obciążenie sieci.',
@@ -34,7 +35,11 @@ def label(text, key=None, required=False, optional=False):
     if required:
         className += " label-required"
     title_text = "Pola [WYMAGANE] muszą być wypełnione przed wysłaniem." if required else None
-    return html.Div([html.Span(text + suffix, title=title_text), info(key, text) if key else None], className=className)
+    # Create element ID for targeting by callbacks (e.g., 'cidr-label') — only if key provided
+    kwargs = {"className": className}
+    if key:
+        kwargs["id"] = f"{key}-label"
+    return html.Div([html.Span(text + suffix, title=title_text), info(key, text) if key else None], **kwargs)
 
 
 def help_inline(explanation, example=None):

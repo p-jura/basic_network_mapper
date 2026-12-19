@@ -23,6 +23,17 @@
     font-weight: bold;
 }
 
+/* Label success state — green text for valid input */
+.label-valid {
+    color: #28a745 !important;
+    font-weight: 600;
+}
+
+.label-valid::before {
+    content: "✓ ";
+    font-weight: bold;
+}
+
 /* Inline help text — zawsze widoczny dla novice */
 .help-inline {
     display: block;
