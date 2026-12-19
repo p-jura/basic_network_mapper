@@ -13,6 +13,7 @@ Aktualny kandydat to **0.5.0rc3**: czytelny panel, formularze, pomoc „i”, sa
 - [ADR-006 — panel i kontroler zadań](decisions/ADR-006-panel-i-kontroler.md).
 - [ADR-007 — zatwierdzone pakowanie i odbiór wydania](decisions/ADR-007-pakowanie-i-odbior-wydania.md).
 - [ADR-009 — zatwierdzone samodzielne paczki z interpreterem](decisions/ADR-009-samodzielne-paczki-z-interpreterem.md).
+- [ADR-010 — propozycja odkrywania sieci routowanych przez VPN](decisions/ADR-010-odkrywanie-sieci-routowanych-przez-vpn.md) — planowanie, bez zatwierdzenia implementacji.
 - [ADR-004 — wybór MIT i warunki dystrybucji](decisions/ADR-004-licencja-i-dystrybucja.md).
 - [Komponenty, licencje i noty](THIRD_PARTY_NOTICES.md); oryginalne teksty pozostają w [third_party_licenses](../third_party_licenses/).
 - [MIT własnych elementów projektu — Pawel Juroszek (FL Development)](../LICENSE) i [stan prawny oraz warunki wydania](licencje/STAN_PRAWNY_I_DYSTRYBUCJA.md). Licencje bibliotek i zasobów zewnętrznych obowiązują odrębnie.
@@ -20,6 +21,7 @@ Aktualny kandydat to **0.5.0rc3**: czytelny panel, formularze, pomoc „i”, sa
 ## Poradniki
 
 - [Etap 5B — zatwierdzony plan czytelnego panelu i konfiguracji](poradniki/ETAP_5B_CZYTELNY_PANEL_I_KONFIGURACJA.md) — wdrożony 0.5.0rc3; odbiory częściowo otwarte.
+- [Etap 5D.1 — plan odkrywania podsieci przez VPN, w tym Tailscale/OPNsense](poradniki/ETAP_5D_1_ODKRYWANIE_PRZEZ_VPN.md) — wymaganie zapisane 28 listopada 2026 r.; funkcja niewdrożona.
 
 - [Odkrywanie wielu VLAN-ów z dostępem do routerów/switchy — obecne możliwości i ograniczenia](poradniki/ODKRYWANIE_VLAN_Z_DOSTEPEM_DO_URZADZEN.md).
 - [Plan poprawy komunikatów, nazw połączeń i czytelności mapy](PLAN_STARTOWY.md#71-czytelny-język-panelu--wymaganie-z-7-listopada-2026-r).

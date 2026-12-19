@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapper 0.5.0rc3 — Instrukcja Interaktywna</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f7f7f7;
+        }
+        header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+        header .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 1rem;
+        }
+        header .meta {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        nav {
+            background: white;
+            border-bottom: 1px solid #ddd;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        nav ul {
+            list-style: none;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+        }
+        nav li {
+            flex: 1;
+            min-width: 150px;
+        }
+        nav a {
+            display: block;
+            padding: 1rem;
+            text-decoration: none;
+            color: #2c3e50;
+            border-left: 1px solid #eee;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-weight: 500;
+        }
+        nav a:hover {
+            background: #f0f0f0;
+            color: #e74c3c;
+        }
+        nav li:first-child a { border-left: none; }
+        
+        main {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        section {
+            background: white;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            font-size: 2rem;
+            border-bottom: 3px solid #e74c3c;
+            padding-bottom: 0.5rem;
+        }
+        h3 {
+            color: #34495e;
+            margin-top: 1.5rem;
+            margin-bottom: 0.8rem;
+            font-size: 1.5rem;
+        }
+        h4 {
+            color: #555;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .box-ascii {
+            background: #2c3e50;
+            color: #2ecc71;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.95rem;
+            overflow-x: auto;
+            border-left: 4px solid #e74c3c;
+        }
+        .box-code {
+            background: #f5f5f5;
+            border-left: 4px solid #3498db;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        .box-warning {
+            background: #fff3cd;
+            border-left: 4px solid #ff9800;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+        }
+        .box-success {
+            background: #d4edda;
+            border-left: 4px solid #27ae60;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+        }
+        table th {
+            background: #34495e;
+            color: white;
+            padding: 0.8rem;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td {
+            padding: 0.8rem;
+            border-bottom: 1px solid #ddd;
+        }
+        table tr:hover {
+            background: #f9f9f9;
+        }
+        
+        ul, ol {
+            margin: 1rem 0 1rem 2rem;
+        }
+        li {
+            margin: 0.5rem 0;
+        }
+        
+        .step {
+            background: #ecf0f1;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+            border-left: 4px solid #3498db;
+        }
+        .step strong {
+            color: #2c3e50;
+        }
+        
+        .highlight {
+            background: #fff9c4;
+            padding: 0.2rem 0.4rem;
+            border-radius: 2px;
+        }
+        
+        footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .toc {
+            background: #ecf0f1;
+            padding: 1.5rem;
+            border-radius: 4px;
+            margin-bottom: 2rem;
+        }
+        .toc ul {
+            list-style-position: inside;
+        }
+        .toc a {
+            color: #e74c3c;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .toc a:hover {
+            text-decoration: underline;
+        }
+        
+        .checklist {
+            margin: 1rem 0;
+        }
+        .checklist label {
+            display: block;
+            padding: 0.5rem;
+            margin: 0.3rem 0;
+            cursor: pointer;
+        }
+        .checklist input[type="checkbox"] {
+            margin-right: 0.5rem;
+            cursor: pointer;
+        }
+        
+        .diagram {
+            background: #2c3e50;
+            color: #2ecc71;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-family: monospace;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        
+        @media (max-width: 768px) {
+            header h1 { font-size: 1.8rem; }
+            nav ul { flex-direction: column; }
+            nav li { flex: 1 1 100%; }
+            nav a { border-left: none; border-top: 1px solid #eee; }
+            nav li:first-child a { border-top: none; }
+            section { padding: 1rem; }
+        }
+        
+        .badge {
+            display: inline-block;
+            background: #e74c3c;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🗺️ MAPPER SIECI 0.5.0rc3</h1>
+    <div class="subtitle">Instrukcja Interaktywna — Odkrywanie i Mapowanie Sieci IPv4</div>
+    <div class="meta">
+        Autor: Paweł Juroszek · FL Development | 
+        Zaktualizowano: 8 listopada 2026 r.
+    </div>
+</header>
+
+<nav>
+    <ul>
+        <li><a href="#główny-ekran">Ekran Główny</a></li>
+        <li><a href="#uruchomienie">Uruchomienie</a></li>
+        <li><a href="#demo">Demo Offline</a></li>
+        <li><a href="#sieć-lokalna">Sieć Lokalna</a></li>
+        <li><a href="#snmp-ssh">SNMP/SSH</a></li>
+        <li><a href="#mapa">Mapa &amp; Eksport</a></li>
+        <li><a href="#błędy">Błędy</a></li>
+    </ul>
+</nav>
+
+<main>
+
+<section id="spis">
+    <h2>📑 Spis Treści</h2>
+    <div class="toc">
+        <ul>
+            <li><a href="#główny-ekran">1. Główny ekran panelu</a> — struktura interfejsu</li>
+            <li><a href="#uruchomienie">2. Uruchomienie</a> — instrukcja startowa</li>
+            <li><a href="#demo">3. Scenariusz 1: Demo Offline</a> — bezpieczna próba bez skanowania</li>
+            <li><a href="#sieć-lokalna">4. Scenariusz 2: Sieć tego komputera</a> — odkrywanie lokalnej sieci</li>
+            <li><a href="#snmp-ssh">5. Scenariusz 3: Routery i Switche</a> — SNMP/SSH i urządzenia zarządzane</li>
+            <li><a href="#mapa">6. Mapa i eksport</a> — przeglądanie i pobieranie wyników</li>
+            <li><a href="#błędy">7. Błędy i komunikaty</a> — rozwiązywanie problemów</li>
+        </ul>
+    </div>
+</section>
+
+<section id="główny-ekran">
+    <h2>🖥️ Główny Ekran Panelu</h2>
+    
+    <h3>Diagram Struktury</h3>
+    <p>Gdy uruchomisz aplikację, otwiera się panel internetowy o następującej strukturze:</p>
+    
+    <div class="diagram">
+┌─────────────────────────────────────────────────────────────────┐
+│  FL / MAPPER · 0.5.0rc3          Mapa Twojej Sieci              │
+│  TRYB LOKALNY · start ręczny     Odkrywaj, sprawdzaj, przeglądaj│
+├──────────────────────────┬────────────────────────────────────────┤
+│                          │                                        │
+│  LEWA STRONA (Formularz) │  ŚRODEK (Mapa)                        │
+│  ═════════════════════   │  ═════════════════════════════════════│
+│                          │                                        │
+│ 1. PROJEKT               │ 6. MAPA I WYNIKI                      │
+│ 2. CO CHCESZ ODKRYĆ?     │                                        │
+│ 3. POŁĄCZENIE            │    ╱╲          ╱╲                    │
+│ 4. LIMITY                │   ╱  ╲ Komputer ╱  ╲                 │
+│ 5. SPRAWDŹ I START       │  ╱─────────────────╲                 │
+│                          │ ╱   Segment sieci   ╲                │
+│                          │╲    VLAN (?)         ╱               │
+│                          │ ╲──────────────────╱                 │
+│                          │      │                               │
+│                          │      ◉ Gateway                       │
+│                          │      ◉ Hosty                         │
+│                          │                                        │
+│                          │ PRAWA STRONA (Szczegóły)              │
+│                          │ ═════════════════════════════════════ │
+│                          │ Szczegóły węzła / linii               │
+│                          │ (pojawią się po kliknięciu)           │
+└──────────────────────────┴────────────────────────────────────────┘
+    </div>
+    
+    <h3>Obszary Panelu</h3>
+    
+    <h4>🔝 Górny Nagłówek</h4>
+    <ul>
+        <li><strong>Logo i wersja</strong>: „FL / MAPPER · 0.5.0rc3" — potwierdza wersję</li>
+        <li><strong>Tytuł</strong>: „Mapa Twojej Sieci"</li>
+        <li><strong>Znacznik stanu</strong>:
+            <ul>
+                <li><span class="badge">OFFLINE</span> — tryb bez skanowania</li>
+                <li><span class="badge">TRYB LOKALNY</span> — normalna praca</li>
+            </ul>
+        </li>
+    </ul>
+    
+    <h4>📋 Lewa Strona — Formularz Konfiguracji</h4>
+    
+    <div class="step">
+        <strong>1. PROJEKT</strong><br>
+        Tutaj wybierasz lub tworzysz projekt (zbór danych i wyników dla jednej sieci).
+        <ul style="margin-top: 0.5rem;">
+            <li>Rozwijane menu z istniejącymi projektami</li>
+            <li>Pole do wpisania nazwy nowego projektu (maks. 128 znaków)</li>
+            <li>Przyciski: [Utwórz projekt], [Demo offline], [Importuj JSON], [Odśwież listę]</li>
+        </ul>
+    </div>
+    
+    <div class="step">
+        <strong>2. CO CHCESZ ODKRYĆ?</strong><br>
+        Wybierz jeden z trzech sposobów odkrywania:
+        <ul style="margin-top: 0.5rem;">
+            <li><strong>Sieć tego komputera</strong> — ICMP + ARP (najprostszy)</li>
+            <li><strong>Routery i switche</strong> — SNMP/SSH (wymaga dostępu)</li>
+            <li><strong>Oba źródła</strong> — sieć + infrastruktura naraz</li>
+        </ul>
+    </div>
+    
+    <div class="step">
+        <strong>3. POŁĄCZENIE I ZAKRES</strong> (lub URZĄDZENIA, zależy od wyboru)<br>
+        Tu wpisujesz interfejs sieciowy i zakres IPv4 do skanowania.
+        <ul style="margin-top: 0.5rem;">
+            <li>[Pokaż dostępne połączenia] — odkrywa aktywne interfejsy</li>
+            <li>Połączenie: format <code>en0 — 192.0.2.10/24</code></li>
+            <li>Zakres IPv4: <code>192.0.2.0/24</code> (automatycznie z maski)</li>
+            <li>⚠️ Zakres MUSI być w tej samej podsieci co interfejs!</li>
+        </ul>
+    </div>
+    
+    <div class="step">
+        <strong>4. LIMITY I POWTARZANIE</strong><br>
+        Tutaj ustawiasz budżety skanowania (opcjonalnie):
+        <ul style="margin-top: 0.5rem;">
+            <li>Tempo (IP/s): domyślnie 5</li>
+            <li>Równoczesne: domyślnie 4 pingi</li>
+            <li>Budżet (sekundy): domyślnie 240 s</li>
+            <li>Powtarzanie: zaznacz, aby skanować automatycznie</li>
+        </ul>
+    </div>
+    
+    <div class="step">
+        <strong>5. SPRAWDŹ I ROZPOCZNIJ</strong><br>
+        Ostatnia sekcja przed startem:
+        <ul style="margin-top: 0.5rem;">
+            <li>[Sprawdź konfigurację — bez skanowania] — WAŻNE! Test formularza</li>
+            <li>Podgląd — podsumowanie (ważny przez 120 s)</li>
+            <li>[Rozpocznij odkrywanie] — start rzeczywistego skanowania</li>
+            <li>[Przerwij] [Wyłącz powtarzanie] — kontrola zadania</li>
+            <li>Status — live postęp</li>
+        </ul>
+    </div>
+    
+    <h4>🗺️ Centrum — Mapa i Wyniki</h4>
+    <p>Interaktywny graf pokazujący węzły (hosty, routery, switche, sieci) i relacje między nimi.</p>
+    
+    <h4>📄 Prawa Strona — Szczegóły</h4>
+    <p>Po kliknięciu węzła lub linii na mapie pojawiają się tu szczegółowe informacje: IP, MAC, role, dowody, porty, VLAN-y.</p>
+</section>
+
+<section id="uruchomienie">
+    <h2>🚀 Uruchomienie</h2>
+    
+    <h3>Na MacBooku (ARM64)</h3>
+    
+    <div class="box-code">
+# Krok 1: Rozpakuj cały folder (nie tylko Mapper)
+unzip mapper-sieci-0.5.0rc3-macos-arm64-standalone.zip
+cd mapper-sieci-0.5.0rc3-macos-arm64-standalone
+
+# Krok 2: Daj uprawnienia (wykonaj raz)
+chmod +x ./Mapper
+
+# Krok 3a: PIERWSZY RAZ — offline (bezpiecznie)
+./Mapper panel --offline --port 8050
+
+# Krok 3b: NORMALNIE — z możliwością skanowania
+./Mapper panel --port 8050
+
+# Krok 4: Aby zatrzymać — wciśnij Ctrl+C w terminalu
+    </div>
+    
+    <div class="box-success">
+        ✓ Przeglądarka otwiera się automatycznie na http://127.0.0.1:8050<br>
+        ✓ Terminal zostaje otwarty (możesz go monitorować)<br>
+        ✓ Dane zapisują się w: ~/Library/Application Support/MapperSieci/projects/
+    </div>
+    
+    <h3>Na Windows (Zestaw Budowania)</h3>
+    <p>Plik <code>mapper-sieci-0.5.0rc3-windows-x64-build-kit.zip</code> jest zestawem do zbudowania, nie gotowym .exe.</p>
+    <p>Wymaga: Windows 10 22H2 x64 lub Windows 11 x64 + Python 3.13.</p>
+    <div class="box-warning">
+        Instrukcja w zestawie (plik BUILD_KIT.json i README). Po budowaniu: <code>dist/Mapper.exe panel --port 8050</code>
+    </div>
+</section>
+
+<section id="demo">
+    <h2>🧪 Scenariusz 1: Demo Offline</h2>
+    
+    <h3>Cel</h3>
+    <p>Bezpieczna próba interfejsu bez dostępu do sieci ani rzeczywistych danych.</p>
+    
+    <h3>Instrukcja Krok Po Kroku</h3>
+    
+    <div class="step">
+        <strong>Krok 1:</strong> Uruchom tryb demo
+        <div class="box-code">./Mapper panel --offline --port 8050</div>
+    </div>
+    
+    <div class="step">
+        <strong>Krok 2:</strong> Kliknij <strong>[Demo offline]</strong> w sekcji Projekt
+        <p>Po kilka sekund panel wczyta syntetyczne dane testowe.</p>
+    </div>
+    
+    <div class="step">
+        <strong>Krok 3:</strong> Przewiń do sekcji <strong>6. Mapa i zapisane wyniki</strong><br>
+        Kliknij <strong>[Pokaż zapisany wynik]</strong>
+    </div>
+    
+    <div class="step">
+        <strong>Krok 4:</strong> Przeglądaj mapę
+        <p>Powinna pokazać:</p>
+        <ul>
+            <li>🖥️ <strong>Ten komputer</strong> — Twój laptop</li>
+            <li>━━ <strong>Segment sieci</strong> — wspólny VLAN</li>
+            <li>◆ <strong>Brama domyślna</strong> — router</li>
+        </ul>
+    </div>
+    
+    <div class="step">
+        <strong>Krok 5:</strong> Kliknij węzły i linie, aby zobaczyć szczegóły
+        <ul>
+            <li>IP, MAC, nazwy hosty</li>
+            <li>Typ węzła (host, router, switch)</li>
+            <li>Dowody (ARP, ICMP, LLDP)</li>
+            <li>Porty i VLAN-y (jeśli dostępne)</li>
+        </ul>
+    </div>
+    
+    <div class="step">
+        <strong>Krok 6:</strong> Eksportuj mapę
+        <ul>
+            <li>[PNG widoku] → plik PNG do dokumentu</li>
+            <li>[SVG widoku] → wektorowy SVG</li>
+            <li>[Topologia JSON] → pełne dane grafu</li>
+        </ul>
+    </div>
+</section>
+
+<section id="sieć-lokalna">
+    <h2>🌐 Scenariusz 2: Sieć tego Komputera</h2>
+    
+    <h3>Cel</h3>
+    <p>Odkrywanie lokalnej sieci IPv4 za pomocą ICMP (ping) i odczytu ARP (tablica sąsiadów).</p>
+    
+    <h3>Warunki</h3>
+    <ul>
+        <li>Masz dostęp do sieci, którą chcesz zbadać (WiFi lub Ethernet)</li>
+        <li>Masz prawo skanować tę sieć</li>
+        <li>Możesz się połączyć z routerem/bramą domyślną</li>
+    </ul>
+    
+    <h3>Instrukcja Krok Po Kroku</h3>
+    
+    <div class="step">
+        <strong>Krok 1:</strong> Uruchom normalny tryb
+        <div class="box-code">./Mapper panel --port 8050</div>
+    </div>
+    
+    <div class="step">
+        <strong>Krok 2:</strong> Utwórz nowy projekt
+        <ul>
+            <li>Wpisz nazwę, np. <strong>„Dom-sieci"</strong> albo <strong>„Biuro-wlan"</strong></li>
+            <li>Kliknij [Utwórz projekt]</li>
+        </ul>
+    </div>
+    
+    <div class="step">
+        <strong>Krok 3:</strong> Wybierz sposób odkrywania
+        <ul>
+            <li>Sekcja <strong>2. Co chcesz odkryć?</strong></li>
+            <li>Rozwiń menu → <strong>„Sieć tego komputera"</strong></li>
+        </ul>
+    </div>
+    
+    <div class="step">
+        <strong>Krok 4:</strong> Pokaż dostępne połączenia
+        <ul>
+            <li>Kliknij niebiesko [Pokaż dostępne połączenia]</li>
+            <li>System wyświetli listę aktywnych interfejsów, np.:
+                <div class="box-code">en0: 192.0.2.10/24 (WiFi, SSID: MyWiFi) ✓
+eth0: 192.168.1.5/24 (Ethernet) ✓
+en1: 10.0.0.15/8 (VPN) ✓</div>
+            </li>
+        </ul>
+    </div>
+    
+    <div class="step">
+        <strong>Krok 5:</strong> Wybierz właściwe połączenie
+        <ul>
+            <li>Menu rozwijane <strong>Połączenie</strong></li>
+            <li>Wyberz to, które chcesz skanować (np. en0 — WiFi)</li>
+            <li>Zakres pojawia się automatycznie z maski: <code>192.0.2.0/24</code></li>
+        </ul>
+    </div>
+    
+    <div class="step">
+        <strong>Krok 6:</strong> Sprawdź zakres (opcjonalnie)
+        <p>System automatycznie proponuje zakres. Możesz go zmienić na mniejszy:</p>
+        <div class="box-code">Interfejs: 192.0.2.10/24
+Możliwe zakresy:
+  ✓ 192.0.2.0/24     (cała sieć — 254 hosty)
+  ✓ 192.0.2.128/25   (pół sieci — 126 hostów)
+  ✗ 192.0.3.0/24     (inna podsieć — BŁĄD!)</div>
+        <div class="box-warning">
+            ⚠️ Zakres MUSI być w tej samej podsieci co interfejs!
+        </div>
+    </div>
+    
+    <div class="step">
+        <strong>Krok 7:</strong> Ustaw limity (opcjonalnie)
+        <p>Domyślne wartości są bezpieczne:</p>
+        <ul>
+            <li>Tempo: 5 IP/s (bezpieczne)</li>
+            <li>Równoczesnie: 4 pingi</li>
+            <li>Budżet: 240 s (4 minuty)</li>
+        </ul>
+        <p>Dla dużych sieci (> 254 hostów) zwiększ budżet do 480 s.</p>
+    </div>
+    
+    <div class="step">
+        <strong>Krok 8:</strong> Sprawdź konfigurację
+        <ul>
+            <li>Kliknij [Sprawdź konfigurację — bez skanowania]</li>
+            <li>Czekaj na wynik w polu <strong>Podgląd</strong>:</li>
+        </ul>
+        <div class="box-code">✓ Interfejs: en0
+✓ Adres lokalny: 192.0.2.10/24
+✓ Brama: 192.0.2.1
+✓ Zakres: 192.0.2.0/24
+✓ Liczba celów: 254
+✓ Budżet: 240 sekund
+
+Gotowe do skanowania!</div>
+    </div>
+    
+    <div class="step">
+        <strong>Krok 9:</strong> Rozpocznij skanowanie
+        <ul>
+            <li>Kliknij [Rozpocznij odkrywanie]</li>
+            <li>Program zacznie wysyłać pingi do sieci</li>
+            <li>Obserwuj postęp w polu <strong>Status</strong></li>
+        </ul>
+    </div>
+    
+    <div class="step">
+        <strong>Krok 10:</strong> Poczekaj na koniec
+        <p>Skanowanie potrwa kilka minut. Gdy skończy się, status pokaże:</p>
+        <div class="box-code">✓ Odpowiedzi: 18
+✗ Brak odpowiedzi: 236
+Hostów w sieci: ~18
+Czas: 2 m 34 s
+
+GOTOWE — Kliknij „Pokaż zapisany wynik"</div>
+    </div>
+    
+    <div class="step">
+        <strong>Krok 11:</strong> Otwórz mapę
+        <ul>
+            <li>Przewiń do <strong>6. Mapa i zapisane wyniki</strong></li>
+            <li>Kliknij [Pokaż zapisany wynik]</li>
+            <li>Powinna pokazać się mapa z odkrytymi hostami, segmentem i bramą</li>
+        </ul>
+    </div>
+    
+    <div class="step">
+        <strong>Krok 12:</strong> Przeglądaj szczegóły
+        <ul>
+            <li>Kliknij węzły (hosty, gateway)</li>
+            <li>Kliknij linie (połączenia, ARP)</li>
+            <li>Po prawej pojawią się szczegóły: IP, MAC, nazwa, dowody</li>
+        </ul>
+    </div>
+    
+    <div class="step">
+        <strong>Krok 13:</strong> Eksportuj wynik
+        <ul>
+            <li>[PNG widoku] — obraz mapy</li>
+            <li>[Topologia JSON] — pełne dane (do analizy)</li>
+            <li>[Urządzenia CSV] — lista hostów (IP, MAC, nazwa)</li>
+        </ul>
+    </div>
+</section>
+
+<section id="snmp-ssh">
+    <h2>🔧 Scenariusz 3: Routery i Switche</h2>
+    
+    <h3>Cel</h3>
+    <p>Odkrywanie infrastruktury (routerów, switchy) za pomocą SNMP v2c/v3 lub SSH.</p>
+    
+    <h3>Warunki</h3>
+    <ul>
+        <li>Dostęp zarządzający do co najmniej jednego urządzenia (router/switch)</li>
+        <li>SNMP community (v2c) lub usernames/passwords (v3/SSH)</li>
+        <li>IP zarządzania każdego urządzenia</li>
+        <li>Interfejsy zarządzające są dostępne sieciowo</li>
+    </ul>
+    
+    <h3>🔐 Przygotowanie Zmiennych ENV (WAŻNE!)</h3>
+    <p><strong>Sekrety przechowujesz POZA panelem w zmiennych środowiskowych systemu.</strong></p>
+    
+    <h4>Dla SNMPv3:</h4>
+    <div class="box-code">export MAPPER_SNMP_USER="admin"
+export MAPPER_SNMP_AUTH="Haslo_auth_12345"
+export MAPPER_SNMP_PRIV="Haslo_priv_12345"
+
+# Sprawdzenie:
+echo $MAPPER_SNMP_USER
+# Wynik: admin
+
+# Uruchom aplikację z tego SAMEGO terminalu:
+./Mapper panel --port 8050</div>
+    
+    <h4>Dla SNMPv2c:</h4>
+    <div class="box-code">export MAPPER_SNMP_COMMUNITY="public"
+./Mapper panel --port 8050</div>
+    
+    <h4>Dla SSH:</h4>
+    <div class="box-code">export MAPPER_SSH_USER="admin"
+export MAPPER_SSH_PASSWORD="SSH_haslo"
+# Upewnij się, że masz plik ~/.ssh/known_hosts z kluczem hosta
+
+./Mapper panel --port 8050</div>
+    
+    <h3>Instrukcja Krok Po Kroku</h3>
+    
+    <div class="step">
+        <strong>Krok 1:</strong> Utwórz projekt
+        <ul>
+            <li>Wpisz nazwę, np. <strong>„Infrastruktura-biura"</strong></li>
+            <li>Kliknij [Utwórz projekt]</li>
+        </ul>
+    </div>
+    
+    <div class="step">
+        <strong>Krok 2:</strong> Wybierz sposób odkrywania
+        <ul>
+            <li>Sekcja <strong>2. Co chcesz odkryć?</strong></li>
+            <li>Wyberz <strong>„Routery i switche"</strong> (lub „Oba źródła")</li>
+        </ul>
+    </div>
+    
+    <div class="step">
+        <strong>Krok 3:</strong> Dodaj profil dostępu
+        <ul>
+            <li>Rozwiń <strong>„Profile dostępu — dodaj lub edytuj"</strong></li>
+            <li>Wypełnij pola zgodnie z protokołem (SNMPv3, SNMPv2c lub SSH)</li>
+        </ul>
+        
+        <h4>Dla SNMPv3:</h4>
+        <div class="box-code">Nazwa profilu: Switch-biuro-SNMPv3
+Protokół: SNMPv3
+Użytkownika ENV: MAPPER_SNMP_USER
+Auth ENV: MAPPER_SNMP_AUTH
+Priv ENV: MAPPER_SNMP_PRIV
+Auth algo: SHA-256
+
+[Zapisz profil]</div>
+        
+        <h4>Dla SSH (Cisco):</h4>
+        <div class="box-code">Nazwa profilu: Router-SSH
+Protokół: SSH — Cisco IOS
+Hasło ENV: MAPPER_SSH_PASSWORD
+Known_hosts: /Users/paweł/.ssh/known_hosts
+
+[Zapisz profil]</div>
+    </div>
+    
+    <div class="step">
+        <strong>Krok 4:</strong> Dodaj urządzenie
+        <ul>
+            <li>Sekcja <strong>„Urządzenia startowe"</strong></li>
+            <li>Wpisz <strong>Adres IPv4</strong>: np. <code>192.0.2.5</code></li>
+            <li>Wyberz <strong>Profil</strong>: profil, który właśnie dodałeś</li>
+            <li>Port: <code>161</code> (SNMP) lub <code>22</code> (SSH)</li>
+            <li>Kliknij [Dodaj urządzenie]</li>
+        </ul>
+    </div>
+    
+    <div class="step">
+        <strong>Krok 5:</strong> Określ dozwolone zakresy zarządzania
+        <ul>
+            <li>Duże pole TextArea poniżej listy urządzeń</li>
+            <li>Wpisz jeden prefiks na wiersz:</li>
+        </ul>
+        <div class="box-code">192.0.2.0/24
+10.0.0.0/8
+172.16.0.0/12</div>
+    </div>
+    
+    <div class="step">
+        <strong>Krok 6:</strong> Włącz LLDP (opcjonalnie)
+        <ul>
+            <li>Zaznacz: ☑ Odkrywaj sąsiadów w dozwolonym zakresie</li>
+            <li>Wyberz profil dla sąsiadów</li>
+        </ul>
+    </div>
+    
+    <div class="step">
+        <strong>Krok 7:</strong> Sprawdź konfigurację
+        <ul>
+            <li>Kliknij [Sprawdź konfigurację — bez skanowania]</li>
+            <li>System sprawdzi zmienne ENV i urządzenia</li>
+        </ul>
+        <div class="box-code">✓ Profil SNMPv3 — MAPPER_SNMP_USER=✓, AUTH=✓, PRIV=✓
+✓ Urządzenie: 192.0.2.5 — SNMPv3 — port 161
+✓ Dozwolone zakresy: 192.0.2.0/24, 10.0.0.0/8
+✓ LLDP: Włączony
+
+Gotowe do skanowania.</div>
+    </div>
+    
+    <div class="step">
+        <strong>Krok 8:</strong> Rozpocznij odkrywanie
+        <ul>
+            <li>Kliknij [Rozpocznij odkrywanie]</li>
+            <li>Obserwuj postęp:</li>
+        </ul>
+        <div class="box-code">Połączenie do 192.0.2.5 (SNMPv3)...
+✓ Połączono
+Odczyt ARP tabeli... ✓ 12 wpisów
+Odczyt FDB (MAC table)... ✓ 48 wpisów
+Odczyt IF-MIB (interfejsy)... ✓ 24 interfejsy
+Odczyt VLAN... ✓ 5 VLANów
+
+Postęp: 60%
+Czas: 1 m 15 s</div>
+    </div>
+    
+    <div class="step">
+        <strong>Krok 9–13:</strong> Przeglądaj wynik
+        <p>Analogicznie jak w scenariuszu 2 (sieć lokalna). Mapa będzie zawierać switche, routery, hosty i ich połączenia.</p>
+    </div>
+</section>
+
+<section id="mapa">
+    <h2>🗺️ Mapa i Eksport</h2>
+    
+    <h3>Zrozumienie Mapy</h3>
+    
+    <h4>Legenda Kolorów i Symboli</h4>
+    <table>
+        <tr>
+            <th>Ikona</th>
+            <th>Nazwa</th>
+            <th>Znaczenie</th>
+        </tr>
+        <tr>
+            <td>🔵 Niebieski kwadrat</td>
+            <td>Twój komputer</td>
+            <td>Lokalny interfejs sieciowy</td>
+        </tr>
+        <tr>
+            <td>🟢 Zielone koło</td>
+            <td>Host</td>
+            <td>Komputer, drukarka, IoT device</td>
+        </tr>
+        <tr>
+            <td>🟠 Pomarańczowe koło</td>
+            <td>Switch</td>
+            <td>Zarządzany przełącznik sieciowy</td>
+        </tr>
+        <tr>
+            <td>🔴 Czerwone koło</td>
+            <td>Router</td>
+            <td>Router IP, brama</td>
+        </tr>
+        <tr>
+            <td>⚫ Czarne koło</td>
+            <td>Nieznany typ</td>
+            <td>Typ nie został określony</td>
+        </tr>
+        <tr>
+            <td>⬜ Biały prostokąt</td>
+            <td>Segment/VLAN</td>
+            <td>Wspólna sieć, warstwa L2</td>
+        </tr>
+    </table>
+    
+    <h4>Legenda Linii (Połączeń)</h4>
+    <table>
+        <tr>
+            <th>Linia</th>
+            <th>Znaczenie</th>
+        </tr>
+        <tr>
+            <td>━━━━━━ Stała gruba</td>
+            <td>Potwierdzony dowód (ARP, FDB)</td>
+        </tr>
+        <tr>
+            <td>┄ ┄ ┄ ┄ Przerywana</td>
+            <td>Kandydat / logiczna relacja</td>
+        </tr>
+        <tr>
+            <td>━━━━━━ Niebieska</td>
+            <td>LLDP (sąsiad, link layer)</td>
+        </tr>
+        <tr>
+            <td>━━━━━━ Zielona</td>
+            <td>ARP Reply / FDB (sprzętowy dowód)</td>
+        </tr>
+        <tr>
+            <td>━━━━━━ Szara</td>
+            <td>Trasa / logika</td>
+        </tr>
+    </table>
+    
+    <h3>Eksport Danych</h3>
+    <table>
+        <tr>
+            <th>Format</th>
+            <th>Co zawiera</th>
+            <th>Użytkownik</th>
+        </tr>
+        <tr>
+            <td><strong>PNG widoku</strong></td>
+            <td>Obraz bieżącego kadru mapy</td>
+            <td>Zrzut do dokumentu, raport</td>
+        </tr>
+        <tr>
+            <td><strong>SVG widoku</strong></td>
+            <td>Wektory mapy (skalowalne)</td>
+            <td>Edycja w programie graficznym</td>
+        </tr>
+        <tr>
+            <td><strong>Topologia JSON</strong></td>
+            <td>Pełny graf (węzły, linie, dowody)</td>
+            <td>Analiza danych, archiwum</td>
+        </tr>
+        <tr>
+            <td><strong>Urządzenia CSV</strong></td>
+            <td>Lista IP, MAC, nazwy, role</td>
+            <td>Import do Excela, bazy danych</td>
+        </tr>
+        <tr>
+            <td><strong>Relacje CSV</strong></td>
+            <td>Każde połączenie, porty, VLAN</td>
+            <td>Mapa kablowni, dokumentacja</td>
+        </tr>
+        <tr>
+            <td><strong>Źródła JSON</strong></td>
+            <td>Oryginalna konfiguracja</td>
+            <td>Powtórzenie skanowania</td>
+        </tr>
+        <tr>
+            <td><strong>Obserwacje CSV</strong></td>
+            <td>Każdy pojedynczy dowód</td>
+            <td>Audyt, historia zmian</td>
+        </tr>
+    </table>
+    
+    <h3>Instrukcja Eksportu</h3>
+    
+    <h4>PNG/SVG (Obrazy)</h4>
+    <ol>
+        <li>Ustaw filtry i zoom na mapie, jak chcesz wyglądać eksport</li>
+        <li>Kliknij [PNG widoku] lub [SVG widoku]</li>
+        <li>Plik pobierze się do ~/Downloads/</li>
+    </ol>
+    
+    <h4>JSON/CSV (Dane)</h4>
+    <ol>
+        <li>Przewiń do sekcji <strong>Eksporty</strong></li>
+        <li>Menu [Format] — wybierz format</li>
+        <li>Kliknij [Zapisz prywatny eksport] (na dysku projektu)</li>
+        <li>lub [Pobierz kopię] (przez przeglądarkę)</li>
+    </ol>
+</section>
+
+<section id="błędy">
+    <h2>⚠️ Błędy i Komunikaty</h2>
+    
+    <h3>Przewodnik do Komunikatów</h3>
+    
+    <h4>Błędy Konfiguracji</h4>
+    <table>
+        <tr>
+            <th>Komunikat</th>
+            <th>Przyczyna</th>
+            <th>Rozwiązanie</th>
+        </tr>
+        <tr>
+            <td><strong>Zakres nie należy do lokalnej sieci</strong></td>
+            <td>Wpisany zakres IPv4 nie znajduje się w podsieci interfejsu</td>
+            <td>Sprawdź maskę; wybierz mniejszy zakres w tej podsieci</td>
+        </tr>
+        <tr>
+            <td><strong>Nieustalony interfejs</strong></td>
+            <td>System nie znalazł wybranego połączenia</td>
+            <td>Kliknij ponownie [Pokaż dostępne połączenia]</td>
+        </tr>
+        <tr>
+            <td><strong>Uzupełnij połączenie i zakres IPv4</strong></td>
+            <td>Pola obowiązkowe są puste</td>
+            <td>Wpisz obie wartości w sekcji 3</td>
+        </tr>
+        <tr>
+            <td><strong>Brakuje zmiennej ENV: MAPPER_SNMP_USER</strong></td>
+            <td>Zmienna środowiskowa nie jest ustawiona</td>
+            <td>W terminalu: <code>export MAPPER_SNMP_USER="wartość"</code></td>
+        </tr>
+        <tr>
+            <td><strong>Port lokalnego panelu jest zajęty</strong></td>
+            <td>Inny proces nasłuchuje na tym porcie</td>
+            <td>Zamknij poprzednią instancję lub użyj <code>--port 8051</code></td>
+        </tr>
+    </table>
+    
+    <h3>Poradnik: Powolne Skanowanie</h3>
+    <div class="box-warning">
+        <strong>Objaw:</strong> Skanowanie trwa bardzo długo (> 2 godziny na 254 hosty)<br><br>
+        <strong>Przyczyny i rozwiązania:</strong>
+        <ul>
+            <li>Tempo zbyt niskie → zmień z 1 na 5 IP/s</li>
+            <li>Budżet za mały → dla 254 hostów może być potrzebnych 240 s+</li>
+            <li>Sieć fragmentaryczna → wiele timeoutów; to normalne</li>
+            <li>SNMP/SSH powoli → każde urządzenie bierze 30-60 s</li>
+        </ul>
+    </div>
+    
+    <h3>Poradnik: Gdzie Są Dane?</h3>
+    <div class="box-code">macOS:
+  ~/Library/Application Support/MapperSieci/projects/
+  └─ Projekt-1/
+     ├─ config.json        (konfiguracja)
+     ├─ snapshots/         (wyniki skanów)
+     └─ exports/           (pobrane JSON/CSV)
+
+Windows:
+  C:\Users\%USERNAME%\AppData\Local\MapperSieci\projects\
+  (ta sama struktura)
+
+Aby zmienić lokalizację:
+  ./Mapper panel --data-dir "/pełna/ścieżka"</div>
+    
+    <h3>Poradnik: Bezpieczna Praca</h3>
+    <div class="box-success">
+        <strong>✓ DOBRZE:</strong>
+        <ul>
+            <li>Ustaw zmienne ENV w terminalu PRZED uruchomieniem aplikacji</li>
+            <li>Terminal zostaje otwarty (zmienne są aktywne)</li>
+            <li>Eksportuj dane do lokalnego folderu</li>
+            <li>Regularnie rób backupy projektu</li>
+        </ul>
+    </div>
+    <div class="box-warning">
+        <strong>✗ NIE RÓB:</strong>
+        <ul>
+            <li>NIE wpisuj haseł w formularz</li>
+            <li>NIE kopiuj/wklejaj sekretów na czacie</li>
+            <li>NIE udostępniaj eksportów JSON bez redakcji danych</li>
+            <li>NIE uruchamiaj aplikacji z sudo bez potrzeby</li>
+        </ul>
+    </div>
+</section>
+
+<section id="checklist">
+    <h2>✓ Checklist: Przed Pierwszym Użyciem</h2>
+    
+    <h3>🔴 Przed Uruchomieniem</h3>
+    <div class="checklist">
+        <label><input type="checkbox"> Pobrałem plik ZIP (macOS: .zip, Windows: build-kit)</label>
+        <label><input type="checkbox"> Rozpakowanie całego folderu (nie tylko Mapper)</label>
+        <label><input type="checkbox"> Sprawdzę uprawnienia: chmod +x ./Mapper (macOS)</label>
+        <label><input type="checkbox"> Przygotowałem zmienne ENV (jeśli SNMP/SSH)</label>
+        <label><input type="checkbox"> Zanotowałem IP/interfejsy urządzeń (jeśli SNMP)</label>
+    </div>
+    
+    <h3>🟡 Uruchomienie</h3>
+    <div class="checklist">
+        <label><input type="checkbox"> Uruchamiam z terminalu: ./Mapper panel --port 8050</label>
+        <label><input type="checkbox"> Czekam na otwarcie przeglądarki (127.0.0.1:8050)</label>
+        <label><input type="checkbox"> PIERWSZY RAZ: klikam Demo offline (test bezpieczny)</label>
+        <label><input type="checkbox"> Przeglądaj mapę, eksportuj PNG/JSON</label>
+    </div>
+    
+    <h3>🟢 Pierwszy Skan Własnej Sieci</h3>
+    <div class="checklist">
+        <label><input type="checkbox"> Utwarzam nowy projekt</label>
+        <label><input type="checkbox"> Wybieram: Sieć tego komputera (najprostszy)</label>
+        <label><input type="checkbox"> Klikam: Pokaż dostępne połączenia</label>
+        <label><input type="checkbox"> Wybieram WiFi/Ethernet</label>
+        <label><input type="checkbox"> Klikam: Sprawdź konfigurację</label>
+        <label><input type="checkbox"> Czekam na podgląd (120 s)</label>
+        <label><input type="checkbox"> Klikam: Rozpocznij odkrywanie</label>
+        <label><input type="checkbox"> Czekam na koniec (kilka minut)</label>
+        <label><input type="checkbox"> Przeglądaj mapę, klikaj węzły</label>
+    </div>
+    
+    <h3>📦 Eksport i Backup</h3>
+    <div class="checklist">
+        <label><input type="checkbox"> Mapa mi się podoba → klikam PNG widoku</label>
+        <label><input type="checkbox"> Chcę dane do analizy → Topologia JSON</label>
+        <label><input type="checkbox"> Chcę listy hostów → Urządzenia CSV</label>
+        <label><input type="checkbox"> Regularnie: kopuję folder projektu (backup)</label>
+    </div>
+</section>
+
+</main>
+
+<footer>
+    <p><strong>Mapper Sieci 0.5.0rc3</strong> — Instrukcja Interaktywna</p>
+    <p>Paweł Juroszek · FL Development | Zaktualizowano: 8 listopada 2026 r.</p>
+    <p style="margin-top: 1rem; opacity: 0.8; font-size: 0.9rem;">
+        Ta instrukcja obejmuje funkcje dostępne w wersji kandydującej.<br>
+        Rzeczywisty SNMP/SSH, Windows i wiele VLAN-ów pozostają w fazie testów.<br>
+        Użytkowanie wymagane jest na odpowiedzialność operatora; skanowanie należy wykonywać wyłącznie<br>
+        na sieciach, do których masz prawo dostępu.
+    </p>
+</footer>
+
+</body>
+</html>

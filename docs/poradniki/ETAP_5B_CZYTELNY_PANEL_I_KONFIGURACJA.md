@@ -164,6 +164,8 @@ Po wynikach 5C przygotować osobny plan/ADR dla adresów/prefiksów interfejsów
 
 Te funkcje nie są przemycane jako „zmiana nazwy przycisku”. Znaleziona trasa, VLAN lub adres LLDP nie stanowi zgody na skanowanie kolejnej sieci. Termin i zakres 5D ustalamy dopiero po konkretnej specyfikacji, bez obietnicy pełnej automatyki z samych obecnych tabel.
 
+28 listopada 2026 r., na prośbę użytkownika o dopisanie obsługi zdalnej sieci przez Tailscale do OPNsense, zapisano [plan 5D.1 — odkrywanie przez VPN](ETAP_5D_1_ODKRYWANIE_PRZEZ_VPN.md) i [propozycję ADR-010](../decisions/ADR-010-odkrywanie-sieci-routowanych-przez-vpn.md). Plan obejmuje jawny zdalny CIDR niezależny od maski /32 tunelu, kontrolę trasy/źródła, ograniczone ICMP, mapę logiczną bez zdalnych MAC z lokalnego ARP oraz odbiór na atrapach i osobną próbę operatorską. Dopisanie wymagania nie zatwierdza wdrożenia ani zmiany kolejności 5C/5D. Uzupełnienia SVI/VLAN nadal zależą od wyników 5C; bieżące ograniczenia 0.5.0rc3 pozostają w mocy.
+
 ## 10. Zatwierdzenie i następny krok
 
 Propozycja do zatwierdzenia: implementacja B0–B6 w granicach tego dokumentu, z wersją roboczą 0.5.0rc3 i odbiorem offline na macOS; Windows raportowany według rzeczywistego dostępu do stanowiska. Bez nowych skanów, bez 5C/5D, bez zmian źródłowych formatów i sekretów.

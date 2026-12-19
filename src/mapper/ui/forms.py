@@ -9,6 +9,58 @@ from .messages import problem
 MODES={'local','managed','combined'}
 
 
+# Walidacja dla real-time feedback (Kod 4.1)
+def validate_ip(value):
+    """Walidacja IP dla client-side feedback."""
+    if not value or not isinstance(value, str):
+        return None, ""
+    try:
+        ipaddress.IPv4Address(value.strip())
+        return "valid", ""
+    except ValueError:
+        return "invalid", f"❌ '{value}' nie jest poprawnym IP (format: 192.0.2.10)"
+
+
+def validate_cidr(value):
+    """Walidacja CIDR dla client-side feedback."""
+    if not value or not isinstance(value, str):
+        return None, ""
+    try:
+        ipaddress.IPv4Network(value.strip(), strict=False)
+        return "valid", ""
+    except ValueError:
+        return "invalid", f"❌ '{value}' nie jest poprawnym CIDR (format: 192.0.2.0/24)"
+
+
+def validate_port(value):
+    """Walidacja Port dla client-side feedback."""
+    if value is None or value == '':
+        return None, ""
+    try:
+        port = int(value)
+        if 1 <= port <= 65535:
+            return "valid", ""
+        else:
+            return "invalid", f"❌ Port {port} poza zakresem 1-65535"
+    except (ValueError, TypeError):
+        return "invalid", f"❌ Port musi być liczbą"
+
+
+def validate_number(value, minimum=None, maximum=None):
+    """Walidacja liczby dla client-side feedback."""
+    if value is None or value == '':
+        return None, ""
+    try:
+        num = float(value)
+        if minimum is not None and num < minimum:
+            return "invalid", f"❌ Liczba musi być >= {minimum}"
+        if maximum is not None and num > maximum:
+            return "invalid", f"❌ Liczba musi być <= {maximum}"
+        return "valid", ""
+    except (ValueError, TypeError):
+        return "invalid", f"❌ Musi być liczbą"
+
+
 def mode_for(config):
     return 'combined' if config.get('basic') and config.get('seeds') else 'local' if config.get('basic') else 'managed' if config.get('seeds') else None
 
@@ -97,6 +149,48 @@ def editors_dirty(mode,selected,ip,profile,port,context,status,chosen,name,kind,
 
 def register(app):
     from dash import html, Input,Output,State,ctx,no_update
+    
+    # Real-time validation callbacks (Kod 10.1)
+    @app.callback(
+        Output('device-ip-status', 'children'),
+        Output('device-ip', 'className'),
+        Input('device-ip', 'value'),
+        prevent_initial_call=True
+    )
+    def validate_device_ip_cb(value):
+        status, msg = validate_ip(value)
+        className = 'dash-input-element'
+        if status == 'invalid':
+            className += ' input-error'
+        return msg, className
+    
+    @app.callback(
+        Output('device-port-status', 'children'),
+        Output('device-port', 'className'),
+        Input('device-port', 'value'),
+        prevent_initial_call=True
+    )
+    def validate_device_port_cb(value):
+        status, msg = validate_port(value)
+        className = 'dash-input-stepper'
+        if status == 'invalid':
+            className += ' input-error'
+        return msg, className
+    
+    @app.callback(
+        Output('cidr-status', 'children'),
+        Output('cidr', 'className'),
+        Input('cidr', 'value'),
+        prevent_initial_call=True
+    )
+    def validate_cidr_input_cb(value):
+        status, msg = validate_cidr(value)
+        className = 'dash-input-element'
+        if status == 'invalid':
+            className += ' input-error'
+        return msg, className
+    
+    # Existing callbacks below
     @app.callback(Output('local-section','style'),Output('managed-section','style'),Input('source-mode','value'))
     def sections(mode):
         return ({} if mode in {'local','combined'} else {'display':'none'},{} if mode in {'managed','combined'} else {'display':'none'})

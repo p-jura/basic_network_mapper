@@ -27,9 +27,23 @@ def info(key, label):
         html.Span(HELP.get(key, HELP['env']), id='help-'+key, role='tooltip', className='help-tip')], className='help')
 
 
-def label(text, key=None):
+def label(text, key=None, required=False, optional=False):
     from dash import html
-    return html.Div([html.Span(text), info(key, text) if key else None], className='field-label')
+    suffix = " [WYMAGANE]" if required else (" [OPT]" if optional else "")
+    className = "field-label"
+    if required:
+        className += " label-required"
+    title_text = "Pola [WYMAGANE] muszą być wypełnione przed wysłaniem." if required else None
+    return html.Div([html.Span(text + suffix, title=title_text), info(key, text) if key else None], className=className)
+
+
+def help_inline(explanation, example=None):
+    """Inline help text that's always visible for novice users."""
+    from dash import html
+    parts = [html.Span(explanation, className='help-inline')]
+    if example:
+        parts.append(html.Span(f" Przykład: {example}", className='help-example'))
+    return html.P(parts, className='help-text-inline')
 
 
 def button(text, ident, **kwargs):
