@@ -103,7 +103,7 @@ def create(control):
                         {'label':'Sieć komputera oraz urządzenia','value':'combined'}]),
                     html.P('Zapisany wynik można otworzyć niezależnie od tego wyboru.',className='muted')]),
                 group('3. Połączenie i zakres',[
-                    button('Pokaż dostępne połączenia','interfaces',disabled=control.offline),label('Połączenie sieciowe', 'interface', required=True),
+                    button('Pokaż dostępne połączenia','interfaces'),label('Połączenie sieciowe', 'interface', required=True),
                     help_inline("Interfejs sieciowy tego komputera do badania sieci", "en0, eth0, wlan0"),
                     dcc.Dropdown(id='interface',placeholder='Wybierz połączenie IPv4'),label('Zakres IPv4', 'cidr', required=True),
                     help_inline("Adres sieci IPv4 w notacji CIDR. /24 = 256 adresów, /25 = 128 adresów", "192.0.2.0/24"),

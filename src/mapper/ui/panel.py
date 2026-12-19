@@ -96,7 +96,7 @@ def create_panel(control, assets):
     def config_form(pid, _, selected):
         if ctx.triggered_id == 'interfaces':
             if control.offline:
-                return [no_update] * 13
+                return [no_update] * 8 + [[], [], 'Tryb offline — interfejsy nie są dostępne. Wpisz nazwę ręcznie.', no_update, no_update]
             from ..discovery.system import interfaces as local_interfaces
             try:
                 rows = [i for i in local_interfaces() if i['is_up']]
