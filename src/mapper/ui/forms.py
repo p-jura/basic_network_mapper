@@ -155,7 +155,7 @@ def register(app):
         Output('device-ip-status', 'children'),
         Output('device-ip', 'className'),
         Input('device-ip', 'value'),
-        prevent_initial_call=True
+        prevent_initial_call=False
     )
     def validate_device_ip_cb(value):
         status, msg = validate_ip(value)
@@ -170,7 +170,7 @@ def register(app):
         Output('device-port-status', 'children'),
         Output('device-port', 'className'),
         Input('device-port', 'value'),
-        prevent_initial_call=True
+        prevent_initial_call=False
     )
     def validate_device_port_cb(value):
         status, msg = validate_port(value)
@@ -185,7 +185,7 @@ def register(app):
         Output('cidr-status', 'children'),
         Output('cidr', 'className'),
         Input('cidr', 'value'),
-        prevent_initial_call=True
+        prevent_initial_call=False
     )
     def validate_cidr_input_cb(value):
         status, msg = validate_cidr(value)

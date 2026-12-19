@@ -339,7 +339,7 @@ def create_panel(control, assets):
         Input('cidr-status', 'children'),
         Input('device-ip-status', 'children'),
         Input('device-port-status', 'children'),
-        prevent_initial_call=False
+        prevent_initial_call='initial_duplicate'
     )
     def disable_prepare_on_error(mode, cidr_err, ip_err, port_err):
         """Disable prepare button when validation errors present (P0.3)."""
