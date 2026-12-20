@@ -341,3 +341,49 @@ footer{padding:20px 0;color:var(--muted);font-size:11px}
   main{
   /* Expanded sidebar for better readability */gap:12px;grid-template-columns:1fr}
 }
+
+
+/* Spinner for scanning (Phase 1 UI) */
+#spinner-container {
+  display: none;
+  text-align: center;
+  padding: 16px;
+  background: var(--md3-surface-dim);
+  border-radius: 8px;
+  border: 1px solid var(--md3-outline-variant);
+}
+
+.spinner {
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--md3-outline-variant);
+  border-top-color: var(--md3-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 12px;
+}
+
+.spinner-text {
+  font-weight: 600;
+  color: var(--md3-primary);
+  margin-bottom: 8px;
+}
+
+.spinner-progress {
+  font-size: 0.85em;
+  color: var(--md3-on-surface);
+  opacity: 0.8;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+    opacity: 0.6;
+  }
+}

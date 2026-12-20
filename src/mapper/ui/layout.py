@@ -210,10 +210,6 @@ def create(control):
                 ])
             ])
         ]),
-        html.Section([label('1. Projekt'),dcc.Dropdown(id='project',options=projects(control.root),placeholder='Wybierz projekt',clearable=False),
-            text('new-name','Nazwa nowego projektu',maxLength=128),button('Utwórz projekt','create'),button('Demo offline','demo'),button('Odśwież listę','refresh-projects'),
-            dcc.Upload(id='upload',children=button('Importuj zapisany wynik JSON','upload-label'),multiple=False,accept='.json')],className='project-bar'),
-
 
         html.Div(id='message',role='status',className='message'),
         html.Main([
@@ -237,7 +233,8 @@ def create(control):
                     html.Div(id='save-success', className='save-success-message'),
                     html.Div([button('Sprawdź konfigurację — bez skanowania','prepare',disabled=control.offline),info('prepare','Sprawdzenie konfiguracji')],className='action-help'),
                     html.Pre(id='preview',children='Wybierz projekt i sposób odkrywania, następnie sprawdź konfigurację.',className='preview'),
-                    html.Div([button('Rozpocznij odkrywanie','start',disabled=True,className='primary'),info('start','Rozpoczęcie odkrywania')],className='action-help'),
+                    html.Div([button('🔍 SKANUJ SIEĆ','start',disabled=True,className='primary'),info('start','Rozpoczęcie odkrywania')],className='action-help'),
+                    html.Div(id='spinner-container', style={'display':'none'}, children=[html.Div(className='spinner'),html.Div('Skanowanie w toku...', className='spinner-text'),html.Div(id='spinner-progress', className='spinner-progress')]),
                     html.Div(id='start-reason',className='muted'),button('Przerwij bieżące odkrywanie','cancel'),button('Wyłącz kolejne uruchomienia','disarm'),html.Pre(id='status',className='status')])\
             ],className='settings'),
             html.Section([

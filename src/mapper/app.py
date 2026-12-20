@@ -23,7 +23,7 @@ def protect_server(server):
     def local_session():
         # Ignore forwarding headers. Only a request for this loopback listener is valid.
         host = request.host.split(':')[0]
-        if host != '127.0.0.1':
+        if host not in ('127.0.0.1', '::1', 'localhost'):
             abort(403)
         origin = request.headers.get('Origin')
         if origin:

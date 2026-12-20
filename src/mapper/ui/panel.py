@@ -709,4 +709,21 @@ def create_panel(control, assets):
             return not is_open
         return is_open
 
+
+    # FIX #1-2: Show spinner during scanning (Phase 1)
+    @app.callback(Output('spinner-container', 'style'),
+                  Output('spinner-progress', 'children'),
+                  Output('status', 'style'),
+                  Input('job-ref', 'data'),
+                  Input('status-interval', 'n_intervals'),
+                  prevent_initial_call=True)
+    def show_spinner_during_collection(job_ref, _):
+        """Display spinner + progress during scanning; hide when idle."""
+        try:
+            if job_ref and isinstance(job_ref, dict) and job_ref.get('state') in ('collecting', 'preparing', 'building'):
+                return {'display': 'block'}, 'Skanowanie w toku...', {'display': 'none'}
+        except Exception:
+            pass
+        return {'display': 'none'}, '', {'display': 'block'}
+
     return app
