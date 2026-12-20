@@ -107,7 +107,7 @@ def create(control):
                     help_inline("Interfejs sieciowy tego komputera do badania sieci", "en0, eth0, wlan0"),
                     dcc.Dropdown(id='interface',placeholder='Wybierz połączenie IPv4', searchable=True, clearable=True, maxHeight=300),label('Zakres IPv4', 'cidr', required=True),
                     help_inline("Adres sieci IPv4 w notacji CIDR. /24 = 256 adresów, /25 = 128 adresów", "192.0.2.0/24"),
-                    text('cidr','np. 192.0.2.0/24',debounce=True),
+                    text('cidr','np. 192.0.2.0/24'),
                     html.Div(id='cidr-status', role='alert', className='validation-error'),
                     html.Div(id='interface-info',className='muted')],id='local-section'),
                 group('3. Urządzenia i dostęp',devices,id='managed-section'),
