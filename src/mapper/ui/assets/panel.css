@@ -88,25 +88,101 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.6 ui-monospace,monos
 hr{margin:8px 0;border:none;border-top:1px solid #ddd}
 
 
-/* Help inline text — hidden by default, shown on parent hover */
-.help-inline{
-  display:block;
-  color:#93a9bb;
-  font-size:12px;
-  margin:4px 0;
-  line-height:1.4;
-  visibility:hidden;
-  max-height:0;
-  overflow:hidden;
-  opacity:0;
-  transition:visibility 0.2s,opacity 0.2s;
+/* Help inline text — ALWAYS HIDDEN (use help-trigger/tooltip instead) */
+.help-text-inline{
+  display:none!important;
+  visibility:hidden!important;
+  height:0!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
 }
 
-.action-help:hover .help-inline,
-.field-label:hover + .help-inline{
-  visibility:visible;
-  max-height:100px;
-  opacity:1;
+.help-inline{
+  display:none!important;
+  visibility:hidden!important;
+  height:0!important;
+  margin:0!important;
+  overflow:hidden!important;
+}
+
+.help-example{
+  display:none!important;
+  visibility:hidden!important;
+}
+
+
+
+
+/* Legend text in graph section */
+.legend{
+  font-size:12px;
+  color:#93a9bb;
+  margin:12px 0;
+  line-height:1.5;
+  padding:8px 12px;
+  background:rgba(41,64,84,0.2);
+  border-left:3px solid #71d8b5;
+  border-radius:4px;
+}
+
+/* Help trigger button and tooltip */
+.help{position:relative;display:inline-flex;vertical-align:middle}
+
+.help-trigger{
+  font-family:serif!important;
+  font-weight:700;
+  border-radius:50%!important;
+  width:16px!important;
+  height:16px;
+  padding:0!important;
+  margin:0 4px!important;
+  min-width:16px;
+  line-height:16px;
+  color:#d4eafa!important;
+  cursor:help;
+  background:transparent;
+  border:1px solid #71d8b5!important;
+  font-size:12px!important;
+}
+
+.help-trigger:hover{
+  background:#294054;
+  border-color:#71d8b5!important;
+}
+
+.help-tip{
+  display:none;
+  position:absolute;
+  bottom:120%;
+  left:50%;
+  transform:translateX(-50%);
+  background:#122130;
+  color:#e5edf3;
+  border:1px solid #294054;
+  border-radius:6px;
+  padding:8px 10px;
+  font-size:12px;
+  white-space:nowrap;
+  z-index:1000;
+  box-shadow:0 2px 8px rgba(0,0,0,0.3);
+  line-height:1.4;
+  pointer-events:none;
+}
+
+.help-trigger:hover + .help-tip,
+.help:hover .help-tip{
+  display:block;
+}
+
+.help-tip::after{
+  content:'';
+  position:absolute;
+  top:100%;
+  left:50%;
+  transform:translateX(-50%);
+  border:6px solid transparent;
+  border-top-color:#122130;
 }
 
 
