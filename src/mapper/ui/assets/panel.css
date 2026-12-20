@@ -187,6 +187,128 @@ hr{margin:8px 0;border:none;border-top:1px solid #ddd}
 }
 
 
+
+/* Button group in sidebar */
+.button-group{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin:12px 0;
+}
+
+.button-group button{
+  width:100%;
+  text-align:left;
+  padding:10px 12px;
+  font-size:12px;
+  background:#1a2f3f;
+  border:1px solid #395168;
+  color:#e5edf3;
+}
+
+.button-group button:hover{
+  background:#254252;
+  border-color:#71d8b5;
+}
+
+/* Modal improvements */
+.modal-content{
+  background:var(--surface);
+  border:1px solid var(--line);
+}
+
+.modal-body{
+  background:var(--surface);
+  color:var(--text);
+  padding:20px;
+}
+
+.modal-header{
+  background:#0d1b28;
+  border-bottom:1px solid var(--line);
+  color:var(--text);
+  padding:16px;
+}
+
+.modal-footer{
+  background:#0d1b28;
+  border-top:1px solid var(--line);
+  padding:12px 16px;
+}
+
+.modal-title{
+  font-size:14px;
+  font-weight:600;
+  color:var(--text);
+}
+
+/* Modal close button */
+.btn-close{
+  background:#395168;
+  border-radius:4px;
+  opacity:0.7;
+}
+
+.btn-close:hover{
+  background:#71d8b5;
+  opacity:1;
+}
+
+/* Form sections in modals */
+.modal-body .form-section{
+  margin:0 0 16px 0;
+  border:none;
+  padding:0;
+}
+
+.modal-body .form-section h3{
+  margin:0 0 12px 0;
+  font-size:14px;
+}
+
+.modal-body label{
+  margin:10px 0 4px 0;
+}
+
+.modal-body input,
+.modal-body textarea,
+.modal-body select{
+  width:100%;
+  margin:4px 0 12px 0;
+}
+
+.modal-body .help-trigger{
+  margin:0 4px;
+}
+
+/* Number input spinners */
+input[type="number"]{
+  position:relative;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button{
+  -webkit-appearance:none;
+  margin:0;
+  opacity:0.7;
+}
+
+/* Action buttons in footer */
+.modal-footer button{
+  margin-left:8px;
+}
+
+.modal-footer button.primary{
+  background:#266551;
+  border-color:#389879;
+}
+
+.modal-footer button.secondary{
+  background:#20374a;
+  border-color:#3b566c;
+}
+
+
 /* FOOTER */
 footer{padding:20px 0;color:var(--muted);font-size:11px}
 

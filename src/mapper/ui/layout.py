@@ -131,8 +131,53 @@ def create(control):
         ])
     ], id='profile-modal', centered=True, size='lg', is_open=False, backdrop='static')
     
+    # FIX #16: Modal for network configuration
+    network_config_modal = Modal([
+        ModalHeader("3. Konfiguruj sieć", close_button=True),
+        ModalBody([
+            button('Pokaż dostępne połączenia','interfaces'),
+            label('Połączenie sieciowe', 'interface', required=True),
+            help_inline("Interfejs sieciowy tego komputera do badania sieci", "en0, eth0, wlan0"),
+            dcc.Dropdown(id='interface',placeholder='Wybierz połączenie IPv4', searchable=True, clearable=True, maxHeight=300),
+            label('Zakres IPv4', 'cidr', required=True),
+            help_inline("Adres sieci IPv4 w notacji CIDR. /24 = 256 adresów, /25 = 128 adresów", "192.0.2.0/24"),
+            text('cidr','np. 192.0.2.0/24'),
+            html.Div(id='cidr-status', role='alert', className='validation-error'),
+            html.Div(id='interface-info',className='muted')
+        ]),
+        ModalFooter([
+            button('Zamknij','network-config-close', className='secondary')
+        ])
+    ], id='network-config-modal', centered=True, size='lg', is_open=False)
+    
+    # FIX #16: Modal for scanning limits
+    limits_modal = Modal([
+        ModalHeader("4. Limity skanowania", close_button=True),
+        ModalBody([
+            label('Nowe cele ICMP na sekundę','rate', optional=True),
+            help_inline("Ile adresów IP pingować na sekundę. Mniej = wolniej ale bezpieczniej dla sieci", "5 = 5 IP/sec, 1 = 1 IP/sec"),
+            number('rate',5,0.1),
+            label('Równoczesne cele ICMP','parallel', optional=True),
+            help_inline("Ile adresów IP badać jednocześnie (równolegle)", "4 = 4 jednocześnie"),
+            number('ping-parallel',4),
+            label('Budżet lokalnego skanu (sekundy)','timeout', optional=True),
+            help_inline("Maksymalny czas badania sieci. Po upływie wynik może być częściowy", "240 = 4 minuty"),
+            number('basic-timeout',240),
+            label('Kolejne uruchomienia','repeat', optional=True),
+            help_inline("Automatyczne powtarzanie skanowania po zakończeniu poprzedniego", "Zaawansowane"),
+            dcc.Checklist(id='repeat',options=[{'label':'Powtarzaj po zakończeniu zadania','value':'yes'}],value=[]),
+            label('Interwał od zakończenia (minuty)', 'repeat-interval', optional=True),
+            help_inline("Czekaj N minut przed następnym skanowaniem", "15 minut"),
+            number('minutes',15),
+            html.P('Domyślnie jedno uruchomienie. Ustawienia ICMP nie dotyczą liczby urządzeń SNMP/SSH.',className='muted')
+        ]),
+        ModalFooter([
+            button('Zamknij','limits-close', className='secondary')
+        ])
+    ], id='limits-modal', centered=True, size='lg', is_open=False)
+    
     return html.Div([
-        *stores,device_modal,profile_modal,dcc.Interval(id='poll',interval=1000),dcc.Download(id='download'),
+        *stores,device_modal,profile_modal,network_config_modal,limits_modal,dcc.Interval(id='poll',interval=1000),dcc.Download(id='download'),
         html.Header([
             html.Div(className='header-left', children=[
                 html.Span('MAPPER · '+__version__, className='brand'),
@@ -178,32 +223,12 @@ def create(control):
                         {'label':'Sieć tego komputera','value':'local'},{'label':'Routery i switche','value':'managed'},
                         {'label':'Sieć komputera oraz urządzenia','value':'combined'}]),
                     html.P('Zapisany wynik można otworzyć niezależnie od tego wyboru.',className='muted')]),
-                group('3. Połączenie i zakres',[
-                    button('Pokaż dostępne połączenia','interfaces'),label('Połączenie sieciowe', 'interface', required=True),
-                    help_inline("Interfejs sieciowy tego komputera do badania sieci", "en0, eth0, wlan0"),
-                    dcc.Dropdown(id='interface',placeholder='Wybierz połączenie IPv4', searchable=True, clearable=True, maxHeight=300),label('Zakres IPv4', 'cidr', required=True),
-                    help_inline("Adres sieci IPv4 w notacji CIDR. /24 = 256 adresów, /25 = 128 adresów", "192.0.2.0/24"),
-                    text('cidr','np. 192.0.2.0/24'),
-                    html.Div(id='cidr-status', role='alert', className='validation-error'),
-                    html.Div(id='interface-info',className='muted')],id='local-section'),
+                html.Div([
+                    button('🔧 Konfiguruj sieć','open-network-config'),
+                    button('⚡ Limity skanowania','open-limits-config')
+                ], className='button-group', id='local-section'),
                 group('3. Urządzenia i dostęp',devices,id='managed-section',style={'display':'none'}),
-                group('4. Limity i powtarzanie',[
-                    label('Nowe cele ICMP na sekundę','rate', optional=True),
-                    help_inline("Ile adresów IP pingować na sekundę. Mniej = wolniej ale bezpieczniej dla sieci", "5 = 5 IP/sec, 1 = 1 IP/sec"),
-                    number('rate',5,0.1),
-                    label('Równoczesne cele ICMP','parallel', optional=True),
-                    help_inline("Ile adresów IP badać jednocześnie (równolegle)", "4 = 4 jednocześnie"),
-                    number('ping-parallel',4),
-                    label('Budżet lokalnego skanu (sekundy)','timeout', optional=True),
-                    help_inline("Maksymalny czas badania sieci. Po upływie wynik może być częściowy", "240 = 4 minuty"),
-                    number('basic-timeout',240),
-                    label('Kolejne uruchomienia','repeat', optional=True),
-                    help_inline("Automatyczne powtarzanie skanowania po zakończeniu poprzedniego", "Zaawansowane"),
-                    dcc.Checklist(id='repeat',options=[{'label':'Powtarzaj po zakończeniu zadania','value':'yes'}],value=[]),
-                    label('Interwał od zakończenia (minuty)', 'repeat-interval', optional=True),
-                    help_inline("Czekaj N minut przed następnym skanowaniem", "15 minut"),
-                    number('minutes',15),
-                    html.P('Domyślnie jedno uruchomienie. Ustawienia ICMP nie dotyczą liczby urządzeń SNMP/SSH.',className='muted')]),
+                html.Div(style={'display':'none'}),
                 html.Details([html.Summary('Zaawansowane — źródłowa konfiguracja JSON'),html.P('Edycja dla zaawansowanych. Zmiana JSON odświeża odpowiednie formularze; podgląd zawsze pokazuje aktywne źródła.',className='muted'),
                     label('Urządzenia'),dcc.Textarea(id='seeds',value='[]'),label('Profile — tylko nazwy ENV'),dcc.Textarea(id='profiles',value='{}'),
                     label('Dozwolone zakresy'),dcc.Textarea(id='ranges',value='[]'),label('Wszystkie limity'),dcc.Textarea(id='limits',value='{}')]),

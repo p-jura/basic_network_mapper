@@ -462,6 +462,40 @@ def create_panel(control, assets):
             return 'demo'
         return None
 
+
+    # FIX #16: Show local-section buttons (config modals trigger)
+    @app.callback(Output('local-section', 'style'),
+                  Input('source-mode', 'value'))
+    def show_local_section(mode):
+        """Buttony do modalów konfiguracji zawsze widoczne — możliwość przełączenia między modami."""
+        return {'display': 'block'}
+
+    # FIX #16: Modal controls for network config
+    @app.callback(Output('network-config-modal', 'is_open'),
+                  Input('open-network-config', 'n_clicks'),
+                  Input('network-config-close', 'n_clicks'),
+                  State('network-config-modal', 'is_open'),
+                  prevent_initial_call=True)
+    def toggle_network_config_modal(open_clicks, close_clicks, is_open):
+        """Toggle network config modal."""
+        from dash import callback_context
+        if callback_context.triggered:
+            return not is_open
+        return is_open
+    
+    # FIX #16: Modal controls for limits config
+    @app.callback(Output('limits-modal', 'is_open'),
+                  Input('open-limits-config', 'n_clicks'),
+                  Input('limits-close', 'n_clicks'),
+                  State('limits-modal', 'is_open'),
+                  prevent_initial_call=True)
+    def toggle_limits_modal(open_clicks, close_clicks, is_open):
+        """Toggle limits config modal."""
+        from dash import callback_context
+        if callback_context.triggered:
+            return not is_open
+        return is_open
+
     return app
 
     # FIX #4: Device and Profile Modal Callbacks
@@ -640,5 +674,39 @@ def create_panel(control, assets):
             # Tutaj będzie logika do wyboru "Demo" projektu
             return 'demo'
         return None
+
+
+    # FIX #16: Show local-section buttons (config modals trigger)
+    @app.callback(Output('local-section', 'style'),
+                  Input('source-mode', 'value'))
+    def show_local_section(mode):
+        """Buttony do modalów konfiguracji zawsze widoczne — możliwość przełączenia między modami."""
+        return {'display': 'block'}
+
+    # FIX #16: Modal controls for network config
+    @app.callback(Output('network-config-modal', 'is_open'),
+                  Input('open-network-config', 'n_clicks'),
+                  Input('network-config-close', 'n_clicks'),
+                  State('network-config-modal', 'is_open'),
+                  prevent_initial_call=True)
+    def toggle_network_config_modal(open_clicks, close_clicks, is_open):
+        """Toggle network config modal."""
+        from dash import callback_context
+        if callback_context.triggered:
+            return not is_open
+        return is_open
+    
+    # FIX #16: Modal controls for limits config
+    @app.callback(Output('limits-modal', 'is_open'),
+                  Input('open-limits-config', 'n_clicks'),
+                  Input('limits-close', 'n_clicks'),
+                  State('limits-modal', 'is_open'),
+                  prevent_initial_call=True)
+    def toggle_limits_modal(open_clicks, close_clicks, is_open):
+        """Toggle limits config modal."""
+        from dash import callback_context
+        if callback_context.triggered:
+            return not is_open
+        return is_open
 
     return app
