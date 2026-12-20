@@ -51,7 +51,7 @@ main{
 /* TYPOGRAPHY */
 h1{font-size:18px;letter-spacing:-0.5px;margin:0}
 h2{font-size:14px;margin:8px 0 6px 0;padding:4px 0}
-h3{font-size:13px;margin:6px 0 4px 0}
+h3{font-size:14px;margin:12px 0 8px 0}
 p{margin:4px 0;font-size:12px;line-height:1.4}
 
 /* GRID ITEMS */
@@ -68,7 +68,7 @@ input,textarea,select{background:#0d1b28;color:var(--text);border:1px solid #395
 .settings textarea{height:110px;font:12px/1.4 ui-monospace,monospace}
 
 /* BUTTONS */
-button{background:#20374a;border:1px solid #3b566c;border-radius:6px;color:var(--text);padding:6px 10px;cursor:pointer;font:inherit;font-size:12px;min-height:32px;transition:border-color 0.15s}
+button{background:#20374a;border:1px solid #3b566c;border-radius:6px;color:var(--text);padding:8px 12px;cursor:pointer;font:inherit;font-size:12px;height:32px;line-height:1;transition:border-color 0.15s}
 button:hover{border-color:var(--accent)}
 button:disabled{opacity:0.4;cursor:default}
 .primary{background:#266551;color:white;border-color:#389879;font-weight:600}
@@ -80,12 +80,35 @@ summary{cursor:pointer;color:#c4d5e2;font-size:12px;padding:6px 4px}
 /* LABELS & HELP */
 label{display:block;color:var(--muted);font-size:12px;margin:6px 0}
 .help{position:relative;display:inline-flex;vertical-align:middle}
-.help-trigger{font-family:serif!important;font-weight:700;border-radius:50%!important;width:23px!important;height:23px;padding:0!important;margin:0!important;min-width:23px;line-height:20px;color:#d4eafa!important;cursor:help}
+.help-trigger{font-family:serif!important;font-weight:700;border-radius:50%!important;width:16px!important;height:16px;padding:0!important;margin:0!important;min-width:16px;line-height:16px;color:#d4eafa!important;cursor:help}
 
 /* UTILITIES */
 .muted{font-size:12px;color:var(--muted)}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.6 ui-monospace,monospace;color:#b7ccdb}
 hr{margin:8px 0;border:none;border-top:1px solid #ddd}
+
+
+/* Help inline text — hidden by default, shown on parent hover */
+.help-inline{
+  display:block;
+  color:#93a9bb;
+  font-size:12px;
+  margin:4px 0;
+  line-height:1.4;
+  visibility:hidden;
+  max-height:0;
+  overflow:hidden;
+  opacity:0;
+  transition:visibility 0.2s,opacity 0.2s;
+}
+
+.action-help:hover .help-inline,
+.field-label:hover + .help-inline{
+  visibility:visible;
+  max-height:100px;
+  opacity:1;
+}
+
 
 /* FOOTER */
 footer{padding:20px 0;color:var(--muted);font-size:11px}
