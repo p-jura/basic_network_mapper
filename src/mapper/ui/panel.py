@@ -582,4 +582,17 @@ def create_panel(control, assets):
         except Exception as e:
             return True, html.Div(f'❌ Błąd: {str(e)}', className='error-message'), profiles_json
     
+        # FIX #8: Header info feedback (compact, responsive to state)
+    @app.callback(Output('header-info', 'children'),
+                  Input('form-project', 'data'),
+                  State('project', 'value'),
+                  State('source-mode', 'value'))
+    def update_header_info(form_data, project, mode):
+        """Show current project + mode in compact header."""
+        if not project:
+            return "Wybierz projekt"
+        mode_label = {'local': 'Sieć lokalna', 'managed': 'Urządzenia', 'combined': 'Wszystko'}.get(mode, 'Nie wybrano')
+        return f"Projekt: {project} · {mode_label}"
+    
+
     return app
