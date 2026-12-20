@@ -6,6 +6,7 @@ def create(control):
     from dash import dcc, html
     from .. import __version__
     import dash_cytoscape as cyto
+    from dash_bootstrap_components import Modal, ModalHeader, ModalBody, ModalFooter
     from .data import projects
     from .graph import STYLES
     def text(ident, placeholder='', **kw):
@@ -16,67 +17,14 @@ def create(control):
         return html.Section([html.H3(title), *children], className='form-section', **kw)
     stores=[dcc.Store(id=i) for i in ['interface-facts','form-project','view-ref','job-ref','approval','editors-pending']]
     devices=[
-        label('Urządzenia startowe', 'devices'), html.Ul(id='device-list', className='device-list'),
-        dcc.Dropdown(id='device-edit', placeholder='Nowe urządzenie lub wybór do edycji', clearable=True),
-        label('Adres IPv4 zarządzania', 'device-ip', required=True), 
-        help_inline("Adres IPv4 do zarządzania urządzeniem (SNMP/SSH)", "192.0.2.10"),
-        text('device-ip','np. 192.0.2.10'),
-        html.Div(id='device-ip-status', role='alert', className='validation-error'),
-        label('Profil dostępu', 'profiles', required=True), 
-        help_inline("Profil zawiera poświadczenia dostępu do tego urządzenia", "np. 'Switch biuro'"),
-        dcc.Dropdown(id='device-profile', options=[], placeholder='Wybierz zapisany profil'),
-        label('Port usługi', 'port', optional=True), 
-        help_inline("Port komunikacji na urządzeniu. Domyślnie 161 (SNMP) lub 22 (SSH)", "161, 22, 10161"),
-        number('device-port',161),
-        html.Div(id='device-port-status', role='alert', className='validation-error'),
-        html.Details([html.Summary('Kontekst urządzenia — zaawansowane'), label('SNMP contextName','context', optional=True),
-            help_inline("Wydzielona część konfiguracji SNMP na urządzeniu. Zwykle puste dla domyślnego kontekstu", "SNMP_CTX_VLAN10"),
-            text('device-context','Puste dla domyślnego kontekstu'), label('Znajomość kontekstu adresacji'),
-            dcc.Dropdown(id='device-context-status',value='default',clearable=False,options=[
-                {'label':'Domyślny — bez potwierdzenia wspólnego VRF','value':'default'},
-                {'label':'Nieustalony','value':'unknown'},{'label':'Potwierdzony wspólny kontekst','value':'known'}])]),
-        html.Div([button('Dodaj urządzenie','device-add'),button('Zapisz edycję urządzenia','device-update'),
-            button('Usuń z listy','device-remove'),button('Porzuć edycję urządzenia','device-cancel')],className='button-row'),
-        html.Div(id='device-status',role='status'),
-        html.Details([html.Summary('Profile dostępu — dodaj lub edytuj'),
-            label('Profile dostępu','profile-editor'), dcc.Dropdown(id='profile-edit',placeholder='Nowy profil lub wybór do edycji'),
-            label('Nazwa profilu', 'profile-id', required=True),
-            help_inline("Wyróżniająca nazwa profilu dostępu", "Switch_biuro, Router_centrum"),
-            text('profile-id','np. Switch biuro',maxLength=128),
-            label('Protokół', 'profile-type', required=True), 
-            help_inline("Protokół komunikacji z urządzeniem. SNMPv3 — zalecane, SNMPv2c — starsze, SSH — Cisco", "SNMPv3"),
-            dcc.Dropdown(id='profile-type',value='snmp3',clearable=False,options=[
-                {'label':'SNMPv3 — uwierzytelnianie i szyfrowanie','value':'snmp3'},
-                {'label':'SNMPv2c — dostęp RO, bez szyfrowania','value':'snmp2'},
-                {'label':'SSH — Cisco IOS','value':'ssh'}]),
-            html.P('Wpisuj wyłącznie nazwy zmiennych ENV. Wartości przygotuj poza panelem przed startem aplikacji.',className='muted'),
-            html.Div([label('Nazwa ENV użytkownika', 'profile-user', required=True),
-                help_inline("Zmienna środowiskowa zawierająca login do SNMP/SSH", "MAPPER_SNMP_USER"),
-                text('profile-user-env','MAPPER_SNMP_USER')],id='profile-user-fields'),
-            html.Div([label('Nazwa ENV community', 'profile-community', required=True),
-                help_inline("Ciąg znaków dla dostępu SNMPv2c (read-only community)", "MAPPER_SNMP_COMMUNITY"),
-                text('profile-community-env','MAPPER_SNMP_COMMUNITY')],id='profile-v2-fields'),
-            html.Div([label('Nazwa ENV klucza uwierzytelniania', 'profile-auth', required=True),
-                help_inline("Hasło/klucz dla uwierzytelniania SNMPv3", "MAPPER_SNMP_AUTH"),
-                text('profile-auth-env','MAPPER_SNMP_AUTH'),
-                label('Nazwa ENV klucza szyfrowania', 'profile-priv', required=True),
-                help_inline("Hasło/klucz dla szyfrowania SNMPv3 (privacy)", "MAPPER_SNMP_PRIV"),
-                text('profile-priv-env','MAPPER_SNMP_PRIV'),
-                label('Algorytm uwierzytelniania', 'profile-auth-protocol', optional=True),
-                help_inline("Algorytm haszowania dla SNMPv3. SHA-256 jest bezpieczniejszy", "SHA-256"),
-                dcc.Dropdown(id='profile-auth-protocol',value='sha256',clearable=False,
-                    options=[{'label':'SHA-256','value':'sha256'},{'label':'SHA-1 — zgodność ze starszym urządzeniem','value':'sha1'}]),
-                html.P('Szyfrowanie: AES-128.',className='muted')],id='profile-v3-fields'),
-            html.Div([label('Nazwa ENV hasła — opcjonalnie', 'profile-password', optional=True),
-                help_inline("Opcjonalnie hasło SSH lub SSH agent. Zostawić puste jeśli używasz kluczy", "MAPPER_SSH_PASSWORD"),
-                text('profile-password-env','Puste: klucz lub agent SSH'),
-                label('Plik zweryfikowanych kluczy known_hosts', 'profile-known', required=True),
-                help_inline("Ścieżka do pliku known_hosts z podpisami hostów SSH (bezpieczeństwo)", "/home/user/.ssh/known_hosts"),
-                text('profile-known-hosts','Pełna ścieżka do pliku')],id='profile-ssh-fields'),
-            html.Div([button('Zapisz profil','profile-save'),button('Usuń profil','profile-remove'),button('Porzuć edycję profilu','profile-cancel')],className='button-row'),
-            html.Div(id='profile-status',role='status')]),
+        label('Urządzenia startowe', 'devices'), 
+        html.Ul(id='device-list', className='device-list'),
+        html.Div([
+            button('+ Nowy profil', 'new-profile-button'),
+            button('+ Nowe urządzenie', 'new-device-button')
+        ], className='button-row'),
         label('Dozwolone zakresy zarządzania', 'ranges', required=True),
-        help_inline("Zakresy IPv4 w notacji CIDR. Urządzenia spoza tych zakresów będą ignorowane", "192.0.2.0/24\\n10.0.0.0/8"),
+        help_inline("Zakresy IPv4 w notacji CIDR. Urządzenia spoza tych zakresów będą ignorowane", "192.0.2.0/24\n10.0.0.0/8"),
         dcc.Textarea(id='management-ranges',value='',placeholder='Jeden prefiks w wierszu, np. 192.0.2.0/24'),
         html.Div(id='management-ranges-status', role='alert', className='validation-error'),
         label('Odczyt kolejnych urządzeń przez LLDP','recursive', optional=True),
@@ -84,9 +32,107 @@ def create(control):
         dcc.Checklist(id='recursive',options=[{'label':'Odkrywaj sąsiadów w dozwolonym zakresie','value':'yes'}],value=[]),
         label('Profil dla sąsiadów LLDP','recursive-profile', optional=True),
         help_inline("Profil dostępu dla automatycznie odkrytych urządzeń", "np. ten sam co główny profil"),
-        dcc.Dropdown(id='recursive-profile',placeholder='Profil dla sąsiadów LLDP')]
+        dcc.Dropdown(id='recursive-profile',placeholder='Profil dla sąsiadów LLDP')
+    ]
+    
+    # Device Editor Modal (FIX #4)
+    device_modal = Modal([
+        ModalHeader("Dodaj/edytuj urządzenie startowe", close_button=True),
+        ModalBody([
+            label('Adres IPv4 zarządzania', 'modal-device-ip', required=True), 
+            help_inline("Adres IPv4 do zarządzania urządzeniem (SNMP/SSH)", "192.0.2.10"),
+            text('modal-device-ip','np. 192.0.2.10'),
+            html.Div(id='modal-device-ip-status', role='alert', className='validation-error'),
+            
+            label('Profil dostępu', 'modal-device-profile', required=True), 
+            help_inline("Profil zawiera poświadczenia dostępu do tego urządzenia", "np. 'Switch biuro'"),
+            dcc.Dropdown(id='modal-device-profile', options=[], placeholder='Wybierz zapisany profil'),
+            
+            label('Port usługi', 'modal-device-port', optional=True), 
+            help_inline("Port komunikacji na urządzeniu. Domyślnie 161 (SNMP) lub 22 (SSH)", "161, 22, 10161"),
+            number('modal-device-port',161),
+            html.Div(id='modal-device-port-status', role='alert', className='validation-error'),
+            
+            html.Details([html.Summary('Kontekst urządzenia — zaawansowane'), 
+                label('SNMP contextName','modal-device-context', optional=True),
+                help_inline("Wydzielona część konfiguracji SNMP na urządzeniu. Zwykle puste", "SNMP_CTX_VLAN10"),
+                text('modal-device-context','Puste dla domyślnego kontekstu'), 
+                label('Znajomość kontekstu adresacji', 'modal-device-context-status', optional=True),
+                dcc.Dropdown(id='modal-device-context-status',value='default',clearable=False,options=[
+                    {'label':'Domyślny — bez potwierdzenia wspólnego VRF','value':'default'},
+                    {'label':'Nieustalony','value':'unknown'},
+                    {'label':'Potwierdzony wspólny kontekst','value':'known'}
+                ])]),
+            
+            html.Div(id='modal-device-status',role='status')
+        ]),
+        ModalFooter([
+            button('Anuluj','modal-device-cancel', className='secondary'),
+            button('Dodaj urządzenie','modal-device-save', className='primary')
+        ])
+    ], id='device-modal', centered=True, size='lg', is_open=False, backdrop='static')
+    
+    # Profile Editor Modal (FIX #4)
+    profile_modal = Modal([
+        ModalHeader("Dodaj/edytuj profil dostępu", close_button=True),
+        ModalBody([
+            label('Nazwa profilu', 'modal-profile-id', required=True),
+            help_inline("Wyróżniająca nazwa profilu dostępu", "Switch_biuro, Router_centrum"),
+            text('modal-profile-id','np. Switch biuro',maxLength=128),
+            html.Div(id='modal-profile-id-status', role='alert', className='validation-error'),
+            
+            label('Protokół', 'modal-profile-type', required=True), 
+            help_inline("Protokół komunikacji z urządzeniem", "SNMPv3"),
+            dcc.Dropdown(id='modal-profile-type',value='snmp3',clearable=False,options=[
+                {'label':'SNMPv3 — uwierzytelnianie i szyfrowanie','value':'snmp3'},
+                {'label':'SNMPv2c — dostęp RO, bez szyfrowania','value':'snmp2'},
+                {'label':'SSH — Cisco IOS','value':'ssh'}
+            ]),
+            
+            html.P('Wpisuj wyłącznie nazwy zmiennych ENV. Wartości przygotuj poza panelem.',className='muted'),
+            
+            html.Div([
+                label('Nazwa ENV użytkownika', 'modal-profile-user', required=True),
+                help_inline("Zmienna środowiskowa zawierająca login do SNMP/SSH", "MAPPER_SNMP_USER"),
+                text('modal-profile-user-env','MAPPER_SNMP_USER'),
+                label('Nazwa ENV klucza uwierzytelniania', 'modal-profile-auth', required=True),
+                help_inline("Hasło/klucz dla uwierzytelniania SNMPv3", "MAPPER_SNMP_AUTH"),
+                text('modal-profile-auth-env','MAPPER_SNMP_AUTH'),
+                label('Nazwa ENV klucza szyfrowania', 'modal-profile-priv', required=True),
+                help_inline("Hasło/klucz dla szyfrowania SNMPv3 (privacy)", "MAPPER_SNMP_PRIV"),
+                text('modal-profile-priv-env','MAPPER_SNMP_PRIV'),
+                label('Algorytm uwierzytelniania', 'modal-profile-auth-protocol', optional=True),
+                help_inline("Algorytm haszowania dla SNMPv3. SHA-256 jest bezpieczniejszy", "SHA-256"),
+                dcc.Dropdown(id='modal-profile-auth-protocol',value='sha256',clearable=False,
+                    options=[{'label':'SHA-256','value':'sha256'},{'label':'SHA-1','value':'sha1'}]),
+                html.P('Szyfrowanie: AES-128.',className='muted')
+            ], id='modal-profile-v3-fields'),
+            
+            html.Div([
+                label('Nazwa ENV community', 'modal-profile-community', required=True),
+                help_inline("Ciąg znaków dla dostępu SNMPv2c", "MAPPER_SNMP_COMMUNITY"),
+                text('modal-profile-community-env','MAPPER_SNMP_COMMUNITY')
+            ], id='modal-profile-v2-fields', style={'display':'none'}),
+            
+            html.Div([
+                label('Nazwa ENV hasła — opcjonalnie', 'modal-profile-password', optional=True),
+                help_inline("Opcjonalnie hasło SSH. Zostawić puste jeśli używasz kluczy", "MAPPER_SSH_PASSWORD"),
+                text('modal-profile-password-env','Puste: klucz lub agent SSH'),
+                label('Plik zweryfikowanych kluczy known_hosts', 'modal-profile-known', required=True),
+                help_inline("Ścieżka do pliku known_hosts z podpisami hostów SSH", "/home/user/.ssh/known_hosts"),
+                text('modal-profile-known-hosts','Pełna ścieżka do pliku')
+            ], id='modal-profile-ssh-fields', style={'display':'none'}),
+            
+            html.Div(id='modal-profile-status',role='status')
+        ]),
+        ModalFooter([
+            button('Anuluj','modal-profile-cancel', className='secondary'),
+            button('Zapisz profil','modal-profile-save', className='primary')
+        ])
+    ], id='profile-modal', centered=True, size='lg', is_open=False, backdrop='static')
+    
     return html.Div([
-        *stores,dcc.Interval(id='poll',interval=1000),dcc.Download(id='download'),
+        *stores,device_modal,profile_modal,dcc.Interval(id='poll',interval=1000),dcc.Download(id='download'),
         html.Header([html.Div([html.Span('FL / MAPPER · '+__version__,className='brand'),html.H1('Mapa Twojej sieci'),html.P('Odkrywaj, sprawdzaj i przeglądaj zapisane wyniki')]),
             html.Div(
             html.Div([
@@ -144,7 +190,7 @@ def create(control):
                     html.Div([button('Sprawdź konfigurację — bez skanowania','prepare',disabled=control.offline),info('prepare','Sprawdzenie konfiguracji')],className='action-help'),
                     html.Pre(id='preview',children='Wybierz projekt i sposób odkrywania, następnie sprawdź konfigurację.',className='preview'),
                     html.Div([button('Rozpocznij odkrywanie','start',disabled=True,className='primary'),info('start','Rozpoczęcie odkrywania')],className='action-help'),
-                    html.Div(id='start-reason',className='muted'),button('Przerwij bieżące odkrywanie','cancel'),button('Wyłącz kolejne uruchomienia','disarm'),html.Pre(id='status',className='status')])
+                    html.Div(id='start-reason',className='muted'),button('Przerwij bieżące odkrywanie','cancel'),button('Wyłącz kolejne uruchomienia','disarm'),html.Pre(id='status',className='status')])\
             ],className='settings'),
             html.Section([
                 html.Div([html.H2('6. Mapa i zapisane wyniki'),html.Span(id='snapshot-meta',className='muted')],className='map-heading'),

@@ -229,3 +229,55 @@ button.success {
 
 
 }
+
+/* Modal styling (FIX #4) */
+.modal-content {
+    background: #122130;
+    border: 1px solid #294054;
+    border-radius: 12px;
+}
+
+.modal-header {
+    border-bottom: 1px solid #294054;
+    color: #e5edf3;
+    background: #122130;
+}
+
+.modal-body {
+    color: #e5edf3;
+    background: #0d1b28;
+}
+
+.modal-footer {
+    border-top: 1px solid #294054;
+    background: #122130;
+}
+
+.modal-footer button {
+    margin: 0 6px;
+    font-size: 14px;
+}
+
+.modal-footer button.primary {
+    background: #266551;
+    border-color: #389879;
+    color: white;
+    font-weight: 600;
+    padding: 8px 16px;
+}
+
+.modal-footer button.secondary {
+    background: #20374a;
+    border-color: #3b566c;
+    color: #e5edf3;
+    padding: 8px 16px;
+}
+
+.modal-footer button:hover {
+    opacity: 0.9;
+}
+
+/* Modal backdrop */
+.modal-backdrop {
+    background-color: rgba(0, 0, 0, 0.6);
+}

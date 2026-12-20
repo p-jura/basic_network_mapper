@@ -440,3 +440,146 @@ def create_panel(control, assets):
         return False
     
     return app
+
+    # FIX #4: Device and Profile Modal Callbacks
+    
+    # Device Modal: Show on button click
+    @app.callback(Output('device-modal', 'is_open'),
+                  Input('new-device-button', 'n_clicks'),
+                  State('device-modal', 'is_open'),
+                  prevent_initial_call=True)
+    def toggle_device_modal(n_clicks, is_open):
+        """Open device modal when 'Nowy profil' button clicked (FIX #4)."""
+        return not is_open
+
+    # Device Modal: Hide on cancel
+    @app.callback(Output('device-modal', 'is_open'),
+                  Input('modal-device-cancel', 'n_clicks'),
+                  prevent_initial_call=True)
+    def close_device_modal(_):
+        """Close device modal on cancel (FIX #4)."""
+        return False
+
+    # Device Modal: Save device
+    @app.callback(Output('device-modal', 'is_open'),
+                  Output('modal-device-status', 'children'),
+                  Output('seeds', 'value'),
+                  Input('modal-device-save', 'n_clicks'),
+                  State('modal-device-ip', 'value'),
+                  State('modal-device-profile', 'value'),
+                  State('modal-device-port', 'value'),
+                  State('modal-device-context', 'value'),
+                  State('modal-device-context-status', 'value'),
+                  State('seeds', 'value'),
+                  prevent_initial_call=True)
+    def save_device(n_clicks, ip, profile, port, context, context_status, seeds_json):
+        """Save device to seeds list and close modal (FIX #4)."""
+        import json
+        from dash import html
+        
+        if not ip or not profile:
+            return True, html.Div('❌ Uzupełnij wymagane pola (IP i profil)', className='error-message'), seeds_json
+        
+        try:
+            seeds = json.loads(seeds_json or '[]')
+            new_device = {
+                'ip': ip,
+                'profile': profile,
+                'port': int(port or 161),
+                'context': context or '',
+                'context_status': context_status or 'default'
+            }
+            seeds.append(new_device)
+            status_msg = html.Div(f'✅ Urządzenie {ip} dodane', className='success-message')
+            return False, status_msg, json.dumps(seeds)
+        except Exception as e:
+            return True, html.Div(f'❌ Błąd: {str(e)}', className='error-message'), seeds_json
+
+    # Profile Modal: Show on button click
+    @app.callback(Output('profile-modal', 'is_open'),
+                  Input('new-profile-button', 'n_clicks'),
+                  State('profile-modal', 'is_open'),
+                  prevent_initial_call=True)
+    def toggle_profile_modal(n_clicks, is_open):
+        """Open profile modal when 'Nowy profil' button clicked (FIX #4)."""
+        return not is_open
+
+    # Profile Modal: Hide on cancel
+    @app.callback(Output('profile-modal', 'is_open'),
+                  Input('modal-profile-cancel', 'n_clicks'),
+                  prevent_initial_call=True)
+    def close_profile_modal(_):
+        """Close profile modal on cancel (FIX #4)."""
+        return False
+
+    # Profile Modal: Show/hide conditional fields based on protocol
+    @app.callback(Output('modal-profile-v3-fields', 'style'),
+                  Output('modal-profile-v2-fields', 'style'),
+                  Output('modal-profile-ssh-fields', 'style'),
+                  Input('modal-profile-type', 'value'))
+    def show_profile_fields(protocol):
+        """Show/hide profile fields based on selected protocol (FIX #4)."""
+        v3 = {'display': 'block'} if protocol == 'snmp3' else {'display': 'none'}
+        v2 = {'display': 'block'} if protocol == 'snmp2' else {'display': 'none'}
+        ssh = {'display': 'block'} if protocol == 'ssh' else {'display': 'none'}
+        return v3, v2, ssh
+
+    # Profile Modal: Save profile
+    @app.callback(Output('profile-modal', 'is_open'),
+                  Output('modal-profile-status', 'children'),
+                  Output('profiles', 'value'),
+                  Input('modal-profile-save', 'n_clicks'),
+                  State('modal-profile-id', 'value'),
+                  State('modal-profile-type', 'value'),
+                  State('modal-profile-user-env', 'value'),
+                  State('modal-profile-auth-env', 'value'),
+                  State('modal-profile-priv-env', 'value'),
+                  State('modal-profile-auth-protocol', 'value'),
+                  State('modal-profile-community-env', 'value'),
+                  State('modal-profile-password-env', 'value'),
+                  State('modal-profile-known-hosts', 'value'),
+                  State('profiles', 'value'),
+                  prevent_initial_call=True)
+    def save_profile(n_clicks, name, protocol, user, auth, priv, auth_proto, community, password, known_hosts, profiles_json):
+        """Save profile to profiles dict and close modal (FIX #4)."""
+        import json
+        from dash import html
+        
+        if not name or not protocol:
+            return True, html.Div('❌ Uzupełnij wymagane pola (nazwa i protokół)', className='error-message'), profiles_json
+        
+        try:
+            profiles = json.loads(profiles_json or '{}')
+            
+            if protocol == 'snmp3':
+                if not user or not auth or not priv:
+                    return True, html.Div('❌ Uzupełnij wszystkie pola SNMPv3', className='error-message'), profiles_json
+                profiles[name] = {
+                    'protocol': 'snmp3',
+                    'user_env': user,
+                    'auth_env': auth,
+                    'priv_env': priv,
+                    'auth_protocol': auth_proto or 'sha256'
+                }
+            elif protocol == 'snmp2':
+                if not community:
+                    return True, html.Div('❌ Uzupełnij community dla SNMPv2c', className='error-message'), profiles_json
+                profiles[name] = {
+                    'protocol': 'snmp2',
+                    'community_env': community
+                }
+            elif protocol == 'ssh':
+                if not known_hosts:
+                    return True, html.Div('❌ Podaj ścieżkę do known_hosts', className='error-message'), profiles_json
+                profiles[name] = {
+                    'protocol': 'ssh',
+                    'password_env': password or '',
+                    'known_hosts': known_hosts
+                }
+            
+            status_msg = html.Div(f'✅ Profil "{name}" zapisany', className='success-message')
+            return False, status_msg, json.dumps(profiles)
+        except Exception as e:
+            return True, html.Div(f'❌ Błąd: {str(e)}', className='error-message'), profiles_json
+    
+    return app
