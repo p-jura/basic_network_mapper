@@ -715,7 +715,7 @@ def create_panel(control, assets):
                   Output('spinner-progress', 'children'),
                   Output('status', 'style'),
                   Input('job-ref', 'data'),
-                  Input('status-interval', 'n_intervals'),
+                  Input('poll', 'n_intervals'),
                   prevent_initial_call=True)
     def show_spinner_during_collection(job_ref, _):
         """Display spinner + progress during scanning; hide when idle."""
