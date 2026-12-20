@@ -201,7 +201,7 @@ footer{padding:20px 0;color:var(--muted);font-size:11px}
 .save-success-message{animation:fadeInOut 3s ease-in-out}
 
 /* RESPONSIVE */
-@media(max-width:1200px){
+@media(max-width:700px){
   main{
   /* Expanded sidebar for better readability */grid-template-columns:1fr}
   aside.details{grid-column:1/-1;margin-top:16px}
