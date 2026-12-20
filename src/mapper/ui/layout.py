@@ -134,10 +134,33 @@ def create(control):
     return html.Div([
         *stores,device_modal,profile_modal,dcc.Interval(id='poll',interval=1000),dcc.Download(id='download'),
         html.Header([
-            html.Div([html.Span('MAPPER · '+__version__,className='brand'),
-                html.Span('🔒 OFFLINE' if control.offline else '📡 LIVE',className='mode-badge',title='Offline mode' if control.offline else 'Live scanning mode')
+            html.Div(className='header-left', children=[
+                html.Span('MAPPER · '+__version__, className='brand'),
+                html.Span('🔒 OFFLINE' if control.offline else '📡 LIVE', className='mode-badge', 
+                         title='Offline mode' if control.offline else 'Live scanning mode')
             ]),
-            html.Div(id='header-info',className='header-info')
+            html.Div(className='header-right', children=[
+                html.Div(id='header-info', className='header-info'),
+                html.Div(className='project-menu', children=[
+                    dcc.Dropdown(id='project', options=projects(control.root), placeholder='Projekt', 
+                                clearable=False, style={'minWidth': '180px'}),
+                    button('+ Utwórz', 'create', title='Utwórz nowy projekt'),
+                    button('🔄', 'refresh-projects', title='Odśwież listę projektów'),
+                    html.Div(className='project-menu-more', children=[
+                        html.Button('⋮', id='project-menu-toggle', className='menu-toggle', 
+                                   title='Więcej opcji'),
+                        html.Div(id='project-menu-dropdown', className='project-menu-dropdown', 
+                                style={'display': 'none'}, children=[
+                            dcc.Upload(children=html.A('⬆️ Importuj JSON', href='#'), 
+                                      id='upload', multiple=False, accept='.json',
+                                      style={'display': 'block', 'padding': '8px 12px'}),
+                            html.A('📋 Demo offline', href='#', id='demo-link', 
+                                  style={'display': 'block', 'padding': '8px 12px'},
+                                  n_clicks=0),
+                        ])
+                    ])
+                ])
+            ])
         ]),
         html.Section([label('1. Projekt'),dcc.Dropdown(id='project',options=projects(control.root),placeholder='Wybierz projekt',clearable=False),
             text('new-name','Nazwa nowego projektu',maxLength=128),button('Utwórz projekt','create'),button('Demo offline','demo'),button('Odśwież listę','refresh-projects'),

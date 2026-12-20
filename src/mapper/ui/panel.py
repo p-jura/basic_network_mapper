@@ -439,6 +439,29 @@ def create_panel(control, assets):
             return ip_has_error or port_has_error
         return False
     
+
+    # FIX #9: Project menu dropdown toggle
+    @app.callback(Output('project-menu-dropdown', 'style'),
+                  Input('project-menu-toggle', 'n_clicks'),
+                  prevent_initial_call=True)
+    def toggle_project_menu(n_clicks):
+        """Toggle project menu dropdown visibility."""
+        if n_clicks is None:
+            return {'display': 'none'}
+        return {'display': 'block'} if n_clicks % 2 == 1 else {'display': 'none'}
+    
+    # FIX #9: Demo button redirect
+    @app.callback(Output('project', 'value'),
+                  Input('demo-link', 'n_clicks'),
+                  prevent_initial_call=True)
+    def handle_demo_click(n_clicks):
+        """Trigger demo project selection."""
+        from dash import callback_context
+        if callback_context.triggered:
+            # Tutaj będzie logika do wyboru "Demo" projektu
+            return 'demo'
+        return None
+
     return app
 
     # FIX #4: Device and Profile Modal Callbacks
@@ -594,5 +617,28 @@ def create_panel(control, assets):
         mode_label = {'local': 'Sieć lokalna', 'managed': 'Urządzenia', 'combined': 'Wszystko'}.get(mode, 'Nie wybrano')
         return f"Projekt: {project} · {mode_label}"
     
+
+
+    # FIX #9: Project menu dropdown toggle
+    @app.callback(Output('project-menu-dropdown', 'style'),
+                  Input('project-menu-toggle', 'n_clicks'),
+                  prevent_initial_call=True)
+    def toggle_project_menu(n_clicks):
+        """Toggle project menu dropdown visibility."""
+        if n_clicks is None:
+            return {'display': 'none'}
+        return {'display': 'block'} if n_clicks % 2 == 1 else {'display': 'none'}
+    
+    # FIX #9: Demo button redirect
+    @app.callback(Output('project', 'value'),
+                  Input('demo-link', 'n_clicks'),
+                  prevent_initial_call=True)
+    def handle_demo_click(n_clicks):
+        """Trigger demo project selection."""
+        from dash import callback_context
+        if callback_context.triggered:
+            # Tutaj będzie logika do wyboru "Demo" projektu
+            return 'demo'
+        return None
 
     return app
