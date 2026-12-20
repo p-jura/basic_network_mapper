@@ -140,7 +140,10 @@ def create(control):
                          title='Offline mode' if control.offline else 'Live scanning mode')
             ]),
             html.Div(className='header-right', children=[
-                html.Div(id='header-info', className='header-info'),
+                html.Div([
+                    html.Span(id='header-info', className='header-info'),
+                    html.Span('💾', className='draft-indicator', title='Niezapisany szkic pozostaje tylko w tej karcie')
+                ]),
                 html.Div(className='project-menu', children=[
                     dcc.Dropdown(id='project', options=projects(control.root), placeholder='Projekt', 
                                 clearable=False, style={'minWidth': '180px'}),
@@ -165,8 +168,8 @@ def create(control):
         html.Section([label('1. Projekt'),dcc.Dropdown(id='project',options=projects(control.root),placeholder='Wybierz projekt',clearable=False),
             text('new-name','Nazwa nowego projektu',maxLength=128),button('Utwórz projekt','create'),button('Demo offline','demo'),button('Odśwież listę','refresh-projects'),
             dcc.Upload(id='upload',children=button('Importuj zapisany wynik JSON','upload-label'),multiple=False,accept='.json')],className='project-bar'),
-        html.P('Zapisz konfigurację przed zmianą projektu lub odświeżeniem karty. Niezapisany szkic pozostaje tylko w tej karcie.',className='draft-note'),
-        html.Details([html.Summary('Miejsce zapisu projektów'),html.Code(str(control.root))]),
+
+
         html.Div(id='message',role='status',className='message'),
         html.Main([
             html.Aside([
