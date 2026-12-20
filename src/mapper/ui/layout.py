@@ -88,7 +88,14 @@ def create(control):
     return html.Div([
         *stores,dcc.Interval(id='poll',interval=1000),dcc.Download(id='download'),
         html.Header([html.Div([html.Span('FL / MAPPER · '+__version__,className='brand'),html.H1('Mapa Twojej sieci'),html.P('Odkrywaj, sprawdzaj i przeglądaj zapisane wyniki')]),
-            html.Div('OFFLINE — odczyty urządzeń zablokowane' if control.offline else 'TRYB LOKALNY · start ręczny',className='badge')]),
+            html.Div(
+            html.Div([
+                html.Span('🔒 OFFLINE MODE', style={'fontWeight':'600','marginRight':'8px'}),
+                html.Span('Skanowanie wyłączone — użyj "Demo offline" lub załaduj zapisany wynik', style={'fontSize':'12px','color':'#93a9bb'})
+            ], className='badge', style={'display':'flex','alignItems':'center','gap':'8px','padding':'10px 14px'})
+            if control.offline 
+            else html.Div('TRYB LOKALNY · start ręczny',className='badge')
+        )]),
         html.Section([label('1. Projekt'),dcc.Dropdown(id='project',options=projects(control.root),placeholder='Wybierz projekt',clearable=False),
             text('new-name','Nazwa nowego projektu',maxLength=128),button('Utwórz projekt','create'),button('Demo offline','demo'),button('Odśwież listę','refresh-projects'),
             dcc.Upload(id='upload',children=button('Importuj zapisany wynik JSON','upload-label'),multiple=False,accept='.json')],className='project-bar'),
@@ -110,7 +117,7 @@ def create(control):
                     text('cidr','np. 192.0.2.0/24'),
                     html.Div(id='cidr-status', role='alert', className='validation-error'),
                     html.Div(id='interface-info',className='muted')],id='local-section'),
-                group('3. Urządzenia i dostęp',devices,id='managed-section'),
+                group('3. Urządzenia i dostęp',devices,id='managed-section',style={'display':'none'}),
                 group('4. Limity i powtarzanie',[
                     label('Nowe cele ICMP na sekundę','rate', optional=True),
                     help_inline("Ile adresów IP pingować na sekundę. Mniej = wolniej ale bezpieczniej dla sieci", "5 = 5 IP/sec, 1 = 1 IP/sec"),
@@ -133,6 +140,7 @@ def create(control):
                     label('Dozwolone zakresy'),dcc.Textarea(id='ranges',value='[]'),label('Wszystkie limity'),dcc.Textarea(id='limits',value='{}')]),
                 group('5. Sprawdź i rozpocznij',[
                     html.Div(id='editor-pending-text',className='muted'),button('Zapisz konfigurację','save'),
+                    html.Div(id='save-success', className='save-success-message'),
                     html.Div([button('Sprawdź konfigurację — bez skanowania','prepare',disabled=control.offline),info('prepare','Sprawdzenie konfiguracji')],className='action-help'),
                     html.Pre(id='preview',children='Wybierz projekt i sposób odkrywania, następnie sprawdź konfigurację.',className='preview'),
                     html.Div([button('Rozpocznij odkrywanie','start',disabled=True,className='primary'),info('start','Rozpoczęcie odkrywania')],className='action-help'),

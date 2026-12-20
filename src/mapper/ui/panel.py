@@ -119,7 +119,57 @@ def create_panel(control, assets):
         except (MapperError, OSError):
             return empty
 
+    @app.callback(Output('managed-section', 'style'),
+                  Input('source-mode', 'value'))
+    def show_managed_section(mode):
+        """Pokaż sekcję urządzeń tylko jeśli source-mode = 'managed' lub 'combined' (FIX #2)"""
+        if mode in {'managed', 'combined'}:
+            return {'display': 'block'}
+        return {'display': 'none'}
+
+    @app.callback(Output('interface', 'value'), Output('cidr', 'value'), Output('interface-info', 'children'),
+                  Input('source-mode', 'value'),
+                  State('interface', 'value'),
+                  State('cidr', 'value'),
+                  prevent_initial_call=False)
+    def auto_detect_interface_cidr(mode, current_interface, current_cidr):
+        """Auto-detect interface + CIDR na podstawie domyślnej trasy (FIX #3)"""
+        # Trigger only for 'local' mode and jeśli interface/CIDR jest pusty
+        if mode != 'local' or (current_interface and current_cidr):
+            return no_update, no_update, no_update
+        
+        if control.offline:
+            return no_update, no_update, 'Tryb offline — wpisz interfejs i CIDR ręcznie.'
+        
+        try:
+            from ..discovery.auto_detect import get_default_interface_and_cidr
+            interface, cidr = get_default_interface_and_cidr()
+            
+            if not interface or not cidr:
+                return no_update, no_update, '⚠️ Nie udało się automatycznie odkryć interfejsu. Wpisz nazwę ręcznie.'
+            
+            # Return auto-detected values
+            return interface, cidr, f'✅ Automatycznie: {interface} · {cidr}'
+        
+        except Exception as e:
+            print(f"Auto-detect error: {e}")
+            return no_update, no_update, f'❌ Błąd auto-detektu: {str(e)}'
+
+    @app.callback(Output('save-success', 'children'),
+                  Input('save', 'n_clicks'),
+                  State('project', 'value'),
+                  prevent_initial_call=True)
+    def show_save_success(n_clicks, pid):
+        """Pokaż komunikat sukcesu po zapisaniu konfiguracji (FIX #1)"""
+        if not pid:
+            return html.Div('❌ Brak projektu', className='error-message')
+        return html.Div([
+            html.Span('✅ ', style={'fontSize': '14px', 'marginRight': '6px'}),
+            html.Span('Konfiguracja zapisana!')
+        ], className='success-message')
+
     @app.callback(Output('save', 'disabled'), Output('prepare', 'disabled'), Output('start', 'disabled'), Output('start-reason','children'),
+                  Output('save', 'title'), Output('prepare', 'title'), Output('start', 'title'),
                   Input('project', 'value'), Input('form-project', 'data'), Input('approval', 'data'), Input('source-mode','value'), Input('editors-pending','data'))
     def ready(pid, loaded, approval, mode, editing):
         pending = not pid or loaded != pid
@@ -131,7 +181,44 @@ def create_panel(control, assets):
                   'Przygotuj brakujące ENV i uruchom aplikację z właściwym środowiskiem.' if (approval or {}).get('missing') else
                   'Najpierw sprawdź konfigurację. Podgląd pozwala na jeden start.' if not approval else
                   'Możesz rozpocząć dokładnie pokazany plan.')
-        return pending or invalid, pending or invalid or control.offline, pending or invalid or control.offline or not approval or bool((approval or {}).get('missing')), reason
+        
+        # Tooltips dla nieaktywnych przycisków (Faza 1)
+        save_tooltip = ''
+        prepare_tooltip = ''
+        start_tooltip = ''
+        
+        if pending:
+            save_tooltip = 'Wybierz projekt i poczekaj na wczytanie ustawień'
+            prepare_tooltip = 'Wybierz projekt i poczekaj na wczytanie ustawień'
+            start_tooltip = 'Wybierz projekt i poczekaj na wczytanie ustawień'
+        elif editing:
+            save_tooltip = 'Zapisz lub porzuć edycję urządzenia/profilu'
+            prepare_tooltip = 'Zapisz lub porzuć edycję urządzenia/profilu'
+            start_tooltip = 'Zapisz lub porzuć edycję urządzenia/profilu'
+        elif mode not in {'local','managed','combined'}:
+            save_tooltip = 'Wybierz sposób odkrywania: Sieć, Urządzenia lub Kombinacja'
+            prepare_tooltip = 'Wybierz sposób odkrywania: Sieć, Urządzenia lub Kombinacja'
+            start_tooltip = 'Wybierz sposób odkrywania: Sieć, Urządzenia lub Kombinacja'
+        elif control.offline:
+            save_tooltip = 'Tryb offline — tylko podgląd zapisanych rezultatów'
+            prepare_tooltip = 'Tryb offline — użyj "Pokaż zapisany wynik" aby otworzyć istniejące skany'
+            start_tooltip = 'Tryb offline — tylko podgląd zapisanych rezultatów'
+        elif (approval or {}).get('missing'):
+            start_tooltip = 'Przygotuj brakujące zmienne ENV przed uruchomieniem aplikacji'
+        elif not approval:
+            start_tooltip = 'Sprawdź konfigurację — bez skanowania (przycisk poniżej) aby wygenerować podgląd'
+        
+        return (pending or invalid, pending or invalid or control.offline, 
+                pending or invalid or control.offline or not approval or bool((approval or {}).get('missing')), 
+                reason, save_tooltip, prepare_tooltip, start_tooltip)
+
+    @app.callback(Output('message', 'style'),
+                  Input('cidr-status', 'children'), Input('device-ip-status', 'children'), 
+                  Input('device-port-status', 'children'), Input('management-ranges-status', 'children'))
+    def highlight_message_on_error(cidr_err, ip_err, port_err, ranges_err):
+        """Podświetl komunikat główny gdy pojawią się błędy walidacji"""
+        has_error = any(str(e).startswith('❌') if e else False for e in [cidr_err, ip_err, port_err, ranges_err])
+        return {'borderColor':'#ce967c', 'borderWidth':'2px', 'padding':'12px', 'background':'#3d1e1e'} if has_error else {}
 
     @app.callback(Output('project', 'options'), Output('project', 'value'), Output('view-ref', 'data'),
                   Output('job-ref', 'data'), Output('approval', 'data'), Output('preview', 'children'),
