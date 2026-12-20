@@ -296,3 +296,39 @@ button.success {
 .modal-backdrop {
     background-color: rgba(0, 0, 0, 0.6);
 }
+
+
+/* FIX #11 — Uniform sizing and spacing */
+
+/* Sekcje */
+section h2, aside h2 { font-size: 14px; margin: 8px 0 6px 0; padding: 4px 0; }
+section h3, aside h3 { font-size: 13px; margin: 6px 0 4px 0; }
+
+/* Paragrafy i tekst */
+p { margin: 4px 0; font-size: 12px; line-height: 1.4; }
+p.draft-note { display: none; }  /* Już usunięty, ale na wszelki wypadek */
+
+/* Input uniformity */
+input, select, textarea { 
+  padding: 6px 8px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+button {
+  padding: 6px 12px;
+  font-size: 12px;
+  min-height: 32px;
+}
+
+/* Details consistency */
+details { margin: 8px 0; }
+details summary { font-size: 12px; padding: 6px 4px; }
+
+/* Dividers alignment */
+hr { margin: 8px 0; border: none; border-top: 1px solid #ddd; }
+
+/* Grid item padding */
+aside.settings, section.workspace, aside.details {
+  padding: 8px;
+}
