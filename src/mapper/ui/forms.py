@@ -174,7 +174,7 @@ def register(app):
     @app.callback(
         Output('device-port-status', 'children'),
         Output('device-port', 'className'),
-        Output('device-port-label', 'className'),
+        Output('port-label', 'className'),
         Input('device-port', 'value'),
         prevent_initial_call=False
     )
