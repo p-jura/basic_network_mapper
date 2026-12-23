@@ -1,4 +1,4 @@
-:root{color-scheme:dark;--bg:#0b1520;--surface:#122130;--line:#294054;--text:#e5edf3;--muted:#93a9bb;--accent:#71d8b5}
+:root{color-scheme:dark;--bg:#0b1520;--surface:#1a2635;--line:#293d54;--text:#e5edf3;--muted:#8fa3b8;--accent:#4a9eff}
 
 *{box-sizing:border-box}
 
@@ -52,16 +52,16 @@ main{
 /* TYPOGRAPHY */
 h1{font-size:18px;letter-spacing:-0.5px;margin:0}
 h2{font-size:14px;margin:8px 0 6px 0;padding:4px 0}
-h3{font-size:14px;margin:12px 0 8px 0}
+h3{font-size:16px;margin:12px 0 10px 0}
 p{margin:4px 0;font-size:12px;line-height:1.4}
 
 /* GRID ITEMS */
-aside.settings{padding:12px 12px;overflow-y:auto;overflow-x:hidden;grid-column:1;min-width:auto}
+aside.settings{padding:16px;overflow-y:auto;overflow-x:hidden;grid-column:1;min-width:auto}
 section.workspace{grid-column:2;min-width:0}
 aside.details{grid-column:1/-1;margin-top:16px}
 
 /* SIDEBAR & WORKSPACE */
-aside,.workspace{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+aside,.workspace{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
 
 /* FORMS */
 input,textarea,select{background:#0d1b28;color:var(--text);border:1px solid #395168;border-radius:6px;padding:6px 8px;font-size:12px;line-height:1.4}
@@ -69,17 +69,17 @@ input,textarea,select{background:#0d1b28;color:var(--text);border:1px solid #395
 .settings textarea{height:110px;font:12px/1.4 ui-monospace,monospace}
 
 /* BUTTONS */
-button{background:#20374a;border:1px solid #3b566c;border-radius:6px;color:var(--text);padding:8px 12px;cursor:pointer;font:inherit;font-size:12px;height:32px;line-height:1;transition:border-color 0.15s}
+button{background:#20374a;border:1px solid #3b566c;border-radius:6px;color:var(--text);padding:0 14px;cursor:pointer;font:inherit;font-size:13px;height:36px;line-height:1;transition:border-color 0.15s}
 button:hover{border-color:var(--accent)}
 button:disabled{opacity:0.4;cursor:default}
-.primary{background:#266551;color:white;border-color:#389879;font-weight:600}
+.primary{background:var(--accent);color:#06121f;border-color:var(--accent);font-weight:600}
 
 /* DETAILS */
 details{margin:8px 0;border-top:1px solid var(--line);padding-top:12px}
 summary{cursor:pointer;color:#c4d5e2;font-size:12px;padding:6px 4px}
 
 /* LABELS & HELP */
-label{display:block;color:var(--muted);font-size:12px;margin:6px 0}
+label{display:block;color:var(--muted);font-size:13px;margin:10px 0 4px}
 .help{position:relative;display:inline-flex;vertical-align:middle}
 .help-trigger{font-family:serif!important;font-weight:700;border-radius:50%!important;width:16px!important;height:16px;padding:0!important;margin:0!important;min-width:16px;line-height:16px;color:#d4eafa!important;cursor:help}
 
@@ -118,12 +118,12 @@ hr{margin:8px 0;border:none;border-top:1px solid #ddd}
 /* Legend text in graph section */
 .legend{
   font-size:12px;
-  color:#93a9bb;
+  color:var(--muted);
   margin:12px 0;
   line-height:1.5;
   padding:8px 12px;
   background:rgba(41,64,84,0.2);
-  border-left:3px solid #71d8b5;
+  border-left:3px solid var(--accent);
   border-radius:4px;
 }
 
@@ -143,13 +143,13 @@ hr{margin:8px 0;border:none;border-top:1px solid #ddd}
   color:#d4eafa!important;
   cursor:help;
   background:transparent;
-  border:1px solid #71d8b5!important;
+  border:1px solid var(--accent)!important;
   font-size:12px!important;
 }
 
 .help-trigger:hover{
-  background:#294054;
-  border-color:#71d8b5!important;
+  background:var(--line);
+  border-color:var(--accent)!important;
 }
 
 .help-tip{
@@ -158,9 +158,9 @@ hr{margin:8px 0;border:none;border-top:1px solid #ddd}
   bottom:120%;
   left:50%;
   transform:translateX(-50%);
-  background:#122130;
+  background:var(--surface);
   color:#e5edf3;
-  border:1px solid #294054;
+  border:1px solid var(--line);
   border-radius:6px;
   padding:8px 10px;
   font-size:12px;
@@ -183,12 +183,12 @@ hr{margin:8px 0;border:none;border-top:1px solid #ddd}
   left:50%;
   transform:translateX(-50%);
   border:6px solid transparent;
-  border-top-color:#122130;
+  border-top-color:var(--surface);
 }
 
 
 
-/* Button group in sidebar */
+/* Button group in sidebar (vertical menu-style) */
 .button-group{
   display:flex;
   flex-direction:column;
@@ -199,8 +199,8 @@ hr{margin:8px 0;border:none;border-top:1px solid #ddd}
 .button-group button{
   width:100%;
   text-align:left;
-  padding:10px 12px;
-  font-size:12px;
+  padding:10px 14px;
+  font-size:13px;
   background:#1a2f3f;
   border:1px solid #395168;
   color:#e5edf3;
@@ -208,13 +208,88 @@ hr{margin:8px 0;border:none;border-top:1px solid #ddd}
 
 .button-group button:hover{
   background:#254252;
-  border-color:#71d8b5;
+  border-color:var(--accent);
 }
+
+/* Horizontal row of buttons (e.g. sekcja 3. Urządzenia i dostęp) */
+.button-row{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:8px;
+}
+
+/* Filtry mapy (sekcja 6.) — jeden rząd z zawijaniem */
+.filters{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+  margin-bottom:12px;
+}
+.filters > *{flex-shrink:0}
+
+/* Eksport wyników (sekcja 6.) — jeden rząd z zawijaniem */
+.exports{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+  margin-top:12px;
+}
+
+/* Przycisk akcji + ikona pomocy obok siebie */
+.action-help{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin:8px 0;
+}
+
+/* Modal overlay/positioning — dash-bootstrap-components nie dostarcza
+   wlasnego CSS motywu, wiec bez tych regul .modal renderuje sie jako
+   zwykly blok w normalnym przeplywie strony (brak position:fixed,
+   centrowania i przyciemnienia tla). */
+.modal{
+  position:fixed;
+  top:0;left:0;right:0;bottom:0;
+  z-index:1055;
+  display:none;
+  overflow-x:hidden;
+  overflow-y:auto;
+  outline:0;
+}
+.modal.show{display:block}
+.modal-backdrop{
+  position:fixed;
+  top:0;left:0;right:0;bottom:0;
+  z-index:1050;
+  background:#000;
+  opacity:0;
+  transition:opacity 0.15s linear;
+}
+.modal-backdrop.show{opacity:0.6}
+.modal-dialog{
+  position:relative;
+  width:auto;
+  max-width:560px;
+  margin:1.75rem auto;
+  pointer-events:none;
+}
+.modal-dialog-centered{
+  display:flex;
+  align-items:center;
+  min-height:calc(100% - 3.5rem);
+}
+body.modal-open{overflow:hidden}
 
 /* Modal improvements */
 .modal-content{
   background:var(--surface);
   border:1px solid var(--line);
+  pointer-events:auto;
+  border-radius:10px;
+  width:100%;
 }
 
 .modal-body{
@@ -250,7 +325,7 @@ hr{margin:8px 0;border:none;border-top:1px solid #ddd}
 }
 
 .btn-close:hover{
-  background:#71d8b5;
+  background:var(--accent);
   opacity:1;
 }
 
@@ -305,8 +380,9 @@ input[type="number"]::-webkit-inner-spin-button{
 }
 
 .modal-footer button.primary{
-  background:#266551;
-  border-color:#389879;
+  background:var(--accent);
+  color:#06121f;
+  border-color:var(--accent);
 }
 
 .modal-footer button.secondary{
@@ -348,17 +424,17 @@ footer{padding:20px 0;color:var(--muted);font-size:11px}
   display: none;
   text-align: center;
   padding: 16px;
-  background: var(--md3-surface-dim);
+  background: var(--surface);
   border-radius: 8px;
-  border: 1px solid var(--md3-outline-variant);
+  border: 1px solid var(--line);
 }
 
 .spinner {
   display: inline-block;
   width: 32px;
   height: 32px;
-  border: 3px solid var(--md3-outline-variant);
-  border-top-color: var(--md3-primary);
+  border: 3px solid var(--line);
+  border-top-color: var(--accent);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
   margin: 0 auto 12px;
@@ -366,13 +442,13 @@ footer{padding:20px 0;color:var(--muted);font-size:11px}
 
 .spinner-text {
   font-weight: 600;
-  color: var(--md3-primary);
+  color: var(--accent);
   margin-bottom: 8px;
 }
 
 .spinner-progress {
   font-size: 0.85em;
-  color: var(--md3-on-surface);
+  color: var(--text);
   opacity: 0.8;
 }
 

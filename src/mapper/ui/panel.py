@@ -385,12 +385,12 @@ def create_panel(control, assets):
         except MapperError:
             return 'Wczytaj mapę i kliknij urządzenie lub połączenie.'
 
-    @app.callback(Output('map', 'generateImage'), Input('png', 'n_clicks'), Input('svg', 'n_clicks'),
-                  State('view-ref', 'data'), State('project', 'value'), prevent_initial_call=True)
-    def image(_png, _svg, ref, pid):
+    @app.callback(Output('map', 'generateImage'), Input('export-image', 'n_clicks'),
+                  State('image-format', 'value'), State('view-ref', 'data'), State('project', 'value'), prevent_initial_call=True)
+    def image(_clicks, fmt, ref, pid):
         try:
             g = view(ref, pid)['graph']
-            return {'type': ctx.triggered_id, 'action': 'download', 'filename': 'mapper-' + g['snapshot_id'][:8], 'options': {'full': False, 'bg': '#122130', 'scale': 2}}
+            return {'type': fmt, 'action': 'download', 'filename': 'mapper-' + g['snapshot_id'][:8], 'options': {'full': False, 'bg': '#122130', 'scale': 2}}
         except MapperError:
             return no_update
 
@@ -711,19 +711,29 @@ def create_panel(control, assets):
 
 
     # FIX #1-2: Show spinner during scanning (Phase 1)
+    # Cancel/disarm widoczne tylko gdy relevantne: cancel gdy jest aktywne zadanie,
+    # disarm gdy ustawione jest powtarzanie (zasada: nie chowac sciezki awaryjnej gdy jest potrzebna).
     @app.callback(Output('spinner-container', 'style'),
                   Output('spinner-progress', 'children'),
                   Output('status', 'style'),
+                  Output('cancel', 'style'),
+                  Output('disarm', 'style'),
                   Input('job-ref', 'data'),
                   Input('poll', 'n_intervals'),
                   prevent_initial_call=True)
     def show_spinner_during_collection(job_ref, _):
-        """Display spinner + progress during scanning; hide when idle."""
+        """Display spinner + cancel during scanning; disarm only when repeat is armed."""
+        hide, show = {'display': 'none'}, {'display': 'inline-block'}
         try:
-            if job_ref and isinstance(job_ref, dict) and job_ref.get('state') in ('collecting', 'preparing', 'building'):
-                return {'display': 'block'}, 'Skanowanie w toku...', {'display': 'none'}
+            st = control.status()
+            running = bool(st.get('jobs'))
+            cancel_style = show if running else hide
+            disarm_style = show if st.get('repeat') else hide
+            if running:
+                return {'display': 'block'}, 'Skanowanie w toku...', hide, cancel_style, disarm_style
+            return hide, '', {'display': 'block'}, cancel_style, disarm_style
         except Exception:
-            pass
-        return {'display': 'none'}, '', {'display': 'block'}
+            return hide, '', {'display': 'block'}, hide, hide
+
 
     return app

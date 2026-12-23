@@ -235,7 +235,10 @@ def create(control):
                     html.Pre(id='preview',children='Wybierz projekt i sposób odkrywania, następnie sprawdź konfigurację.',className='preview'),
                     html.Div([button('🔍 SKANUJ SIEĆ','start',disabled=True,className='primary'),info('start','Rozpoczęcie odkrywania')],className='action-help'),
                     html.Div(id='spinner-container', style={'display':'none'}, children=[html.Div(className='spinner'),html.Div('Skanowanie w toku...', className='spinner-text'),html.Div(id='spinner-progress', className='spinner-progress')]),
-                    html.Div(id='start-reason',className='muted'),button('Przerwij bieżące odkrywanie','cancel'),button('Wyłącz kolejne uruchomienia','disarm'),html.Pre(id='status',className='status')])\
+                    html.Div(id='start-reason',className='muted'),
+                    button('Przerwij bieżące odkrywanie','cancel',style={'display':'none'}),
+                    button('Wyłącz kolejne uruchomienia','disarm',style={'display':'none'}),
+                    html.Pre(id='status',className='status')])\
             ],className='settings'),
             html.Section([
                 html.Div([html.H2('6. Mapa i zapisane wyniki'),html.Span(id='snapshot-meta',className='muted')],className='map-heading'),
@@ -244,7 +247,9 @@ def create(control):
                     dcc.Checklist(id='expand',options=[{'label':'Pokaż hosty w dużym grafie','value':'yes'}],value=[]),button('Dopasuj i ułóż','layout'),button('Wyczyść filtry','clear-filters')],className='filters'),
                 html.P('Wspólna sieć nie oznacza bezpośredniego kabla. Linie przerywane: relacja logiczna lub kandydat. Niebieska: LLDP. Zielona: przypisanie z dowodów.',className='legend'),
                 html.Div(id='visible-count',className='muted'),cyto.Cytoscape(id='map',elements=[],layout={'name':'circle','padding':65},stylesheet=STYLES,minZoom=.05,maxZoom=3,responsive=False,style={'height':'60vh','minHeight':'350px','width':'100%'}),
-                html.Div([button('PNG widoku','png'),button('SVG widoku','svg'),info('image','Eksport obrazu'),
+                html.Div([dcc.Dropdown(id='image-format',value='png',clearable=False,style={'minWidth':'140px'},
+                        options=[{'label':'PNG widoku','value':'png'},{'label':'SVG widoku','value':'svg'}]),
+                    button('Eksportuj obraz','export-image'),info('image','Eksport obrazu'),
                     dcc.Dropdown(id='format',value='topology-json',clearable=False,options=[{'label':t,'value':v} for t,v in [
                         ('Topologia JSON — pełny wynik','topology-json'),('Urządzenia CSV','nodes-csv'),('Relacje CSV','edges-csv'),('Źródła JSON — do odtworzenia','source-json'),('Obserwacje CSV','source-csv')]]),
                     button('Zapisz prywatny eksport','export'),button('Pobierz kopię','download-data')],className='exports'),
