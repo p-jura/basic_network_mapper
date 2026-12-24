@@ -192,6 +192,8 @@ def create(control):
                 html.Div(className='project-menu', children=[
                     dcc.Dropdown(id='project', options=projects(control.root), placeholder='Projekt', 
                                 clearable=False, style={'minWidth': '180px'}),
+                    dcc.Input(id='new-name', type='text', placeholder='Nazwa nowego projektu',
+                              style={'minWidth': '160px'}),
                     button('+ Utwórz', 'create', title='Utwórz nowy projekt'),
                     button('🔄', 'refresh-projects', title='Odśwież listę projektów'),
                     html.Div(className='project-menu-more', children=[

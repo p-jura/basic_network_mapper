@@ -54,7 +54,7 @@ def create_panel(control, assets):
     cyto.load_extra_layouts()  # Bundled SVG renderer; no CDN.
     app = Dash(__name__, assets_folder=str(assets), serve_locally=True, title='Mapper sieci', update_title=None)
     from .layout import create
-    from .forms import register, active_config, mode_for, editors_dirty, EDITOR_IDS
+    from .forms import register, active_config, mode_for
     from .messages import problem, describe, ROLES, WARNINGS
     app.layout = create(control)
     register(app)
@@ -64,11 +64,14 @@ def create_panel(control, assets):
             raise MapperError('VIEW_REQUIRED')
         return control.view(ref['key'], pid)
 
-    def form_config(pid, interface, cidr, seeds, profiles, ranges, limits, recursive, recursive_profile, mode, range_text, rate, parallel, timeout, editor_values):
+    def form_config(pid, interface, cidr, seeds, profiles, ranges, limits, recursive, recursive_profile, mode, range_text, rate, parallel, timeout, device_modal_open, profile_modal_open):
         cfg = config_read(control.root, pid)
         if mode not in {'local','managed','combined'}:
             raise MapperError('UI_MODE_REQUIRED')
-        if editors_dirty(mode,*editor_values,seeds,profiles):
+        # Nie ufaj samemu stanowi klienta (store 'editors-pending'): odtwórz go tutaj
+        # z rzeczywistego stanu modali, żeby zapisu/startu nie dało się wymusić podczas
+        # trwającej edycji urządzenia lub profilu, nawet jeśli klient zgłosi "czysto".
+        if device_modal_open or profile_modal_open:
             raise MapperError('UI_EDITOR_PENDING')
         if mode != 'managed' and bool(interface) != bool(cidr and cidr.strip()):
             raise MapperError('BASIC_INTERFACE_AND_CIDR_REQUIRED')
@@ -213,17 +216,16 @@ def create_panel(control, assets):
                 reason, save_tooltip, prepare_tooltip, start_tooltip)
 
     @app.callback(Output('message', 'style'),
-                  Input('cidr-status', 'children'), Input('device-ip-status', 'children'), 
-                  Input('device-port-status', 'children'), Input('management-ranges-status', 'children'))
-    def highlight_message_on_error(cidr_err, ip_err, port_err, ranges_err):
+                  Input('cidr-status', 'children'), Input('management-ranges-status', 'children'))
+    def highlight_message_on_error(cidr_err, ranges_err):
         """Podświetl komunikat główny gdy pojawią się błędy walidacji"""
-        has_error = any(str(e).startswith('❌') if e else False for e in [cidr_err, ip_err, port_err, ranges_err])
+        has_error = any(str(e).startswith('❌') if e else False for e in [cidr_err, ranges_err])
         return {'borderColor':'#ce967c', 'borderWidth':'2px', 'padding':'12px', 'background':'#3d1e1e'} if has_error else {}
 
     @app.callback(Output('project', 'options'), Output('project', 'value'), Output('view-ref', 'data'),
                   Output('job-ref', 'data'), Output('approval', 'data'), Output('preview', 'children'),
                   Output('message', 'children'), Output('snapshot', 'options'), Output('status', 'children'), Output('snapshot', 'value'),
-                  Input('create', 'n_clicks'), Input('demo', 'n_clicks'), Input('refresh-projects', 'n_clicks'),
+                  Input('create', 'n_clicks'), Input('demo-link', 'n_clicks'), Input('refresh-projects', 'n_clicks'),
                   Input('upload', 'contents'), Input('project', 'value'), Input('load', 'n_clicks'),
                   Input('save', 'n_clicks'), Input('prepare', 'n_clicks'), Input('start', 'n_clicks'),
                   Input('cancel', 'n_clicks'), Input('disarm', 'n_clicks'), Input('poll', 'n_intervals'),
@@ -233,12 +235,12 @@ def create_panel(control, assets):
                   Input('source-mode','value'), Input('management-ranges','value'), Input('rate','value'), Input('ping-parallel','value'), Input('basic-timeout','value'), Input('editors-pending','data'),
                   State('form-project', 'data'), State('new-name', 'value'), State('snapshot', 'value'), State('view-ref', 'data'),
                   State('job-ref', 'data'), State('approval', 'data'), State('repeat', 'value'), State('minutes', 'value'),
-                  *[State(i,'value') for i in EDITOR_IDS], State('interface-facts','data'),
+                  State('interface-facts','data'), State('device-modal','is_open'), State('profile-modal','is_open'),
                   prevent_initial_call=True)
     def actions(_create, _demo, _refresh, upload, pid, _load, _save, _prepare, _start, _cancel, _disarm, _poll,
                 interface, cidr, seeds, profiles, ranges, limits, recursive, recursive_profile,
-                mode, range_text, rate, parallel, timeout, editing, loaded_project, name, cycle, ref, jobref, approval, repeat, minutes, *extra):
-        editor_values, facts = extra[:-1], extra[-1]
+                mode, range_text, rate, parallel, timeout, editing, loaded_project, name, cycle, ref, jobref, approval, repeat, minutes, facts,
+                device_modal_open, profile_modal_open):
         output = [no_update] * 10
         trigger = ctx.triggered_id
         try:
@@ -287,13 +289,13 @@ def create_panel(control, assets):
                 output[9] = 'latest'
                 output[5] = 'Wybierz zakres lub otwórz zapisany snapshot.'
                 return output
-            if trigger in {'create', 'demo', 'upload'}:
+            if trigger in {'create', 'demo-link', 'upload'}:
                 control.invalidate()
                 from ..cli import demo, project_create
                 def local(_):
                     if trigger == 'upload':
                         return {'project': import_upload(control.root, upload, name or 'Import offline')}
-                    result = demo(control.root) if trigger == 'demo' else project_create(control.root, name or 'Nowa sieć')
+                    result = demo(control.root) if trigger == 'demo-link' else project_create(control.root, name or 'Nowa sieć')
                     return {'project': result['project_id']}
                 job_id = control.submit('Projekt / import offline', None, local)
             elif trigger == 'refresh-projects':
@@ -303,7 +305,7 @@ def create_panel(control, assets):
                 job_id = control.load(pid, None if cycle == 'latest' else cycle)
             elif trigger in {'save', 'prepare'}:
                 control.invalidate()
-                cfg = form_config(pid, interface, cidr, seeds, profiles, ranges, limits, recursive, recursive_profile, mode, range_text, rate, parallel, timeout, editor_values)
+                cfg = form_config(pid, interface, cidr, seeds, profiles, ranges, limits, recursive, recursive_profile, mode, range_text, rate, parallel, timeout, device_modal_open, profile_modal_open)
                 save_config(control.root, pid, cfg)
                 output[4] = None
                 if trigger == 'save':
@@ -312,7 +314,7 @@ def create_panel(control, assets):
                 job_id = control.prepare(pid)
             elif trigger == 'start':
                 # Compare the form again; a forged/late callback cannot reuse an old preview.
-                cfg = form_config(pid, interface, cidr, seeds, profiles, ranges, limits, recursive, recursive_profile, mode, range_text, rate, parallel, timeout, editor_values)
+                cfg = form_config(pid, interface, cidr, seeds, profiles, ranges, limits, recursive, recursive_profile, mode, range_text, rate, parallel, timeout, device_modal_open, profile_modal_open)
                 if digest(cfg) != digest(config_read(control.root, pid)):
                     control.invalidate()
                     raise MapperError('CONFIG_CHANGED_PREVIEW_REQUIRED')
@@ -424,19 +426,13 @@ def create_panel(control, assets):
         Output('prepare', 'disabled', allow_duplicate=True),
         Input('source-mode', 'value'),
         Input('cidr-status', 'children'),
-        Input('device-ip-status', 'children'),
-        Input('device-port-status', 'children'),
         prevent_initial_call='initial_duplicate'
     )
-    def disable_prepare_on_error(mode, cidr_err, ip_err, port_err):
+    def disable_prepare_on_error(mode, cidr_err):
         """Disable prepare button when validation errors present (P0.3)."""
         if mode == 'local':
             cidr_has_error = cidr_err and str(cidr_err).startswith('❌')
             return cidr_has_error
-        elif mode == 'managed':
-            ip_has_error = ip_err and str(ip_err).startswith('❌')
-            port_has_error = port_err and str(port_err).startswith('❌')
-            return ip_has_error or port_has_error
         return False
     
 
@@ -463,7 +459,7 @@ def create_panel(control, assets):
         return None
 
 
-    # FIX #16: Show local-section buttons (config modals trigger)
+    # FIX #16: Show local-section buttons (config modals trigger) + managed-section visibility
     @app.callback(Output('local-section', 'style'),
                   Input('source-mode', 'value'))
     def show_local_section(mode):
@@ -496,10 +492,15 @@ def create_panel(control, assets):
             return not is_open
         return is_open
 
-    return app
-
     # FIX #4: Device and Profile Modal Callbacks
-    
+
+    @app.callback(Output('editors-pending', 'data'),
+                  Input('device-modal', 'is_open'), Input('profile-modal', 'is_open'))
+    def track_editors_pending(device_open, profile_open):
+        """Blokuj zapis/start, dopóki edytor urządzenia lub profilu jest otwarty
+        (zapobiega utracie niezapisanej edycji przy "Sprawdź konfigurację"/"Start")."""
+        return bool(device_open or profile_open)
+
     # Device Modal: Show on button click
     @app.callback(Output('device-modal', 'is_open'),
                   Input('new-device-button', 'n_clicks'),
@@ -650,65 +651,6 @@ def create_panel(control, assets):
             return "Wybierz projekt"
         mode_label = {'local': 'Sieć lokalna', 'managed': 'Urządzenia', 'combined': 'Wszystko'}.get(mode, 'Nie wybrano')
         return f"Projekt: {project} · {mode_label}"
-    
-
-
-    # FIX #9: Project menu dropdown toggle
-    @app.callback(Output('project-menu-dropdown', 'style'),
-                  Input('project-menu-toggle', 'n_clicks'),
-                  prevent_initial_call=True)
-    def toggle_project_menu(n_clicks):
-        """Toggle project menu dropdown visibility."""
-        if n_clicks is None:
-            return {'display': 'none'}
-        return {'display': 'block'} if n_clicks % 2 == 1 else {'display': 'none'}
-    
-    # FIX #9: Demo button redirect
-    @app.callback(Output('project', 'value'),
-                  Input('demo-link', 'n_clicks'),
-                  prevent_initial_call=True)
-    def handle_demo_click(n_clicks):
-        """Trigger demo project selection."""
-        from dash import callback_context
-        if callback_context.triggered:
-            # Tutaj będzie logika do wyboru "Demo" projektu
-            return 'demo'
-        return None
-
-
-    # FIX #16: Show local-section buttons (config modals trigger)
-    @app.callback(Output('local-section', 'style'),
-                  Input('source-mode', 'value'))
-    def show_local_section(mode):
-        """Buttony do modalów konfiguracji zawsze widoczne — możliwość przełączenia między modami."""
-        return {'display': 'block'}
-
-    # FIX #16: Modal controls for network config
-    @app.callback(Output('network-config-modal', 'is_open'),
-                  Input('open-network-config', 'n_clicks'),
-                  Input('network-config-close', 'n_clicks'),
-                  State('network-config-modal', 'is_open'),
-                  prevent_initial_call=True)
-    def toggle_network_config_modal(open_clicks, close_clicks, is_open):
-        """Toggle network config modal."""
-        from dash import callback_context
-        if callback_context.triggered:
-            return not is_open
-        return is_open
-    
-    # FIX #16: Modal controls for limits config
-    @app.callback(Output('limits-modal', 'is_open'),
-                  Input('open-limits-config', 'n_clicks'),
-                  Input('limits-close', 'n_clicks'),
-                  State('limits-modal', 'is_open'),
-                  prevent_initial_call=True)
-    def toggle_limits_modal(open_clicks, close_clicks, is_open):
-        """Toggle limits config modal."""
-        from dash import callback_context
-        if callback_context.triggered:
-            return not is_open
-        return is_open
-
 
     # FIX #1-2: Show spinner during scanning (Phase 1)
     # Cancel/disarm widoczne tylko gdy relevantne: cancel gdy jest aktywne zadanie,
