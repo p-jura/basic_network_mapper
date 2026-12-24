@@ -1,11 +1,12 @@
 """Operator layout: same controller/IDs, guided configuration as default."""
-from .widgets import label, info, button
+from .widgets import label, info, button, help_inline
 
 
 def create(control):
     from dash import dcc, html
     from .. import __version__
     import dash_cytoscape as cyto
+    from dash_bootstrap_components import Modal, ModalHeader, ModalBody, ModalFooter
     from .data import projects
     from .graph import STYLES
     def text(ident, placeholder='', **kw):
@@ -16,50 +17,202 @@ def create(control):
         return html.Section([html.H3(title), *children], className='form-section', **kw)
     stores=[dcc.Store(id=i) for i in ['interface-facts','form-project','view-ref','job-ref','approval','editors-pending']]
     devices=[
-        label('Urządzenia startowe', 'devices'), html.Ul(id='device-list', className='device-list'),
-        dcc.Dropdown(id='device-edit', placeholder='Nowe urządzenie lub wybór do edycji', clearable=True),
-        label('Adres IPv4 zarządzania *'), text('device-ip','np. 192.0.2.10'),
-        label('Profil dostępu *'), dcc.Dropdown(id='device-profile', options=[], placeholder='Wybierz zapisany profil'),
-        label('Port usługi', 'port'), number('device-port',161),
-        html.Details([html.Summary('Kontekst urządzenia — zaawansowane'), label('SNMP contextName','context'),
-            text('device-context','Puste dla domyślnego kontekstu'), label('Znajomość kontekstu adresacji'),
-            dcc.Dropdown(id='device-context-status',value='default',clearable=False,options=[
-                {'label':'Domyślny — bez potwierdzenia wspólnego VRF','value':'default'},
-                {'label':'Nieustalony','value':'unknown'},{'label':'Potwierdzony wspólny kontekst','value':'known'}])]),
-        html.Div([button('Dodaj urządzenie','device-add'),button('Zapisz edycję urządzenia','device-update'),
-            button('Usuń z listy','device-remove'),button('Porzuć edycję urządzenia','device-cancel')],className='button-row'),
-        html.Div(id='device-status',role='status'),
-        html.Details([html.Summary('Profile dostępu — dodaj lub edytuj'),
-            label('Profile dostępu','profiles'), dcc.Dropdown(id='profile-edit',placeholder='Nowy profil lub wybór do edycji'),
-            label('Nazwa profilu *'),text('profile-id','np. Switch biuro',maxLength=128),
-            label('Protokół *'), dcc.Dropdown(id='profile-type',value='snmp3',clearable=False,options=[
+        label('Urządzenia startowe', 'devices'), 
+        html.Ul(id='device-list', className='device-list'),
+        html.Div([
+            button('+ Nowy profil', 'new-profile-button'),
+            button('+ Nowe urządzenie', 'new-device-button')
+        ], className='button-row'),
+        label('Dozwolone zakresy zarządzania', 'ranges', required=True),
+        help_inline("Zakresy IPv4 w notacji CIDR. Urządzenia spoza tych zakresów będą ignorowane", "192.0.2.0/24\n10.0.0.0/8"),
+        dcc.Textarea(id='management-ranges',value='',placeholder='Jeden prefiks w wierszu, np. 192.0.2.0/24'),
+        html.Div(id='management-ranges-status', role='alert', className='validation-error'),
+        label('Odczyt kolejnych urządzeń przez LLDP','recursive', optional=True),
+        help_inline("Automatyczne odkrywanie sąsiadów (LLDP) w dozwolonych zakresach", "Zalecane dla topologii"),
+        dcc.Checklist(id='recursive',options=[{'label':'Odkrywaj sąsiadów w dozwolonym zakresie','value':'yes'}],value=[]),
+        label('Profil dla sąsiadów LLDP','recursive-profile', optional=True),
+        help_inline("Profil dostępu dla automatycznie odkrytych urządzeń", "np. ten sam co główny profil"),
+        dcc.Dropdown(id='recursive-profile',placeholder='Profil dla sąsiadów LLDP')
+    ]
+    
+    # Device Editor Modal (FIX #4)
+    device_modal = Modal([
+        ModalHeader("Dodaj/edytuj urządzenie startowe", close_button=True),
+        ModalBody([
+            label('Adres IPv4 zarządzania', 'modal-device-ip', required=True), 
+            help_inline("Adres IPv4 do zarządzania urządzeniem (SNMP/SSH)", "192.0.2.10"),
+            text('modal-device-ip','np. 192.0.2.10'),
+            html.Div(id='modal-device-ip-status', role='alert', className='validation-error'),
+            
+            label('Profil dostępu', 'modal-device-profile', required=True), 
+            help_inline("Profil zawiera poświadczenia dostępu do tego urządzenia", "np. 'Switch biuro'"),
+            dcc.Dropdown(id='modal-device-profile', options=[], placeholder='Wybierz zapisany profil'),
+            
+            label('Port usługi', 'modal-device-port', optional=True), 
+            help_inline("Port komunikacji na urządzeniu. Domyślnie 161 (SNMP) lub 22 (SSH)", "161, 22, 10161"),
+            number('modal-device-port',161),
+            html.Div(id='modal-device-port-status', role='alert', className='validation-error'),
+            
+            html.Details([html.Summary('Kontekst urządzenia — zaawansowane'), 
+                label('SNMP contextName','modal-device-context', optional=True),
+                help_inline("Wydzielona część konfiguracji SNMP na urządzeniu. Zwykle puste", "SNMP_CTX_VLAN10"),
+                text('modal-device-context','Puste dla domyślnego kontekstu'), 
+                label('Znajomość kontekstu adresacji', 'modal-device-context-status', optional=True),
+                dcc.Dropdown(id='modal-device-context-status',value='default',clearable=False,options=[
+                    {'label':'Domyślny — bez potwierdzenia wspólnego VRF','value':'default'},
+                    {'label':'Nieustalony','value':'unknown'},
+                    {'label':'Potwierdzony wspólny kontekst','value':'known'}
+                ])]),
+            
+            html.Div(id='modal-device-status',role='status')
+        ]),
+        ModalFooter([
+            button('Anuluj','modal-device-cancel', className='secondary'),
+            button('Dodaj urządzenie','modal-device-save', className='primary')
+        ])
+    ], id='device-modal', centered=True, size='lg', is_open=False, backdrop='static')
+    
+    # Profile Editor Modal (FIX #4)
+    profile_modal = Modal([
+        ModalHeader("Dodaj/edytuj profil dostępu", close_button=True),
+        ModalBody([
+            label('Nazwa profilu', 'modal-profile-id', required=True),
+            help_inline("Wyróżniająca nazwa profilu dostępu", "Switch_biuro, Router_centrum"),
+            text('modal-profile-id','np. Switch biuro',maxLength=128),
+            html.Div(id='modal-profile-id-status', role='alert', className='validation-error'),
+            
+            label('Protokół', 'modal-profile-type', required=True), 
+            help_inline("Protokół komunikacji z urządzeniem", "SNMPv3"),
+            dcc.Dropdown(id='modal-profile-type',value='snmp3',clearable=False,options=[
                 {'label':'SNMPv3 — uwierzytelnianie i szyfrowanie','value':'snmp3'},
                 {'label':'SNMPv2c — dostęp RO, bez szyfrowania','value':'snmp2'},
-                {'label':'SSH — Cisco IOS','value':'ssh'}]),
-            html.P('Wpisuj wyłącznie nazwy zmiennych ENV. Wartości przygotuj poza panelem przed startem aplikacji.',className='muted'),
-            html.Div([label('Nazwa ENV użytkownika *'),text('profile-user-env','MAPPER_SNMP_USER')],id='profile-user-fields'),
-            html.Div([label('Nazwa ENV community *'),text('profile-community-env','MAPPER_SNMP_COMMUNITY')],id='profile-v2-fields'),
-            html.Div([label('Nazwa ENV klucza uwierzytelniania *'),text('profile-auth-env','MAPPER_SNMP_AUTH'),
-                label('Nazwa ENV klucza szyfrowania *'),text('profile-priv-env','MAPPER_SNMP_PRIV'),
-                label('Algorytm uwierzytelniania'),dcc.Dropdown(id='profile-auth-protocol',value='sha256',clearable=False,
-                    options=[{'label':'SHA-256','value':'sha256'},{'label':'SHA-1 — zgodność ze starszym urządzeniem','value':'sha1'}]),
-                html.P('Szyfrowanie: AES-128.',className='muted')],id='profile-v3-fields'),
-            html.Div([label('Nazwa ENV hasła — opcjonalnie'),text('profile-password-env','Puste: klucz lub agent SSH'),
-                label('Plik zweryfikowanych kluczy known_hosts *'),text('profile-known-hosts','Pełna ścieżka do pliku')],id='profile-ssh-fields'),
-            html.Div([button('Zapisz profil','profile-save'),button('Usuń profil','profile-remove'),button('Porzuć edycję profilu','profile-cancel')],className='button-row'),
-            html.Div(id='profile-status',role='status')]),
-        label('Dozwolone zakresy zarządzania *','ranges'),dcc.Textarea(id='management-ranges',value='',placeholder='Jeden prefiks w wierszu, np. 192.0.2.0/24'),
-        label('Odczyt kolejnych urządzeń przez LLDP','recursive'),dcc.Checklist(id='recursive',options=[{'label':'Odkrywaj sąsiadów w dozwolonym zakresie','value':'yes'}],value=[]),
-        dcc.Dropdown(id='recursive-profile',placeholder='Profil dla sąsiadów LLDP')]
+                {'label':'SSH — Cisco IOS','value':'ssh'}
+            ]),
+            
+            html.P('Wpisuj wyłącznie nazwy zmiennych ENV. Wartości przygotuj poza panelem.',className='muted'),
+            
+            html.Div([
+                label('Nazwa ENV użytkownika', 'modal-profile-user', required=True),
+                help_inline("Zmienna środowiskowa zawierająca login do SNMP/SSH", "MAPPER_SNMP_USER"),
+                text('modal-profile-user-env','MAPPER_SNMP_USER'),
+                label('Nazwa ENV klucza uwierzytelniania', 'modal-profile-auth', required=True),
+                help_inline("Hasło/klucz dla uwierzytelniania SNMPv3", "MAPPER_SNMP_AUTH"),
+                text('modal-profile-auth-env','MAPPER_SNMP_AUTH'),
+                label('Nazwa ENV klucza szyfrowania', 'modal-profile-priv', required=True),
+                help_inline("Hasło/klucz dla szyfrowania SNMPv3 (privacy)", "MAPPER_SNMP_PRIV"),
+                text('modal-profile-priv-env','MAPPER_SNMP_PRIV'),
+                label('Algorytm uwierzytelniania', 'modal-profile-auth-protocol', optional=True),
+                help_inline("Algorytm haszowania dla SNMPv3. SHA-256 jest bezpieczniejszy", "SHA-256"),
+                dcc.Dropdown(id='modal-profile-auth-protocol',value='sha256',clearable=False,
+                    options=[{'label':'SHA-256','value':'sha256'},{'label':'SHA-1','value':'sha1'}]),
+                html.P('Szyfrowanie: AES-128.',className='muted')
+            ], id='modal-profile-v3-fields'),
+            
+            html.Div([
+                label('Nazwa ENV community', 'modal-profile-community', required=True),
+                help_inline("Ciąg znaków dla dostępu SNMPv2c", "MAPPER_SNMP_COMMUNITY"),
+                text('modal-profile-community-env','MAPPER_SNMP_COMMUNITY')
+            ], id='modal-profile-v2-fields', style={'display':'none'}),
+            
+            html.Div([
+                label('Nazwa ENV hasła — opcjonalnie', 'modal-profile-password', optional=True),
+                help_inline("Opcjonalnie hasło SSH. Zostawić puste jeśli używasz kluczy", "MAPPER_SSH_PASSWORD"),
+                text('modal-profile-password-env','Puste: klucz lub agent SSH'),
+                label('Plik zweryfikowanych kluczy known_hosts', 'modal-profile-known', required=True),
+                help_inline("Ścieżka do pliku known_hosts z podpisami hostów SSH", "/home/user/.ssh/known_hosts"),
+                text('modal-profile-known-hosts','Pełna ścieżka do pliku')
+            ], id='modal-profile-ssh-fields', style={'display':'none'}),
+            
+            html.Div(id='modal-profile-status',role='status')
+        ]),
+        ModalFooter([
+            button('Anuluj','modal-profile-cancel', className='secondary'),
+            button('Zapisz profil','modal-profile-save', className='primary')
+        ])
+    ], id='profile-modal', centered=True, size='lg', is_open=False, backdrop='static')
+    
+    # FIX #16: Modal for network configuration
+    network_config_modal = Modal([
+        ModalHeader("3. Konfiguruj sieć", close_button=True),
+        ModalBody([
+            button('Pokaż dostępne połączenia','interfaces'),
+            label('Połączenie sieciowe', 'interface', required=True),
+            help_inline("Interfejs sieciowy tego komputera do badania sieci", "en0, eth0, wlan0"),
+            dcc.Dropdown(id='interface',placeholder='Wybierz połączenie IPv4', searchable=True, clearable=True, maxHeight=300),
+            label('Zakres IPv4', 'cidr', required=True),
+            help_inline("Adres sieci IPv4 w notacji CIDR. /24 = 256 adresów, /25 = 128 adresów", "192.0.2.0/24"),
+            text('cidr','np. 192.0.2.0/24'),
+            html.Div(id='cidr-status', role='alert', className='validation-error'),
+            html.Div(id='interface-info',className='muted')
+        ]),
+        ModalFooter([
+            button('Zamknij','network-config-close', className='secondary')
+        ])
+    ], id='network-config-modal', centered=True, size='lg', is_open=False)
+    
+    # FIX #16: Modal for scanning limits
+    limits_modal = Modal([
+        ModalHeader("4. Limity skanowania", close_button=True),
+        ModalBody([
+            label('Nowe cele ICMP na sekundę','rate', optional=True),
+            help_inline("Ile adresów IP pingować na sekundę. Mniej = wolniej ale bezpieczniej dla sieci", "5 = 5 IP/sec, 1 = 1 IP/sec"),
+            number('rate',5,0.1),
+            label('Równoczesne cele ICMP','parallel', optional=True),
+            help_inline("Ile adresów IP badać jednocześnie (równolegle)", "4 = 4 jednocześnie"),
+            number('ping-parallel',4),
+            label('Budżet lokalnego skanu (sekundy)','timeout', optional=True),
+            help_inline("Maksymalny czas badania sieci. Po upływie wynik może być częściowy", "240 = 4 minuty"),
+            number('basic-timeout',240),
+            label('Kolejne uruchomienia','repeat', optional=True),
+            help_inline("Automatyczne powtarzanie skanowania po zakończeniu poprzedniego", "Zaawansowane"),
+            dcc.Checklist(id='repeat',options=[{'label':'Powtarzaj po zakończeniu zadania','value':'yes'}],value=[]),
+            label('Interwał od zakończenia (minuty)', 'repeat-interval', optional=True),
+            help_inline("Czekaj N minut przed następnym skanowaniem", "15 minut"),
+            number('minutes',15),
+            html.P('Domyślnie jedno uruchomienie. Ustawienia ICMP nie dotyczą liczby urządzeń SNMP/SSH.',className='muted')
+        ]),
+        ModalFooter([
+            button('Zamknij','limits-close', className='secondary')
+        ])
+    ], id='limits-modal', centered=True, size='lg', is_open=False)
+    
     return html.Div([
-        *stores,dcc.Interval(id='poll',interval=1000),dcc.Download(id='download'),
-        html.Header([html.Div([html.Span('FL / MAPPER · '+__version__,className='brand'),html.H1('Mapa Twojej sieci'),html.P('Odkrywaj, sprawdzaj i przeglądaj zapisane wyniki')]),
-            html.Div('OFFLINE — odczyty urządzeń zablokowane' if control.offline else 'TRYB LOKALNY · start ręczny',className='badge')]),
-        html.Section([label('1. Projekt'),dcc.Dropdown(id='project',options=projects(control.root),placeholder='Wybierz projekt',clearable=False),
-            text('new-name','Nazwa nowego projektu',maxLength=128),button('Utwórz projekt','create'),button('Demo offline','demo'),button('Odśwież listę','refresh-projects'),
-            dcc.Upload(id='upload',children=button('Importuj zapisany wynik JSON','upload-label'),multiple=False,accept='.json')],className='project-bar'),
-        html.P('Zapisz konfigurację przed zmianą projektu lub odświeżeniem karty. Niezapisany szkic pozostaje tylko w tej karcie.',className='draft-note'),
-        html.Details([html.Summary('Miejsce zapisu projektów'),html.Code(str(control.root))]),
+        *stores,device_modal,profile_modal,network_config_modal,limits_modal,dcc.Interval(id='poll',interval=1000),dcc.Download(id='download'),
+        html.Header([
+            html.Div(className='header-left', children=[
+                html.Span('MAPPER · '+__version__, className='brand'),
+                html.Span('🔒 OFFLINE' if control.offline else '📡 LIVE', className='mode-badge', 
+                         title='Offline mode' if control.offline else 'Live scanning mode')
+            ]),
+            html.Div(className='header-right', children=[
+                html.Div([
+                    html.Span(id='header-info', className='header-info'),
+                    html.Span('💾', className='draft-indicator', title='Niezapisany szkic pozostaje tylko w tej karcie')
+                ]),
+                html.Div(className='project-menu', children=[
+                    dcc.Dropdown(id='project', options=projects(control.root), placeholder='Projekt', 
+                                clearable=False, style={'minWidth': '180px'}),
+                    dcc.Input(id='new-name', type='text', placeholder='Nazwa nowego projektu',
+                              style={'minWidth': '160px'}),
+                    button('+ Utwórz', 'create', title='Utwórz nowy projekt'),
+                    button('🔄', 'refresh-projects', title='Odśwież listę projektów'),
+                    html.Div(className='project-menu-more', children=[
+                        html.Button('⋮', id='project-menu-toggle', className='menu-toggle', 
+                                   title='Więcej opcji'),
+                        html.Div(id='project-menu-dropdown', className='project-menu-dropdown', 
+                                style={'display': 'none'}, children=[
+                            dcc.Upload(children=html.A('⬆️ Importuj JSON', href='#'), 
+                                      id='upload', multiple=False, accept='.json',
+                                      style={'display': 'block', 'padding': '8px 12px'}),
+                            html.A('📋 Demo offline', href='#', id='demo-link', 
+                                  style={'display': 'block', 'padding': '8px 12px'},
+                                  n_clicks=0),
+                        ])
+                    ])
+                ])
+            ])
+        ]),
+
         html.Div(id='message',role='status',className='message'),
         html.Main([
             html.Aside([
@@ -68,26 +221,26 @@ def create(control):
                         {'label':'Sieć tego komputera','value':'local'},{'label':'Routery i switche','value':'managed'},
                         {'label':'Sieć komputera oraz urządzenia','value':'combined'}]),
                     html.P('Zapisany wynik można otworzyć niezależnie od tego wyboru.',className='muted')]),
-                group('3. Połączenie i zakres',[
-                    button('Pokaż dostępne połączenia','interfaces',disabled=control.offline),label('Połączenie sieciowe *','interface'),
-                    dcc.Dropdown(id='interface',placeholder='Wybierz połączenie IPv4'),label('Zakres IPv4 *','cidr'),text('cidr','np. 192.0.2.0/24',debounce=True),
-                    html.Div(id='interface-info',className='muted')],id='local-section'),
-                group('3. Urządzenia i dostęp',devices,id='managed-section'),
-                group('4. Limity i powtarzanie',[
-                    label('Nowe cele ICMP na sekundę','rate'),number('rate',5,0.1),label('Równoczesne cele ICMP','parallel'),number('ping-parallel',4),
-                    label('Budżet lokalnego skanu (sekundy)','timeout'),number('basic-timeout',240),
-                    label('Kolejne uruchomienia','repeat'),dcc.Checklist(id='repeat',options=[{'label':'Powtarzaj po zakończeniu zadania','value':'yes'}],value=[]),
-                    label('Interwał od zakończenia (minuty)'),number('minutes',15),
-                    html.P('Domyślnie jedno uruchomienie. Ustawienia ICMP nie dotyczą liczby urządzeń SNMP/SSH.',className='muted')]),
+                html.Div([
+                    button('🔧 Konfiguruj sieć','open-network-config'),
+                    button('⚡ Limity skanowania','open-limits-config')
+                ], className='button-group', id='local-section'),
+                group('3. Urządzenia i dostęp',devices,id='managed-section',style={'display':'none'}),
+                html.Div(style={'display':'none'}),
                 html.Details([html.Summary('Zaawansowane — źródłowa konfiguracja JSON'),html.P('Edycja dla zaawansowanych. Zmiana JSON odświeża odpowiednie formularze; podgląd zawsze pokazuje aktywne źródła.',className='muted'),
                     label('Urządzenia'),dcc.Textarea(id='seeds',value='[]'),label('Profile — tylko nazwy ENV'),dcc.Textarea(id='profiles',value='{}'),
                     label('Dozwolone zakresy'),dcc.Textarea(id='ranges',value='[]'),label('Wszystkie limity'),dcc.Textarea(id='limits',value='{}')]),
                 group('5. Sprawdź i rozpocznij',[
                     html.Div(id='editor-pending-text',className='muted'),button('Zapisz konfigurację','save'),
+                    html.Div(id='save-success', className='save-success-message'),
                     html.Div([button('Sprawdź konfigurację — bez skanowania','prepare',disabled=control.offline),info('prepare','Sprawdzenie konfiguracji')],className='action-help'),
                     html.Pre(id='preview',children='Wybierz projekt i sposób odkrywania, następnie sprawdź konfigurację.',className='preview'),
-                    html.Div([button('Rozpocznij odkrywanie','start',disabled=True,className='primary'),info('start','Rozpoczęcie odkrywania')],className='action-help'),
-                    html.Div(id='start-reason',className='muted'),button('Przerwij bieżące odkrywanie','cancel'),button('Wyłącz kolejne uruchomienia','disarm'),html.Pre(id='status',className='status')])
+                    html.Div([button('🔍 SKANUJ SIEĆ','start',disabled=True,className='primary'),info('start','Rozpoczęcie odkrywania')],className='action-help'),
+                    html.Div(id='spinner-container', style={'display':'none'}, children=[html.Div(className='spinner'),html.Div('Skanowanie w toku...', className='spinner-text'),html.Div(id='spinner-progress', className='spinner-progress')]),
+                    html.Div(id='start-reason',className='muted'),
+                    button('Przerwij bieżące odkrywanie','cancel',style={'display':'none'}),
+                    button('Wyłącz kolejne uruchomienia','disarm',style={'display':'none'}),
+                    html.Pre(id='status',className='status')])\
             ],className='settings'),
             html.Section([
                 html.Div([html.H2('6. Mapa i zapisane wyniki'),html.Span(id='snapshot-meta',className='muted')],className='map-heading'),
@@ -96,7 +249,9 @@ def create(control):
                     dcc.Checklist(id='expand',options=[{'label':'Pokaż hosty w dużym grafie','value':'yes'}],value=[]),button('Dopasuj i ułóż','layout'),button('Wyczyść filtry','clear-filters')],className='filters'),
                 html.P('Wspólna sieć nie oznacza bezpośredniego kabla. Linie przerywane: relacja logiczna lub kandydat. Niebieska: LLDP. Zielona: przypisanie z dowodów.',className='legend'),
                 html.Div(id='visible-count',className='muted'),cyto.Cytoscape(id='map',elements=[],layout={'name':'circle','padding':65},stylesheet=STYLES,minZoom=.05,maxZoom=3,responsive=False,style={'height':'60vh','minHeight':'350px','width':'100%'}),
-                html.Div([button('PNG widoku','png'),button('SVG widoku','svg'),info('image','Eksport obrazu'),
+                html.Div([dcc.Dropdown(id='image-format',value='png',clearable=False,style={'minWidth':'140px'},
+                        options=[{'label':'PNG widoku','value':'png'},{'label':'SVG widoku','value':'svg'}]),
+                    button('Eksportuj obraz','export-image'),info('image','Eksport obrazu'),
                     dcc.Dropdown(id='format',value='topology-json',clearable=False,options=[{'label':t,'value':v} for t,v in [
                         ('Topologia JSON — pełny wynik','topology-json'),('Urządzenia CSV','nodes-csv'),('Relacje CSV','edges-csv'),('Źródła JSON — do odtworzenia','source-json'),('Obserwacje CSV','source-csv')]]),
                     button('Zapisz prywatny eksport','export'),button('Pobierz kopię','download-data')],className='exports'),

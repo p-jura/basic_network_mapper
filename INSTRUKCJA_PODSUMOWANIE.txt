@@ -1,0 +1,273 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                 MAPPER 0.5.0rc3 — INTERAKTYWNA INSTRUKCJA                  ║
+║              Podsumowanie dla Użytkowników — 19 grudnia 2026               ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+📦 DOSTARCZONE PLIKI
+════════════════════════════════════════════════════════════════════════════
+
+1. INSTRUKCJA_INTERAKTYWNA.md (55 KB, 1389 linii, 6310 słów)
+   └─ Format: Markdown — do czytania w CLI, edytorach, Githubie
+   └─ Zawiera: Pełna instrukcja z diagramami ASCII i tabelami
+   └─ Użycie: less, grep, kopiowanie do notatników
+
+2. INSTRUKCJA_INTERAKTYWNA.html (37 KB)
+   └─ Format: HTML z wbudowanym CSS
+   └─ Zawiera: Interaktywny dokument z kolorowym interfejsem
+   └─ Użycie: Otwórz w przeglądarce — najlepsza czytelność
+
+3. INSTRUKCJA_INDEX.md (tej czytasz)
+   └─ Spis treści, scenariusze, szybki dostęp
+   └─ Często zadawane pytania
+   └─ Łatwa nawigacja do poszczególnych sekcji
+
+════════════════════════════════════════════════════════════════════════════
+📚 ZAWARTOŚĆ INSTRUKCJI
+════════════════════════════════════════════════════════════════════════════
+
+Sekcja 1: Główny Ekran Panelu
+   • Diagram struktury interfejsu (ASCII art)
+   • Opis każdego obszaru: lewa (formularz), środek (mapa), prawa (szczegóły)
+   • Objaśnienie wszystkich pól i przycisków
+
+Sekcja 2: Uruchomienie
+   • Instrukcja dla macOS ARM64
+   • Instrukcja dla Windows (zestaw budowania)
+   • Polecenia CLI z przykładami
+   • Zmiana portu i lokalizacji danych
+
+Sekcja 3: Demo Offline
+   • Bezpieczna próba bez dostępu do sieci
+   • Krok po kroku: uruchomienie, demo, przeglądanie mapy
+   • Eksportowanie wyników (PNG, SVG, JSON)
+
+Sekcja 4: Sieć tego Komputera
+   • Odkrywanie lokalnej sieci (ICMP + ARP)
+   • 13 kroków: od uruchomienia do eksportu
+   • Wyjaśnienie każdego pola formularza
+   • Interpretacja rezultatów
+
+Sekcja 5: Routery i Switche
+   • Odkrywanie infrastruktury (SNMP/SSH)
+   • Przygotowanie zmiennych ENV (WAŻNE!)
+   • Dodawanie profili dostępu (SNMPv2c, SNMPv3, SSH)
+   • Dodawanie urządzeń, zakresy, LLDP
+   • Przykłady konfiguracji dla każdego protokołu
+
+Sekcja 6: Mapa i Eksport
+   • Legenda kolorów i symboli węzłów
+   • Legenda linii (ARP, FDB, LLDP)
+   • Tabela formatów eksportu (PNG, SVG, JSON, CSV)
+   • Instrukcja eksportu danych
+
+Sekcja 7: Błędy i Komunikaty
+   • Przewodnik do 15+ komunikatów błędów
+   • Tabele błędów z przyczynami i rozwiązaniami
+   • Poradniki: powolne skanowanie, gdzie są dane, bezpieczna praca
+   • FAQ i troubleshooting
+
+════════════════════════════════════════════════════════════════════════════
+🎯 SCENARIUSZE UŻYTKOWANIA
+════════════════════════════════════════════════════════════════════════════
+
+A) PIERWSZY START (10 minut)
+   1. Uruchom: ./Mapper panel --offline
+   2. Kliknij: [Demo offline]
+   3. Otwórz mapę: [Pokaż zapisany wynik]
+   4. Eksploruj węzły i linie
+   5. Eksportuj: [PNG] lub [JSON]
+   
+   ➜ Gdzie czytać: Sekcja 3 (Demo Offline)
+
+B) SKANOWANIE SIECI (20 minut)
+   1. Uruchom: ./Mapper panel --port 8050
+   2. Utwórz projekt
+   3. Wybierz: Sieć tego komputera
+   4. Pokaż dostępne połączenia (WiFi/Ethernet)
+   5. Sprawdź konfigurację
+   6. Rozpocznij odkrywanie
+   7. Czekaj i otwórz mapę
+   
+   ➜ Gdzie czytać: Sekcja 4 (Sieć tego Komputera)
+
+C) SNMP/SSH (30 minut)
+   1. Przygotuj zmienne ENV w terminalu
+   2. Uruchom aplikację
+   3. Utwórz projekt
+   4. Wybierz: Routery i switche
+   5. Dodaj profil dostępu (SNMPv3/SSH)
+   6. Dodaj urządzenia (IP, profil, port)
+   7. Określ dozwolone zakresy
+   8. Sprawdź i rozpocznij
+   9. Poczekaj i otwórz mapę
+   
+   ➜ Gdzie czytać: Sekcja 5 (Routery i Switche)
+
+════════════════════════════════════════════════════════════════════════════
+🔐 WAŻNE ZASADY BEZPIECZEŃSTWA
+════════════════════════════════════════════════════════════════════════════
+
+✓ ZAWSZE robić:
+  • Ustaw zmienne ENV w terminalu PRZED uruchomieniem aplikacji
+  • Uruchom aplikację z tego SAMEGO terminalu
+  • Używaj tylko nazw zmiennych ENV w formularzu (np. MAPPER_SNMP_USER)
+  • Regularnie rób backupy projektu
+
+✗ NIGDY nie robić:
+  • Nie wpisuj haseł/sekretów bezpośrednio w formularz
+  • Nie kopiuj/wklejaj sekretów na czacie lub emailu
+  • Nie udostępniaj eksportów JSON bez redakcji danych
+  • Nie uruchamiaj aplikacji z sudo bez potrzeby
+
+════════════════════════════════════════════════════════════════════════════
+📊 STATYSTYKI INSTRUKCJI
+════════════════════════════════════════════════════════════════════════════
+
+Całkowita zawartość (słowa):       6,310 (Markdown) + 3,140 (HTML)
+Liczba linii:                       1,389
+Rozmiar pliku:                      55 KB (Markdown) + 37 KB (HTML)
+Liczby sekcji głównych:             7
+Liczba scenariuszy:                 3 (Demo, Lokalna, SNMP/SSH)
+Liczba tabel:                       15+
+Liczba diagramów ASCII:             10+
+Liczba poleceń CLI:                 20+
+Liczba błędów opisanych:            15+
+Czas do przeczytania (pełnie):      ~45 minut
+Czas do przeczytania (główne sekcje): ~30 minut
+
+════════════════════════════════════════════════════════════════════════════
+🚀 SZYBKIE KOMENDY
+════════════════════════════════════════════════════════════════════════════
+
+# Offline (testowanie interfejsu bez skanowania)
+./Mapper panel --offline --port 8050
+
+# Normalnie (z możliwością skanowania)
+./Mapper panel --port 8050
+
+# Zmień port (jeśli 8050 zajęty)
+./Mapper panel --port 8051
+
+# Zmień lokalizację danych
+./Mapper panel --data-dir "/pełna/ścieżka/do/folderu"
+
+# Zatrzymaj aplikację
+Ctrl+C w terminalu
+
+════════════════════════════════════════════════════════════════════════════
+📋 EKSPORTOWE FORMATY
+════════════════════════════════════════════════════════════════════════════
+
+PNG         Obraz mapy do dokumentu
+SVG         Wektory do edycji graficznej
+JSON        Pełny graf (topologia)
+CSV         Listy i tabele (do Excela)
+
+════════════════════════════════════════════════════════════════════════════
+❓ CZĘSTO ZADAWANE PYTANIA
+════════════════════════════════════════════════════════════════════════════
+
+P: Gdzie są moje dane?
+O: ~/Library/Application Support/MapperSieci/projects/ (macOS)
+   C:\Users\%USERNAME%\AppData\Local\MapperSieci\projects\ (Windows)
+
+P: Co to jest "Sprawdź konfigurację — bez skanowania"?
+O: Test formularza. Nie wysyła sond. Ważny przez 120 sekund.
+
+P: Gdzie wpisać hasła SNMP?
+O: Nigdy! Użyj zmiennych ENV: export MAPPER_SNMP_USER="admin"
+
+P: Co oznacza "Zakres nie należy do lokalnej sieci"?
+O: Wpisałeś inną podsieć. Sprawdź maskę interfejsu.
+
+P: Port 8050 jest zajęty. Co zrobić?
+O: Użyj inny port: ./Mapper panel --port 8051
+
+════════════════════════════════════════════════════════════════════════════
+🎓 REKOMENDOWANA ŚCIEŻKA NAUKI
+════════════════════════════════════════════════════════════════════════════
+
+1. Przeczytaj: Główny Ekran Panelu (5 minut)
+   ↓
+2. Wykonaj: Demo Offline (10 minut) 
+   ↓
+3. Wykonaj: Sieć tego Komputera (20 minut)
+   ↓
+4. Przeczytaj: SNMP/SSH (10 minut)
+   ↓
+5. Przegląd: Mapa i Eksport (5 minut)
+   ↓
+6. W razie potrzeby: Błędy i Komunikaty
+
+CAŁKOWITY CZAS: ~60 minut
+
+════════════════════════════════════════════════════════════════════════════
+📞 GDZIE SZUKAĆ POMOCY
+════════════════════════════════════════════════════════════════════════════
+
+W aplikacji:
+  • Przycisk [?] — pomoc kontekstowa
+  • [Szczegóły diagnostyczne] — kody błędów
+  • Historia i ograniczenia — dlaczego wynik jest częściowy
+
+W dokumentacji:
+  • docs/README.md — spis dokumentacji
+  • docs/poradniki/ETAP_5B_URUCHOMIENIE_I_OBSLUGA.md
+  • docs/WYMAGANIA_PROJEKTU.md
+
+W kodzie:
+  • src/mapper/ui/messages.py — wszystkie komunikaty
+  • tests/critical/ — przykłady użytkowania
+
+════════════════════════════════════════════════════════════════════════════
+✅ CHECKLIST PRZED PIERWSZYM UŻYCIEM
+════════════════════════════════════════════════════════════════════════════
+
+Przed uruchomieniem:
+  ☐ Pobrałem plik ZIP
+  ☐ Rozpakowanie całego folderu (nie tylko Mapper)
+  ☐ chmod +x ./Mapper (macOS)
+  ☐ Przygotowałem zmienne ENV (jeśli SNMP/SSH)
+  ☐ Zanotowałem IP urządzeń
+
+Uruchomienie:
+  ☐ Uruchamiam z terminalu: ./Mapper panel --port 8050
+  ☐ Czekam na otwarcie przeglądarki
+  ☐ PIERWSZY RAZ: klikam Demo offline
+  ☐ Przeglądam mapę, eksportuję PNG/JSON
+
+Pierwszy skan:
+  ☐ Utwarzam nowy projekt
+  ☐ Wybieram: Sieć tego komputera
+  ☐ Klikam: Pokaż dostępne połączenia
+  ☐ Sprawdzam konfigurację
+  ☐ Zaczynam skanowanie
+  ☐ Czekam na koniec
+  ☐ Przeglądę mapę
+
+════════════════════════════════════════════════════════════════════════════
+🔄 WERSJA I STATUS
+════════════════════════════════════════════════════════════════════════════
+
+Instrukcja v1.0
+Data: 19 grudnia 2026 r.
+Dla wersji: Mapper 0.5.0rc3
+Formaty: Markdown (.md) + HTML (.html)
+Język: Polski
+Status: Kompletna instrukcja interaktywna dla Release Candidate
+
+════════════════════════════════════════════════════════════════════════════
+
+Dostęp do plików:
+  1. Markdown (CLI-friendly):  less INSTRUKCJA_INTERAKTYWNA.md
+  2. HTML (przeglądarka):      open INSTRUKCJA_INTERAKTYWNA.html
+  3. Index (spis treści):      less INSTRUKCJA_INDEX.md
+
+════════════════════════════════════════════════════════════════════════════
+
+Dziękujemy za używanie Mapper Sieci!
+
+Paweł Juroszek · FL Development
+19 grudnia 2026 r.
+
+════════════════════════════════════════════════════════════════════════════

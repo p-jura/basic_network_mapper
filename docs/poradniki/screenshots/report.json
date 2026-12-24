@@ -1,0 +1,122 @@
+{
+  "tests": [
+    {
+      "name": "Załadowanie strony",
+      "status": "PASS",
+      "details": "Status: 200",
+      "timestamp": "2026-12-19T15:32:39.041Z"
+    },
+    {
+      "name": "Tytuł strony",
+      "status": "PASS",
+      "details": "Title: \"Mapper sieci\"",
+      "timestamp": "2026-12-19T15:32:40.122Z"
+    },
+    {
+      "name": "Pola formularza",
+      "status": "PASS",
+      "details": "Tekstowe: 12, Przyciski: 63",
+      "timestamp": "2026-12-19T15:32:40.127Z"
+    },
+    {
+      "name": "Responsive design",
+      "status": "PASS",
+      "details": "Desktop i tablet widoki załadowane",
+      "timestamp": "2026-12-19T15:32:40.553Z"
+    },
+    {
+      "name": "Ekstrakcja tekstu UI",
+      "status": "PASS",
+      "details": "H1: 1, H2: 2, Buttons: 62",
+      "timestamp": "2026-12-19T15:32:40.557Z"
+    },
+    {
+      "name": "Zasoby CSS/JS",
+      "status": "PASS",
+      "details": "Stylesheets: 1, Scripts: 12",
+      "timestamp": "2026-12-19T15:32:40.558Z"
+    }
+  ],
+  "allText": {
+    "h1": [
+      "Mapa Twojej sieci"
+    ],
+    "h2": [
+      "6. Mapa i zapisane wyniki",
+      "Szczegóły"
+    ],
+    "buttons": [
+      "Wybierz projekt",
+      "Utwórz projekt",
+      "Demo offline",
+      "Odśwież listę",
+      "Importuj zapisany wynik JSON",
+      "Wybierz sposób odkrywania",
+      "Pokaż dostępne połączenia",
+      "i",
+      "Wybierz połączenie IPv4",
+      "i",
+      "i",
+      "Nowe urządzenie lub wybór do edycji",
+      "Wybierz zapisany profil",
+      "i",
+      "−",
+      "+",
+      "i",
+      "Domyślny — bez potwierdzenia wspólnego VRF",
+      "Dodaj urządzenie",
+      "Zapisz edycję urządzenia",
+      "Usuń z listy",
+      "Porzuć edycję urządzenia",
+      "i",
+      "Nowy profil lub wybór do edycji",
+      "SNMPv3 — uwierzytelnianie i szyfrowanie",
+      "SHA-256",
+      "Zapisz profil",
+      "Usuń profil",
+      "Porzuć edycję profilu",
+      "i",
+      "i",
+      "i",
+      "−",
+      "+",
+      "i",
+      "−",
+      "+",
+      "i",
+      "−",
+      "+",
+      "i",
+      "−",
+      "+",
+      "Zapisz konfigurację",
+      "Sprawdź konfigurację — bez skanowania",
+      "i",
+      "Rozpocznij odkrywanie",
+      "i",
+      "Przerwij bieżące odkrywanie",
+      "Wyłącz kolejne uruchomienia",
+      "Najnowszy wynik",
+      "Pokaż zapisany wynik",
+      "Wszystkie VLAN-y",
+      "i",
+      "Dopasuj i ułóż",
+      "Wyczyść filtry",
+      "PNG widoku",
+      "SVG widoku",
+      "i",
+      "Topologia JSON — pełny wynik",
+      "Zapisz prywatny eksport",
+      "Pobierz kopię"
+    ],
+    "labels": [
+      "Odkrywaj sąsiadów w dozwolonym zakresie",
+      "Powtarzaj po zakończeniu zadania",
+      "Pokaż hosty w dużym grafie"
+    ]
+  },
+  "resources": {
+    "stylesheets": 1,
+    "scripts": 12
+  }
+}

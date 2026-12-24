@@ -46,8 +46,7 @@ class GuidedTests(ProtectedTest):
         values={'project':pid,'form-project':pid,'source-mode':'managed','seeds':json.dumps(cfg['seeds']),
                 'profiles':json.dumps(cfg['profiles']),'ranges':json.dumps(cfg['allowed_ranges']),
                 'limits':json.dumps(cfg['limits']),'recursive':[], 'management-ranges':'192.0.2.0/29',
-                'editors-pending':False,'device-ip':'192.0.2.3','device-profile':'lab','device-port':161,
-                'device-context-status':'default','profile-type':'snmp3'}
+                'editors-pending':False,'device-modal':True}
         before=(self.root/pid/'project.json').read_bytes()
         response=lan.LanTests.callback(self,app,'..project.options',values,'prepare.n_clicks')
         self.assertIn('UI_EDITOR_PENDING',json.dumps(response['message']))

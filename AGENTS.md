@@ -168,7 +168,63 @@ Dokumentacja projektu znajduje się w `docs/`; spis treści: `docs/README.md`.
   commit, push, test sieciowy ani odbiór użytkownika zaszły, jeśli nie ma na
   to dowodu.
 
-## 7. Definition of Done
+
+## 7. Dobór modeli i delegacja
+
+Te zasady obowiązują przy pracy nad projektem niezależnie od używanego
+narzędzia — w Hermesie, Codexie, Claude Code, aplikacji Claude i innych.
+Role określają rodzaj pracy, a nie konkretny model ani dostawcę.
+
+- **Duże zmiany zacznij od planu** przygotowanego przez model zdolny ocenić
+  architekturę i ryzyko. W `docs/plans/` zapisz kroki, kryteria akceptacji,
+  potrzebny kontekst i sposób weryfikacji.
+- **Przekazuj po jednym kroku** modelowi wykonawczemu. Do drobnych poprawek,
+  prostych testów i pracy mechanicznej dobierz lżejszy model. Do trudnego
+  kroku lub po 2–3 próbach bez postępu zaangażuj mocniejszy model do diagnozy.
+- **Model pomocniczy** może przygotować mały, samodzielny szkic. Wykonawca
+  sprawdza jego wynik przed użyciem. Diff wykorzystujący kod ze szkicu
+  wymaga niezależnego review. Przekazuj wyłącznie potrzebny kontekst.
+- **Przy delegowaniu do subagenta** (Architekt, Tester, Reviewer, Debugger)
+  przekaż jasno: ścieżkę zadania, cel, kryteria akceptacji, ograniczenia
+  i potrzebny kontekst. **Zweryfikuj wynik subagenta przed akceptacją.**
+- **Role z `.agents/skills/`** to instrukcje dla agentów:
+  [Architekt](.agents/skills/01-architect.md),
+  [Wykonawca](.agents/skills/02-clean-coder.md),
+  [Tester](.agents/skills/04-test-engineer.md),
+  [Reviewer](.agents/skills/03-solid-reviewer.md),
+  [Debugger](.agents/skills/08-debugger.md).
+  Użyj roli pasującej do zadania i zawsze zweryfikuj wynik.
+
+### Klasy modeli i oszczędność limitu
+
+| Klasa | Effort | Zadania |
+|---|---|---|
+| Lekka | niski | Eksploracja kodu, wyszukiwanie, dokumentacja, drobne poprawki CSS/HTML, proste testy, prace mechaniczne |
+| Średnia | niski; średni dla kolektorów, topologii, synchronizacji | Główna sesja, implementacja kroku planu, design UI, test integracyjny, poprawka buggera |
+| Mocna | średni; wysoki tylko dla planu epika, ADR-u i review zmian bezpieczeństwa | Plan epika lub ADR-u, review zmiany bezpieczeństwa/skanowania, diagnoza po 2–3 próbach bez postępu |
+
+**Zasady delegacji:**
+
+- Domyślnie wybieraj najniższą wystarczającą klasę. Przy trudności najpierw
+  podnieś effort w tej samej klasie, potem klasę.
+- Największy koszt to długość kontekstu. Jedna sesja obejmuje jeden krok
+  planu. Nie wznawiaj starej sesji do nowego kroku; zapisz stan w planie
+  i zacznij nową.
+- **Gdy kontekst przekroczy około 100 tys. tokenów**, zapisz stan w planie
+  i zacznij nową sesję albo kompaktuj kontekst.
+- **Łącz niezależne komendy w jedno wywołanie.** Nie odpytuj pętlą o stan
+  delegowanej pracy, jeśli narzędzie powiadamia o jej zakończeniu.
+- **Eksplorację kodu i prace mechaniczne deleguj** do klasy lekkiej z krótkim
+  raportem. Deleguj tylko wtedy, gdy oszczędza to kontekst głównej sesji.
+- Czytaj tylko sekcje potrzebne do zadania. Nie czytaj całości dużych
+  specyfikacji, jeśli wystarczy grep lub nagłówek.
+- Długie logi testów zapisuj do pliku i czytaj tylko podsumowanie oraz
+  nieprzechodzące przypadki.
+- Po poprawkach ponowne review obejmuje tylko diff poprawek. Findings
+  kosmetyczne poprawia się bez kolejnej rundy. Po 2 rundach z otwartymi
+  findings eskaluj do użytkownika zamiast uruchamiać kolejną.
+
+## 8. Definition of Done
 
 Zadanie jest gotowe, gdy kryteria i granice sieci są spełnione; testy
 dotkniętego obszaru przechodzą; bezpieczeństwo sekretów i aktywnych sond
