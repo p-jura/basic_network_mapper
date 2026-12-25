@@ -8,6 +8,7 @@ from ..models import safe_json
 from .controller import digest
 from .data import projects, config_read, save_config, import_upload, read_view, export_private, forbidden
 from .graph import project, vlans, details, STYLES
+from .forms import seed_value, profile_value, device_rows, profile_rows
 
 
 def status_text(status):
@@ -49,7 +50,8 @@ def preview_text(plan, env):
 
 
 def create_panel(control, assets):
-    from dash import Dash, dcc, html, Input, Output, State, ctx, no_update, ClientsideFunction
+    from dash import Dash, dcc, html, Input, Output, State, ctx, no_update, ClientsideFunction, ALL
+    from dash.exceptions import PreventUpdate
     import dash_cytoscape as cyto
     cyto.load_extra_layouts()  # Bundled SVG renderer; no CDN.
     app = Dash(__name__, assets_folder=str(assets), serve_locally=True, title='Mapper sieci', update_title=None)
@@ -492,6 +494,31 @@ def create_panel(control, assets):
             return not is_open
         return is_open
 
+    # Rail menu: otwieranie/zamykanie 3 popupów (Tryb odkrywania / Urządzenia i dostęp / Zaawansowane)
+    @app.callback(Output('source-mode-popup', 'style'),
+                  Output('devices-popup', 'style'),
+                  Output('advanced-popup', 'style'),
+                  Input('open-source-mode-popup', 'n_clicks'),
+                  Input('open-devices-popup', 'n_clicks'),
+                  Input('open-advanced-popup', 'n_clicks'),
+                  Input('source-mode-popup-close', 'n_clicks'),
+                  Input('devices-popup-close', 'n_clicks'),
+                  Input('advanced-popup-close', 'n_clicks'),
+                  prevent_initial_call=True)
+    def toggle_rail_popups(*_clicks):
+        """Pokazuje wybrany popup, zamyka pozostałe; zamknięcie chowa wszystkie."""
+        hidden = {'display': 'none'}
+        shown = {'display': 'block'}
+        mapping = {
+            'open-source-mode-popup': (shown, hidden, hidden),
+            'open-devices-popup': (hidden, shown, hidden),
+            'open-advanced-popup': (hidden, hidden, shown),
+            'source-mode-popup-close': (hidden, hidden, hidden),
+            'devices-popup-close': (hidden, hidden, hidden),
+            'advanced-popup-close': (hidden, hidden, hidden),
+        }
+        return mapping.get(ctx.triggered_id, (hidden, hidden, hidden))
+
     # FIX #4: Device and Profile Modal Callbacks
 
     @app.callback(Output('editors-pending', 'data'),
@@ -501,14 +528,20 @@ def create_panel(control, assets):
         (zapobiega utracie niezapisanej edycji przy "Sprawdź konfigurację"/"Start")."""
         return bool(device_open or profile_open)
 
-    # Device Modal: Show on button click
-    @app.callback(Output('device-modal', 'is_open'),
+    # Device Modal: Show on "+ Nowe urządzenie" — zawsze otwiera pusty formularz
+    @app.callback(Output('device-modal', 'is_open', allow_duplicate=True),
+                  Output('modal-device-ip', 'value', allow_duplicate=True),
+                  Output('modal-device-profile', 'value', allow_duplicate=True),
+                  Output('modal-device-port', 'value', allow_duplicate=True),
+                  Output('modal-device-context', 'value', allow_duplicate=True),
+                  Output('modal-device-context-status', 'value', allow_duplicate=True),
+                  Output('editing-device-index', 'data', allow_duplicate=True),
+                  Output('modal-device-save', 'children', allow_duplicate=True),
                   Input('new-device-button', 'n_clicks'),
-                  State('device-modal', 'is_open'),
                   prevent_initial_call=True)
-    def toggle_device_modal(n_clicks, is_open):
-        """Open device modal when 'Nowy profil' button clicked (FIX #4)."""
-        return not is_open
+    def open_new_device_modal(_):
+        """Otwórz pusty formularz dodawania urządzenia (FIX #4)."""
+        return True, '', None, 161, '', 'default', None, 'Dodaj urządzenie'
 
     # Device Modal: Hide on cancel
     @app.callback(Output('device-modal', 'is_open'),
@@ -518,10 +551,94 @@ def create_panel(control, assets):
         """Close device modal on cancel (FIX #4)."""
         return False
 
-    # Device Modal: Save device
+    # Device list: Edit existing row — prefill formularz i przełącz w tryb edycji
+    @app.callback(Output('device-modal', 'is_open', allow_duplicate=True),
+                  Output('modal-device-ip', 'value', allow_duplicate=True),
+                  Output('modal-device-profile', 'value', allow_duplicate=True),
+                  Output('modal-device-port', 'value', allow_duplicate=True),
+                  Output('modal-device-context', 'value', allow_duplicate=True),
+                  Output('modal-device-context-status', 'value', allow_duplicate=True),
+                  Output('editing-device-index', 'data', allow_duplicate=True),
+                  Output('modal-device-save', 'children', allow_duplicate=True),
+                  Input({'type': 'device-edit', 'index': ALL}, 'n_clicks'),
+                  State('seeds', 'value'),
+                  prevent_initial_call=True)
+    def edit_device(n_clicks_list, seeds_json):
+        """Wczytaj istniejące urządzenie do edycji po kliknięciu 'Edytuj'."""
+        if not ctx.triggered_id or not any(n_clicks_list):
+            raise PreventUpdate
+        index = ctx.triggered_id['index']
+        try:
+            rows = device_rows(seeds_json)
+            row = rows[index]
+        except (MapperError, IndexError, TypeError):
+            raise PreventUpdate
+        return (True, row.get('ip', ''), row.get('profile_id'), row.get('port', 161),
+                row.get('context', ''), row.get('context_status', 'default'), index, 'Zapisz zmiany')
+
+    # Device list: ask for delete confirmation
+    @app.callback(Output('confirm-delete-device', 'displayed'),
+                  Output('pending-delete-device-index', 'data'),
+                  Input({'type': 'device-delete', 'index': ALL}, 'n_clicks'),
+                  prevent_initial_call=True)
+    def ask_delete_device(n_clicks_list):
+        if not ctx.triggered_id or not any(n_clicks_list):
+            raise PreventUpdate
+        return True, ctx.triggered_id['index']
+
+    # Device list: perform delete after confirmation
+    @app.callback(Output('seeds', 'value', allow_duplicate=True),
+                  Input('confirm-delete-device', 'submit_n_clicks'),
+                  State('pending-delete-device-index', 'data'),
+                  State('seeds', 'value'),
+                  prevent_initial_call=True)
+    def do_delete_device(_, index, seeds_json):
+        try:
+            rows = device_rows(seeds_json)
+            if index is None or not 0 <= index < len(rows):
+                raise PreventUpdate
+            del rows[index]
+            return json.dumps(rows, ensure_ascii=False, indent=2)
+        except MapperError:
+            raise PreventUpdate
+
+    # Device/Profile list: render Edytuj/Usuń rows from current JSON źródła
+    @app.callback(Output('device-list', 'children'),
+                  Output('profile-list', 'children'),
+                  Input('seeds', 'value'),
+                  Input('profiles', 'value'))
+    def render_entity_lists(seeds_json, profiles_json):
+        from dash import html
+        try:
+            rows = device_rows(seeds_json)
+        except MapperError:
+            rows = []
+        try:
+            profiles_map = profile_rows(profiles_json)
+        except MapperError:
+            profiles_map = {}
+        device_items = [html.Li([
+            html.Span(f"{row.get('ip', '?')} · port {row.get('port', '?')} · profil {row.get('profile_id', '?')}"),
+            html.Div([
+                html.Button('Edytuj', id={'type': 'device-edit', 'index': i}, className='row-btn', n_clicks=0, type='button'),
+                html.Button('Usuń', id={'type': 'device-delete', 'index': i}, className='row-btn row-btn-danger', n_clicks=0, type='button'),
+            ], className='row-actions')
+        ], className='row-item') for i, row in enumerate(rows)] or [html.Li('Brak urządzeń.', className='row-empty')]
+        profile_items = [html.Li([
+            html.Span(f"{name} · {entry.get('type', '?')}"),
+            html.Div([
+                html.Button('Edytuj', id={'type': 'profile-edit', 'name': name}, className='row-btn', n_clicks=0, type='button'),
+                html.Button('Usuń', id={'type': 'profile-delete', 'name': name}, className='row-btn row-btn-danger', n_clicks=0, type='button'),
+            ], className='row-actions')
+        ], className='row-item') for name, entry in profiles_map.items()] or [html.Li('Brak profili.', className='row-empty')]
+        return device_items, profile_items
+
+    # Device Modal: Save device (dodaj lub zapisz zmiany w edytowanym wierszu)
     @app.callback(Output('device-modal', 'is_open'),
                   Output('modal-device-status', 'children'),
                   Output('seeds', 'value'),
+                  Output('editing-device-index', 'data', allow_duplicate=True),
+                  Output('modal-device-save', 'children', allow_duplicate=True),
                   Input('modal-device-save', 'n_clicks'),
                   State('modal-device-ip', 'value'),
                   State('modal-device-profile', 'value'),
@@ -529,38 +646,47 @@ def create_panel(control, assets):
                   State('modal-device-context', 'value'),
                   State('modal-device-context-status', 'value'),
                   State('seeds', 'value'),
+                  State('profiles', 'value'),
+                  State('editing-device-index', 'data'),
                   prevent_initial_call=True)
-    def save_device(n_clicks, ip, profile, port, context, context_status, seeds_json):
-        """Save device to seeds list and close modal (FIX #4)."""
-        import json
+    def save_device(n_clicks, ip, profile, port, context, context_status, seeds_json, profiles_json, editing_index):
+        """Zapisz urządzenie do seeds (dodanie lub edycja) — FIX #4, klucze zgodne z config.py."""
         from dash import html
-        
-        if not ip or not profile:
-            return True, html.Div('❌ Uzupełnij wymagane pola (IP i profil)', className='error-message'), seeds_json
-        
         try:
-            seeds = json.loads(seeds_json or '[]')
-            new_device = {
-                'ip': ip,
-                'profile': profile,
-                'port': int(port or 161),
-                'context': context or '',
-                'context_status': context_status or 'default'
-            }
-            seeds.append(new_device)
-            status_msg = html.Div(f'✅ Urządzenie {ip} dodane', className='success-message')
-            return False, status_msg, json.dumps(seeds)
-        except Exception as e:
-            return True, html.Div(f'❌ Błąd: {str(e)}', className='error-message'), seeds_json
+            port_value = int(port) if port not in (None, '') else 161
+        except (TypeError, ValueError):
+            port_value = -1
+        try:
+            rows = device_rows(seeds_json)
+            profiles_map = profile_rows(profiles_json)
+            row = seed_value(ip, profile, port_value, context, context_status or 'default', profiles_map)
+            if editing_index is not None and 0 <= editing_index < len(rows):
+                rows[editing_index] = row
+            else:
+                rows.append(row)
+            status_msg = html.Div(f'✅ Urządzenie {row["ip"]} zapisane', className='success-message')
+            return False, status_msg, json.dumps(rows, ensure_ascii=False, indent=2), None, 'Dodaj urządzenie'
+        except MapperError as exc:
+            return True, problem(exc.code), seeds_json, no_update, no_update
 
-    # Profile Modal: Show on button click
-    @app.callback(Output('profile-modal', 'is_open'),
+    # Profile Modal: Show on "+ Nowy profil" — zawsze otwiera pusty formularz
+    @app.callback(Output('profile-modal', 'is_open', allow_duplicate=True),
+                  Output('modal-profile-id', 'value', allow_duplicate=True),
+                  Output('modal-profile-type', 'value', allow_duplicate=True),
+                  Output('modal-profile-user-env', 'value', allow_duplicate=True),
+                  Output('modal-profile-auth-env', 'value', allow_duplicate=True),
+                  Output('modal-profile-priv-env', 'value', allow_duplicate=True),
+                  Output('modal-profile-auth-protocol', 'value', allow_duplicate=True),
+                  Output('modal-profile-community-env', 'value', allow_duplicate=True),
+                  Output('modal-profile-password-env', 'value', allow_duplicate=True),
+                  Output('modal-profile-known-hosts', 'value', allow_duplicate=True),
+                  Output('editing-profile-name', 'data', allow_duplicate=True),
+                  Output('modal-profile-save', 'children', allow_duplicate=True),
                   Input('new-profile-button', 'n_clicks'),
-                  State('profile-modal', 'is_open'),
                   prevent_initial_call=True)
-    def toggle_profile_modal(n_clicks, is_open):
-        """Open profile modal when 'Nowy profil' button clicked (FIX #4)."""
-        return not is_open
+    def open_new_profile_modal(_):
+        """Otwórz pusty formularz dodawania profilu (FIX #4)."""
+        return True, '', 'snmp3', '', '', '', 'sha256', '', '', '', None, 'Zapisz profil'
 
     # Profile Modal: Hide on cancel
     @app.callback(Output('profile-modal', 'is_open'),
@@ -582,10 +708,69 @@ def create_panel(control, assets):
         ssh = {'display': 'block'} if protocol == 'ssh' else {'display': 'none'}
         return v3, v2, ssh
 
-    # Profile Modal: Save profile
+    # Profile list: Edit existing profile — prefill formularz i przełącz w tryb edycji
+    @app.callback(Output('profile-modal', 'is_open', allow_duplicate=True),
+                  Output('modal-profile-id', 'value', allow_duplicate=True),
+                  Output('modal-profile-type', 'value', allow_duplicate=True),
+                  Output('modal-profile-user-env', 'value', allow_duplicate=True),
+                  Output('modal-profile-auth-env', 'value', allow_duplicate=True),
+                  Output('modal-profile-priv-env', 'value', allow_duplicate=True),
+                  Output('modal-profile-auth-protocol', 'value', allow_duplicate=True),
+                  Output('modal-profile-community-env', 'value', allow_duplicate=True),
+                  Output('modal-profile-password-env', 'value', allow_duplicate=True),
+                  Output('modal-profile-known-hosts', 'value', allow_duplicate=True),
+                  Output('editing-profile-name', 'data', allow_duplicate=True),
+                  Output('modal-profile-save', 'children', allow_duplicate=True),
+                  Input({'type': 'profile-edit', 'name': ALL}, 'n_clicks'),
+                  State('profiles', 'value'),
+                  prevent_initial_call=True)
+    def edit_profile(n_clicks_list, profiles_json):
+        """Wczytaj istniejący profil do edycji po kliknięciu 'Edytuj'."""
+        if not ctx.triggered_id or not any(n_clicks_list):
+            raise PreventUpdate
+        name = ctx.triggered_id['name']
+        try:
+            profiles_map = profile_rows(profiles_json)
+            entry = profiles_map[name]
+        except (MapperError, KeyError):
+            raise PreventUpdate
+        return (True, name, entry.get('type'), entry.get('user_env', ''), entry.get('auth_key_env', ''),
+                entry.get('priv_key_env', ''), entry.get('auth_protocol', 'sha256'),
+                entry.get('community_env', ''), entry.get('password_env', ''), entry.get('known_hosts', ''),
+                name, 'Zapisz zmiany')
+
+    # Profile list: ask for delete confirmation
+    @app.callback(Output('confirm-delete-profile', 'displayed'),
+                  Output('pending-delete-profile-name', 'data'),
+                  Input({'type': 'profile-delete', 'name': ALL}, 'n_clicks'),
+                  prevent_initial_call=True)
+    def ask_delete_profile(n_clicks_list):
+        if not ctx.triggered_id or not any(n_clicks_list):
+            raise PreventUpdate
+        return True, ctx.triggered_id['name']
+
+    # Profile list: perform delete after confirmation
+    @app.callback(Output('profiles', 'value', allow_duplicate=True),
+                  Input('confirm-delete-profile', 'submit_n_clicks'),
+                  State('pending-delete-profile-name', 'data'),
+                  State('profiles', 'value'),
+                  prevent_initial_call=True)
+    def do_delete_profile(_, name, profiles_json):
+        try:
+            profiles_map = profile_rows(profiles_json)
+            if name is None or name not in profiles_map:
+                raise PreventUpdate
+            del profiles_map[name]
+            return json.dumps(profiles_map, ensure_ascii=False, indent=2)
+        except MapperError:
+            raise PreventUpdate
+
+    # Profile Modal: Save profile (dodaj lub zapisz zmiany; obsługuje zmianę nazwy)
     @app.callback(Output('profile-modal', 'is_open'),
                   Output('modal-profile-status', 'children'),
                   Output('profiles', 'value'),
+                  Output('editing-profile-name', 'data', allow_duplicate=True),
+                  Output('modal-profile-save', 'children', allow_duplicate=True),
                   Input('modal-profile-save', 'n_clicks'),
                   State('modal-profile-id', 'value'),
                   State('modal-profile-type', 'value'),
@@ -597,49 +782,25 @@ def create_panel(control, assets):
                   State('modal-profile-password-env', 'value'),
                   State('modal-profile-known-hosts', 'value'),
                   State('profiles', 'value'),
+                  State('editing-profile-name', 'data'),
                   prevent_initial_call=True)
-    def save_profile(n_clicks, name, protocol, user, auth, priv, auth_proto, community, password, known_hosts, profiles_json):
-        """Save profile to profiles dict and close modal (FIX #4)."""
-        import json
+    def save_profile(n_clicks, name, protocol, user, auth, priv, auth_proto, community, password, known_hosts, profiles_json, editing_name):
+        """Zapisz profil dostępu — klucze zgodne z config.PROFILE_FIELDS (FIX #4)."""
         from dash import html
-        
-        if not name or not protocol:
-            return True, html.Div('❌ Uzupełnij wymagane pola (nazwa i protokół)', className='error-message'), profiles_json
-        
+        name = (name or '').strip()
+        if not name:
+            return True, html.Div('❌ Uzupełnij nazwę profilu', className='error-message'), profiles_json, no_update, no_update
         try:
-            profiles = json.loads(profiles_json or '{}')
-            
-            if protocol == 'snmp3':
-                if not user or not auth or not priv:
-                    return True, html.Div('❌ Uzupełnij wszystkie pola SNMPv3', className='error-message'), profiles_json
-                profiles[name] = {
-                    'protocol': 'snmp3',
-                    'user_env': user,
-                    'auth_env': auth,
-                    'priv_env': priv,
-                    'auth_protocol': auth_proto or 'sha256'
-                }
-            elif protocol == 'snmp2':
-                if not community:
-                    return True, html.Div('❌ Uzupełnij community dla SNMPv2c', className='error-message'), profiles_json
-                profiles[name] = {
-                    'protocol': 'snmp2',
-                    'community_env': community
-                }
-            elif protocol == 'ssh':
-                if not known_hosts:
-                    return True, html.Div('❌ Podaj ścieżkę do known_hosts', className='error-message'), profiles_json
-                profiles[name] = {
-                    'protocol': 'ssh',
-                    'password_env': password or '',
-                    'known_hosts': known_hosts
-                }
-            
+            profiles_map = profile_rows(profiles_json)
+            entry = profile_value(protocol, user, community, auth, priv, auth_proto, password, known_hosts)
+            if editing_name and editing_name != name:
+                profiles_map.pop(editing_name, None)
+            profiles_map[name] = entry
             status_msg = html.Div(f'✅ Profil "{name}" zapisany', className='success-message')
-            return False, status_msg, json.dumps(profiles)
-        except Exception as e:
-            return True, html.Div(f'❌ Błąd: {str(e)}', className='error-message'), profiles_json
-    
+            return False, status_msg, json.dumps(profiles_map, ensure_ascii=False, indent=2), None, 'Zapisz profil'
+        except MapperError as exc:
+            return True, problem(exc.code), profiles_json, no_update, no_update
+
         # FIX #8: Header info feedback (compact, responsive to state)
     @app.callback(Output('header-info', 'children'),
                   Input('form-project', 'data'),

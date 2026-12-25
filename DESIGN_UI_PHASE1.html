@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Mapper sieci — mockup Etap 1 v2 (bez scrolla, menu jako popupy)</title>
+<style>
+  :root{
+    --bg:#0b1520; --surface:#1a2635; --surface2:#15202c; --border:#293d54;
+    --text:#e5edf3; --muted:#8fa3b8; --accent:#4a9eff; --accent-dim:#2c6cc9;
+    --danger:#ff6b6b; --ok:#4ad991;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;overflow:hidden;}
+  body{background:var(--bg);color:var(--text);
+    font-family:-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;
+    display:flex;flex-direction:column;}
+  header{height:44px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+    padding:0 16px;background:var(--surface);border-bottom:1px solid var(--border);}
+  .brand{font-weight:700;font-size:15px;}
+  .badge{background:var(--accent-dim);color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;margin-left:10px;}
+  .header-right{display:flex;align-items:center;gap:8px;}
+  select,input,textarea{background:var(--surface2);color:var(--text);border:1px solid var(--border);
+    border-radius:6px;padding:0 10px;height:32px;font-size:13px;}
+  textarea{height:auto;padding:8px 10px;}
+  button{height:36px;padding:0 14px;border-radius:6px;border:1px solid var(--border);
+    background:var(--surface2);color:var(--text);font-size:13px;cursor:pointer;}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#06121f;font-weight:600;}
+  button.secondary{background:transparent;}
+  button.icon{width:36px;padding:0;}
+  button:disabled{opacity:.4;cursor:not-allowed;}
+  .project-menu{display:flex;gap:6px;align-items:center;position:relative;}
+  .menu-dropdown{position:absolute;top:40px;right:0;background:var(--surface);border:1px solid var(--border);
+    border-radius:8px;min-width:200px;padding:6px;display:flex;flex-direction:column;gap:2px;z-index:30;}
+  .menu-dropdown a{color:var(--text);text-decoration:none;padding:8px 10px;border-radius:6px;font-size:13px;}
+  .menu-dropdown a:hover{background:var(--surface2);}
+  .message-bar{flex:0 0 auto;padding:6px 16px;}
+
+  main{flex:1 1 auto;min-height:0;display:grid;
+    grid-template-columns:232px 1fr 240px;gap:16px;padding:0 16px 16px;}
+
+  /* LEWA SZYNA: same przyciski-wyzwalacze popupów + stale widoczne sekcje krytyczne */
+  aside.settings{display:flex;flex-direction:column;gap:8px;background:var(--surface);
+    border:1px solid var(--border);border-radius:10px;padding:16px;overflow-y:auto;min-height:0;position:relative;}
+  .rail-trigger{width:100%;justify-content:space-between;display:flex;align-items:center;text-align:left;}
+  .rail-trigger .chev{color:var(--muted);font-size:11px;}
+  h3{font-size:16px;margin:0 0 10px;color:var(--text);}
+  label{font-size:13px;color:var(--muted);display:block;margin:10px 0 4px;}
+  .muted{color:var(--muted);font-size:12px;}
+  .button-row,.button-group{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+  .row-actions{display:flex;gap:8px;align-items:center;}
+  .action-help{display:flex;align-items:center;gap:8px;margin:10px 0;}
+  .pill-note{font-size:11px;color:var(--muted);border:1px dashed var(--border);border-radius:6px;
+    padding:2px 6px;}
+  .always-visible{border-top:1px solid var(--border);padding-top:12px;margin-top:4px;}
+  .workspace{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+    padding:16px;display:flex;flex-direction:column;min-height:0;}
+  .graph-placeholder{flex:1 1 auto;min-height:0;border:1px dashed var(--border);border-radius:8px;
+    display:flex;align-items:center;justify-content:center;color:var(--muted);background:var(--surface2);}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;flex:0 0 auto;}
+  .exports{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;flex:0 0 auto;}
+  aside.details{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+    padding:16px;overflow-y:auto;min-height:0;}
+  footer{flex:0 0 auto;padding:8px 16px;color:var(--muted);font-size:11px;border-top:1px solid var(--border);}
+  .status-box{background:var(--surface2);border:1px solid var(--border);border-radius:6px;
+    padding:8px 10px;font-family:monospace;font-size:12px;white-space:pre-wrap;color:var(--muted);margin-top:8px;}
+  .spinner-mock{display:flex;align-items:center;gap:10px;background:var(--surface2);
+    border:1px solid var(--border);border-radius:8px;padding:12px;margin:8px 0;}
+  .spinner-dot{width:18px;height:18px;border-radius:50%;border:3px solid var(--border);
+    border-top-color:var(--accent);}
+  .count{font-size:11px;background:var(--surface2);border:1px solid var(--border);
+    border-radius:10px;padding:2px 8px;margin-left:8px;color:var(--ok);}
+  .annot{font-size:10px;color:#5d7a94;font-family:monospace;}
+
+  /* POPUPY wywoływane przyciskami szyny — position:fixed (poza przewijanym aside, żeby nie były
+     przycinane przez overflow-y:auto), nakładają się na obszar roboczy, nie przesuwają layoutu */
+  .rail-popup{position:fixed;top:76px;left:264px;width:320px;max-height:calc(100vh - 140px);
+    overflow-y:auto;background:var(--surface);border:1px solid var(--accent-dim);border-radius:10px;
+    padding:16px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+  .rail-popup h4{margin:0 0 10px;font-size:14px;display:flex;justify-content:space-between;align-items:center;}
+  .rail-popup .close-x{height:24px;width:24px;padding:0;border-radius:6px;}
+  li.row-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;
+    border-bottom:1px solid var(--border);}
+  li.row-item:last-child{border-bottom:none;}
+  ul.entity-list{list-style:none;margin:0 0 8px 0;padding:0;border:1px solid var(--border);border-radius:6px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:center;">
+    <span class="brand">MAPPER · 0.5.0rc3</span>
+    <span class="badge">📡 LIVE</span>
+  </div>
+  <div class="header-right">
+    <span title="Wskaźnik niezapisanego draftu / stanu zapisu projektu" style="font-size:16px;">💾</span>
+    <select style="min-width:160px"><option>Wybierz projekt…</option></select>
+    <button title="Utwórz nowy projekt">+ Utwórz</button>
+    <button class="icon" title="Odśwież listę projektów">🔄</button>
+    <div class="project-menu">
+      <button class="icon" title="Więcej opcji">⋮</button>
+      <div class="menu-dropdown" style="display:none">
+        <a href="#">⬆️ Importuj JSON</a>
+        <a href="#">📋 Demo offline</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="message-bar muted">
+  <span class="annot">id=message — komunikaty błędów/sukcesu pojawiają się tutaj</span>
+</div>
+
+<main>
+  <!-- LEWA SZYNA: krótka, bez scrolla strony — przyciski otwierają popupy -->
+  <aside class="settings">
+
+    <button class="rail-trigger" title="Otwiera popup: sposób odkrywania sieci">
+      <span>⚙️ Tryb odkrywania</span><span class="chev">▸</span>
+    </button>
+
+    <button class="rail-trigger" title="Otwiera popup: profile dostępu i urządzenia startowe">
+      <span>🖧 Urządzenia i dostęp</span><span class="chev">▸</span>
+    </button>
+
+    <button class="rail-trigger" title="Otwiera popup: surowa konfiguracja JSON dla zaawansowanych">
+      <span>🧩 Zaawansowane (JSON)</span><span class="chev">▸</span>
+    </button>
+
+    <span class="annot">id=open-source-mode-popup, open-devices-popup, open-advanced-popup — każdy otwiera jeden z poniższych .rail-popup, tylko jeden naraz (reszta display:none)</span>
+
+    <!-- ZAWSZE WIDOCZNE — AGENTS.md §: zakres zarządzania nie może być domyślnie ukryty -->
+    <div class="always-visible">
+      <label>Dozwolone zakresy zarządzania *</label>
+      <textarea style="width:100%" rows="2" placeholder="192.0.2.0/24"></textarea>
+      <span class="annot">id=management-ranges — stale widoczne, nigdy w popupie (AGENTS.md)</span>
+    </div>
+
+    <!-- ZAWSZE WIDOCZNE — główna ścieżka: zapisz / sprawdź / start -->
+    <div class="always-visible">
+      <h3>Sprawdź i rozpocznij</h3>
+      <button style="width:100%;margin-bottom:8px;">Zapisz konfigurację</button>
+      <div class="action-help">
+        <button style="flex:1" title="Sprawdza konfigurację i pokazuje plan bez sondowania hostów ani odczytów SNMP/SSH. Podgląd jest ważny 120 sekund.">Sprawdź konfigurację — bez skanowania</button>
+      </div>
+      <div class="status-box">Wybierz projekt i sposób odkrywania, następnie sprawdź konfigurację.</div>
+
+      <div class="action-help" style="margin-top:12px;">
+        <button class="primary" style="flex:1" disabled title="Wybierz projekt i poczekaj na wczytanie ustawień">🔍 SKANUJ SIEĆ</button>
+      </div>
+
+      <!-- SPINNER — stan aktywny podczas skanowania (ukryty domyślnie, pokazany tu dla referencji) -->
+      <div class="spinner-mock">
+        <div class="spinner-dot"></div>
+        <div>
+          <div style="color:var(--accent);font-weight:600;">Skanowanie w toku…</div>
+          <div class="muted" style="font-size:11px;">Cele: 128 · Odpowiedziało: 42</div>
+        </div>
+      </div>
+      <span class="annot">id=spinner-container (display:none domyślnie, pokazuje się gdy job-ref.state=collecting/preparing/building)</span>
+
+      <div class="muted" style="margin-top:8px;">Powód blokady przycisku pojawia się tutaj</div>
+      <div class="button-row">
+        <button class="secondary" style="opacity:.55" title="Przykład: widoczny tylko podczas aktywnego skanowania">Przerwij bieżące odkrywanie <span class="pill-note">tylko gdy skan trwa</span></button>
+        <button class="secondary" style="opacity:.55" title="Przykład: widoczny tylko gdy ustawione jest powtarzanie">Wyłącz kolejne uruchomienia <span class="pill-note">tylko gdy repeat aktywny</span></button>
+      </div>
+      <span class="annot">id=start-reason, cancel (style:none domyślnie), disarm (style:none domyślnie), status</span>
+    </div>
+
+    <!-- POPUP 1: Tryb odkrywania (domyślnie ukryty) -->
+    <div class="rail-popup" style="display:none;">
+      <h4>Tryb odkrywania <button class="close-x" title="Zamknij">✕</button></h4>
+      <select style="width:100%"><option>Wybierz sposób odkrywania…</option>
+        <option>Sieć tego komputera</option><option>Routery i switche</option>
+        <option>Sieć komputera oraz urządzenia</option></select>
+      <p class="muted">Zapisany wynik można otworzyć niezależnie od tego wyboru.</p>
+      <div class="button-group">
+        <button>🔧 Konfiguruj sieć</button>
+        <button>⚡ Limity skanowania</button>
+      </div>
+      <span class="annot">id=source-mode, open-network-config, open-limits-config</span>
+    </div>
+
+    <!-- POPUP 2: Urządzenia i dostęp — pokazany tu otwarty dla celów projektowych -->
+    <div class="rail-popup" style="display:block;">
+      <h4>Urządzenia i dostęp <button class="close-x" title="Zamknij">✕</button></h4>
+      <p class="pill-note" style="display:inline-block;margin-bottom:8px;">widoczne tylko dla trybu "Routery/switche"</p>
+
+      <label>Profile dostępu</label>
+      <ul class="entity-list">
+        <li class="row-item">
+          <span>Switch_biuro · SNMPv3</span>
+          <span class="row-actions"><button title="Edytuj profil">✏️ Edytuj</button><button title="Usuń profil">🗑️ Usuń</button></span>
+        </li>
+        <li class="row-item">
+          <span>Router_centrum · SSH</span>
+          <span class="row-actions"><button title="Edytuj profil">✏️ Edytuj</button><button title="Usuń profil">🗑️ Usuń</button></span>
+        </li>
+      </ul>
+      <p class="muted" style="margin:0 0 8px 0;">Pusta lista: <i>"Brak zapisanych profili — dodaj pierwszy."</i></p>
+      <span class="annot">id=profile-list (li.profile-row: profile-edit-&lt;id&gt; / profile-delete-&lt;id&gt;)</span>
+
+      <label>Urządzenia startowe</label>
+      <ul class="entity-list">
+        <li class="row-item">
+          <span>192.0.2.10 · Switch_biuro · port 161</span>
+          <span class="row-actions"><button title="Edytuj urządzenie">✏️ Edytuj</button><button title="Usuń urządzenie">🗑️ Usuń</button></span>
+        </li>
+        <li class="row-item">
+          <span>192.0.2.20 · Router_centrum · port 22</span>
+          <span class="row-actions"><button title="Edytuj urządzenie">✏️ Edytuj</button><button title="Usuń urządzenie">🗑️ Usuń</button></span>
+        </li>
+      </ul>
+      <p class="muted" style="margin:0 0 8px 0;">Pusta lista: <i>"Brak dodanych urządzeń — dodaj pierwsze."</i></p>
+
+      <div class="button-row">
+        <button>+ Nowy profil</button>
+        <button>+ Nowe urządzenie</button>
+      </div>
+      <label>Odczyt kolejnych urządzeń przez LLDP</label>
+      <div><input type="checkbox"> Odkrywaj sąsiadów w dozwolonym zakresie</div>
+      <p class="muted">"✏️ Edytuj" otwiera ten sam modal co "+ Nowe…", wypełniony istniejącymi wartościami; przycisk zapisu zmienia napis na "Zapisz zmiany" i zastępuje wpis zamiast dodawać nowy. "🗑️ Usuń" pyta o potwierdzenie przed skasowaniem wpisu.</p>
+      <span class="annot">id=new-profile-button, new-device-button, device-list, recursive, confirm-delete-dialog</span>
+    </div>
+
+    <!-- POPUP 3: Zaawansowane JSON (domyślnie ukryty) -->
+    <div class="rail-popup" style="display:none;">
+      <h4>Zaawansowane — JSON <button class="close-x" title="Zamknij">✕</button></h4>
+      <p class="muted">Bezpośrednia edycja źródłowej konfiguracji seeds/profiles dla zaawansowanych.</p>
+    </div>
+  </aside>
+
+  <!-- ŚRODEK: mapa i wyniki -->
+  <section class="workspace">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex:0 0 auto;">
+      <h3 style="margin:0">Mapa i zapisane wyniki</h3>
+      <span class="muted">(metadane snapshotu)</span>
+    </div>
+
+    <div class="filters" style="margin-top:12px;">
+      <select><option>Najnowszy wynik</option></select>
+      <button>Pokaż zapisany wynik</button>
+      <input placeholder="Szukaj IP / MAC / nazwy" style="min-width:200px">
+      <select title="Filtruje VLAN ustalony z danych infrastruktury. Nie zmienia VLAN-u laptopa; sam adres IPv4 nie potwierdza numeru VLAN."><option>Wszystkie VLAN-y</option><option>VLAN nieustalony</option></select>
+      <div><input type="checkbox"> Pokaż hosty w dużym grafie</div>
+      <button>Dopasuj i ułóż</button>
+      <button>Wyczyść filtry</button>
+    </div>
+    <p class="muted" style="flex:0 0 auto;">Wspólna sieć nie oznacza bezpośredniego kabla. Linie przerywane: relacja logiczna lub kandydat. Niebieska: LLDP. Zielona: przypisanie z dowodów.</p>
+    <div class="muted" style="flex:0 0 auto;">Widoczne węzły: <span class="count">0</span></div>
+
+    <div class="graph-placeholder">[ Cytoscape graf topologii sieci — id=map ]</div>
+
+    <div class="exports">
+      <select title="Format eksportu obrazu"><option>PNG widoku</option><option>SVG widoku</option></select>
+      <button title="Obraz obejmuje widoczny kadr i aktualne filtry. Eksport JSON/CSV zawiera pełny wybrany wynik.">Eksportuj obraz</button>
+      <select>
+        <option>Topologia JSON — pełny wynik</option>
+        <option>Urządzenia CSV</option><option>Relacje CSV</option>
+        <option>Źródła JSON — do odtworzenia</option><option>Obserwacje CSV</option>
+      </select>
+      <button>Zapisz prywatny eksport</button>
+      <button>Pobierz kopię</button>
+    </div>
+
+    <details style="margin-top:12px;flex:0 0 auto;">
+      <summary style="cursor:pointer;color:var(--muted);">Historia i ograniczenia</summary>
+    </details>
+    <span class="annot">id=image-format, export-image, snapshot, search, vlan, expand, layout, clear-filters, format, export, download-data, history</span>
+  </section>
+
+  <!-- PRAWA KOLUMNA: szczegóły -->
+  <aside class="details">
+    <h3 style="margin:0">Szczegóły</h3>
+    <p class="muted">Otwórz mapę i wybierz urządzenie lub połączenie.</p>
+    <span class="annot">id=details</span>
+  </aside>
+</main>
+
+<footer>Paweł Juroszek · FL Development / Dane lokalne · wyłącznie odczyt urządzeń</footer>
+
+<div style="padding:16px;background:var(--surface2);margin:0 16px 16px;border-radius:10px;border:1px dashed var(--border);display:none;">
+  <!-- sekcja informacyjna ukryta w tym widoku (referencyjna lista modali), nieistotna dla oceny layoutu -->
+</div>
+
+</body>
+</html>
