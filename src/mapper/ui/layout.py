@@ -19,7 +19,6 @@ def create(control):
                                        'editing-device-index','editing-profile-name',
                                        'pending-delete-device-index','pending-delete-profile-name']]
     devices=[
-        html.P('Widoczne tylko dla trybu odkrywania „Routery i switche” lub „Sieć komputera oraz urządzenia”.', className='muted'),
         label('Profile dostępu', 'profiles'),
         html.Ul(id='profile-list', className='entity-list'),
         label('Urządzenia startowe', 'devices'), 
@@ -247,6 +246,10 @@ def create(control):
                     html.Div([html.H3('Urządzenia i dostęp'),
                               button('✕','devices-popup-close', className='rail-popup-close', title='Zamknij')],
                              className='rail-popup-head'),
+                    html.P('Ta sekcja dotyczy tylko trybu odkrywania „Routery i switche” lub '
+                           '„Sieć komputera oraz urządzenia”. Wybierz jeden z nich w „Tryb odkrywania”, '
+                           'aby dodać profile dostępu i urządzenia startowe.',
+                           id='managed-section-hint', className='muted'),
                     *[html.Div(devices, id='managed-section', style={'display':'none'})],
                 ], id='devices-popup', className='rail-popup', style={'display':'none'}),
 

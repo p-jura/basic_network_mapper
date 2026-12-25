@@ -125,12 +125,14 @@ def create_panel(control, assets):
             return empty
 
     @app.callback(Output('managed-section', 'style'),
+                  Output('managed-section-hint', 'style'),
                   Input('source-mode', 'value'))
     def show_managed_section(mode):
-        """Pokaż sekcję urządzeń tylko jeśli source-mode = 'managed' lub 'combined' (FIX #2)"""
+        """Pokaż sekcję urządzeń tylko jeśli source-mode = 'managed' lub 'combined' (FIX #2);
+        gdy sekcja jest ukryta, pokaż zamiast niej wyjaśnienie, dlaczego jest pusta."""
         if mode in {'managed', 'combined'}:
-            return {'display': 'block'}
-        return {'display': 'none'}
+            return {'display': 'block'}, {'display': 'none'}
+        return {'display': 'none'}, {'display': 'block'}
 
     @app.callback(Output('interface', 'value'), Output('cidr', 'value'), Output('interface-info', 'children'),
                   Input('source-mode', 'value'),
@@ -810,8 +812,13 @@ def create_panel(control, assets):
         """Show current project + mode in compact header."""
         if not project:
             return "Wybierz projekt"
-        mode_label = {'local': 'Sieć lokalna', 'managed': 'Urządzenia', 'combined': 'Wszystko'}.get(mode, 'Nie wybrano')
-        return f"Projekt: {project} · {mode_label}"
+        try:
+            cfg = config_read(control.root, project)
+            name = str(cfg.get('name') or project)
+        except (MapperError, OSError):
+            name = project
+        mode_label = {'local': 'Sieć lokalna', 'managed': 'Urządzenia', 'combined': 'Wszystko'}.get(mode, 'tryb nie wybrany')
+        return f"Projekt: {name} · {mode_label}"
 
     # FIX #1-2: Show spinner during scanning (Phase 1)
     # Cancel/disarm widoczne tylko gdy relevantne: cancel gdy jest aktywne zadanie,
