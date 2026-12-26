@@ -563,12 +563,20 @@ footer{padding:20px 0;color:var(--muted);font-size:11px}
 }
 
 /* Popup panel opened by a rail-trigger button */
-.rail-popup{
-  background:#132333;
-  border:1px solid var(--line);
-  border-radius:8px;
-  padding:16px;
-  margin:0 0 16px 0;
+.rail-popup {
+  position: fixed;
+  top: 76px;
+  left: 264px;
+  width: 320px;
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+  background: #132333;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px;
+  z-index: 20;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  margin: 0;
 }
 
 .rail-popup-head{
