@@ -184,34 +184,30 @@ def create(control):
                 html.Span('MAPPER · '+__version__, className='brand'),
                 html.Span('🔒 OFFLINE' if control.offline else [html.Span(className='status-dot'), ' LIVE'],
                          className='mode-badge', title='Tryb offline — bez aktywnego sondowania sieci.'
-                         if control.offline else 'Tryb na żywo — aktywne odkrywanie sieci jest możliwe.')
-            ]),
-            html.Div(className='header-right', children=[
-                html.Div([
-                    html.Span(id='header-info', className='header-info'),
-                    html.Span('💾', className='draft-indicator', title='Niezapisany szkic pozostaje tylko w tej karcie')
-                ]),
-                html.Div(className='project-menu', children=[
-                    html.Div(dcc.Dropdown(id='project', options=projects(control.root), placeholder='Projekt',
+                         if control.offline else 'Tryb na żywo — aktywne odkrywanie sieci jest możliwe.'),
+                html.Span(id='header-info', className='header-info'),
+                html.Span('💾', className='draft-indicator', title='Niezapisany szkic pozostaje tylko w tej karcie')
+            ])
+        ]),
+        html.Div(className='project-bar', children=[
+            html.Div(dcc.Dropdown(id='project', options=projects(control.root), placeholder='Projekt',
                                 clearable=False, style={'minWidth': '180px'}),
-                             title='Wybierz projekt roboczy. Każdy projekt ma osobną, izolowaną konfigurację i historię.'),
-                    dcc.Input(id='new-name', type='text', placeholder='Nazwa nowego projektu',
-                              style={'minWidth': '160px'}),
-                    button('+ Utwórz', 'create', title='Utwórz nowy projekt'),
-                    button('🔄', 'refresh-projects', title='Odśwież listę projektów'),
-                    html.Div(className='project-menu-more', children=[
-                        html.Button('⋮', id='project-menu-toggle', className='menu-toggle', 
-                                   title='Więcej opcji'),
-                        html.Div(id='project-menu-dropdown', className='project-menu-dropdown', 
-                                style={'display': 'none'}, children=[
-                            dcc.Upload(children=html.A('⬆️ Importuj JSON', href='#'), 
-                                      id='upload', multiple=False, accept='.json',
-                                      style={'display': 'block', 'padding': '8px 12px'}),
-                            html.A('📋 Demo offline', href='#', id='demo-link', 
-                                  style={'display': 'block', 'padding': '8px 12px'},
-                                  n_clicks=0),
-                        ])
-                    ])
+                     title='Wybierz projekt roboczy. Każdy projekt ma osobną, izolowaną konfigurację i historię.'),
+            dcc.Input(id='new-name', type='text', placeholder='Nazwa nowego projektu',
+                      style={'minWidth': '160px'}),
+            button('+ Utwórz', 'create', title='Utwórz nowy projekt'),
+            button('🔄', 'refresh-projects', title='Odśwież listę projektów'),
+            html.Div(className='project-menu-more', children=[
+                html.Button('⋮', id='project-menu-toggle', className='menu-toggle', 
+                           title='Więcej opcji'),
+                html.Div(id='project-menu-dropdown', className='project-menu-dropdown', 
+                        style={'display': 'none'}, children=[
+                    dcc.Upload(children=html.A('⬆️ Importuj JSON', href='#'), 
+                              id='upload', multiple=False, accept='.json',
+                              style={'display': 'block', 'padding': '8px 12px'}),
+                    html.A('📋 Demo offline', href='#', id='demo-link', 
+                          style={'display': 'block', 'padding': '8px 12px'},
+                          n_clicks=0),
                 ])
             ])
         ]),

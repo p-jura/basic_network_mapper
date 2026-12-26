@@ -9,27 +9,30 @@ body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-ap
 /* HEADER */
 header{
   display:grid;
-  grid-template-columns:1fr auto;
+  grid-template-columns:1fr;
   align-items:center;
-  gap:16px;
+  gap:0;
   border-bottom:1px solid var(--line);
   padding:8px 12px;
-  height:48px;
-  margin:0 0 16px 0;
-  line-height:48px;
+  height:44px;
+  margin:0 0 0 0;
+  line-height:44px;
 }
 
 .header-left{display:flex;align-items:center;gap:10px}
-.header-right{display:flex;align-items:center;gap:12px;justify-content:flex-end}
-.brand{font-size:11px;letter-spacing:2px;color:var(--muted);white-space:nowrap}
-.mode-badge{font-size:13px;font-weight:600;padding:0 6px;display:inline-flex;align-items:center;gap:6px}
-.status-dot{width:8px;height:8px;border-radius:50%;background:#2ecc71;box-shadow:0 0 6px rgba(46,204,113,.9);
-  animation:status-pulse 1.6s ease-in-out infinite}
-@keyframes status-pulse{0%,100%{opacity:1}50%{opacity:.45}}
-.draft-indicator{font-size:14px;margin-left:4px;cursor:help;opacity:0.7}
-.draft-indicator:hover{opacity:1}
+.header-right{display:none}
 
-.project-menu{display:flex;align-items:center;gap:6px;flex-shrink:0}
+/* PROJECT BAR — dedicated row for project selector */
+.project-bar{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  border-bottom:1px solid var(--line);
+  padding:8px 12px;
+  margin:0 0 16px 0;
+  background:var(--bg);
+  flex-wrap:wrap;
+}
 .menu-toggle{background:transparent;border:1px solid #395168;color:#e5edf3;padding:6px 8px;font-size:12px;cursor:pointer;border-radius:4px}
 .menu-toggle:hover{border-color:var(--accent)}
 .project-menu-dropdown{position:absolute;top:100%;right:0;background:var(--surface);border:1px solid var(--line);border-radius:6px;min-width:180px;box-shadow:0 4px 12px rgba(0,0,0,0.3);z-index:1000}
@@ -45,9 +48,9 @@ header{
 
 /* MAIN GRID */
 main{
-  /* Expanded sidebar for better readability */
+  /* 3-column layout: Sidebar (232px) + Workspace (1fr) + Details (240px) */
   display:grid;
-  grid-template-columns:280px 1fr;
+  grid-template-columns:232px 1fr 240px;
   gap:16px;
   margin:0;
   padding:0;
@@ -62,7 +65,7 @@ p{margin:4px 0;font-size:12px;line-height:1.4}
 /* GRID ITEMS */
 aside.settings{padding:16px;overflow-y:auto;overflow-x:hidden;grid-column:1;min-width:auto}
 section.workspace{grid-column:2;min-width:0}
-aside.details{grid-column:1/-1;margin-top:16px}
+aside.details{grid-column:3;min-width:auto;overflow-y:auto;overflow-x:hidden}
 
 /* SIDEBAR & WORKSPACE */
 aside,.workspace{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
@@ -459,14 +462,7 @@ footer{padding:20px 0;color:var(--muted);font-size:11px}
 }
 
 @media(max-width:900px){
-  /* Below ~900px the project selector (dropdown + input + buttons) no
-     longer fits next to the brand/LIVE badge on one fixed-height row;
-     let the header wrap instead of silently overflowing the viewport. */
-  header{height:auto;grid-template-columns:1fr;row-gap:8px;padding:10px 8px}
-  .header-right{flex-wrap:wrap;justify-content:flex-start}
-  .project-menu{flex-wrap:wrap}
-  #project{min-width:140px!important}
-  #new-name{min-width:120px!important}
+  /* Header is now fixed 44px; no wrapping needed */
 }
 
 @media(max-width:750px){
