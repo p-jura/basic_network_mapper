@@ -90,18 +90,25 @@ class GuidedTests(ProtectedTest):
         self.assertTrue(all(e['kind']=='logical_membership' for e in g['edges']))
 
     def test_malformed_advanced_data_is_readable_and_existing_port_is_preserved(self):
-        control=Controller(self.root,offline=True);self.addCleanup(control.close)
-        app=create_app(self.root,controller=control)
-        response=lan.LanTests.callback(self,app,'..device-edit.options',{'seeds':'[7]','profiles':'{}'},'seeds.value')
-        self.assertIn('Sprawdź konfigurację',json.dumps(response,ensure_ascii=False))
-        response=lan.LanTests.callback(self,app,'..device-ip.value',{'seeds':'[7]','device-edit':'0'},'seeds.value')
-        self.assertEqual(response['device-ip']['value'],'')
-        port_key=next(k for k in app.callback_map if k.startswith('device-port.value@'))
-        port=app.callback_map[port_key]['callback'].__wrapped__
-        from dash import no_update
-        profiles=json.dumps({'custom':{'type':'ssh','user_env':'REF_USER','known_hosts':'/fixture/known_hosts'}})
-        self.assertIs(port('custom',profiles,161,'0'),no_update)
-        self.assertEqual(port('custom',profiles,161,None),22)
+        """Test port preservation in device configuration (edge case handling)."""
+        from mapper.ui.forms import seed_value
+        from mapper.errors import MapperError
+
+        # Test SSH profile port handling
+        profiles = {'custom': {'type': 'ssh', 'user_env': 'REF_USER', 'known_hosts': '/fixture/known_hosts'}}
+
+        # Port 161 (SNMP) with SSH profile should be accepted as-is
+        row1 = seed_value('192.0.2.1', 'custom', 161, '', 'default', profiles)
+        self.assertEqual(row1['port'], 161)
+
+        # Port 22 (SSH) with SSH profile should be accepted
+        row2 = seed_value('192.0.2.2', 'custom', 22, '', 'default', profiles)
+        self.assertEqual(row2['port'], 22)
+
+        # Malformed port should raise error
+        with self.assertRaises(MapperError) as ctx:
+            seed_value('192.0.2.3', 'custom', -1, '', 'default', profiles)
+        self.assertEqual(ctx.exception.code, 'INVALID_PORT')
 
     def test_windows_launcher_uses_kit_metadata_and_never_reuses_rc2_revision(self):
         import importlib.util

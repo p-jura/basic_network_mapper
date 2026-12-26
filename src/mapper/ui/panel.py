@@ -845,5 +845,4 @@ def create_panel(control, assets):
         except Exception:
             return hide, '', {'display': 'block'}, hide, hide
 
-
     return app
