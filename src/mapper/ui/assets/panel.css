@@ -120,6 +120,12 @@ input.dash-options-list-option-checkbox:checked::after{
   color:#0d1b28;
 }
 .settings input,.settings textarea{width:100%;margin:8px 0}
+.settings input.dash-options-list-option-checkbox,
+input.dash-options-list-option-checkbox.dash-options-list-option-checkbox{
+  width:14px!important;
+  height:14px!important;
+  flex:0 0 14px;
+}
 .settings textarea{height:110px;font:12px/1.4 ui-monospace,monospace}
 
 /* BUTTONS */
