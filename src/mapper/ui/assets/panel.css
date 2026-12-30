@@ -40,9 +40,6 @@ header{
 .project-menu-dropdown a:last-child{border-bottom:none}
 .project-menu-dropdown a:hover{background:#1a2b3f}
 
-/* PROJECT BAR — SKRYTY */
-.project-bar{display:none}
-
 /* MESSAGE */
 .message{min-height:30px;color:var(--accent);padding:8px 0 8px 12px}
 
@@ -97,6 +94,31 @@ textarea.dash-textarea{background:#0d1b28!important;color:var(--text)!important}
 .dash-dropdown-content,.dash-dropdown-grid-container,.dash-dropdown-search-container{background:#16293b!important}
 .dash-dropdown-search{color:var(--text)!important}
 .dash-dropdown-search::placeholder{color:#7d93a6!important}
+.dash-options-list label{padding:4px 8px 4px 0}
+input.dash-options-list-option-checkbox{
+  appearance:none;
+  -webkit-appearance:none;
+  width:14px;
+  height:14px;
+  border:1px solid #395168;
+  border-radius:3px;
+  background:#0d1b28;
+  position:relative;
+  cursor:pointer;
+}
+input.dash-options-list-option-checkbox:checked{
+  background:#4a9eff;
+  border-color:#4a9eff;
+}
+input.dash-options-list-option-checkbox:checked::after{
+  content:'\2713';
+  position:absolute;
+  top:-3px;
+  left:1px;
+  font-size:11px;
+  line-height:1;
+  color:#0d1b28;
+}
 .settings input,.settings textarea{width:100%;margin:8px 0}
 .settings textarea{height:110px;font:12px/1.4 ui-monospace,monospace}
 
@@ -342,6 +364,9 @@ body.modal-open{overflow:hidden}
 }
 
 .modal-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
   background:var(--surface);
   border-bottom:1px solid var(--line);
   color:var(--text);
@@ -365,15 +390,19 @@ body.modal-open{overflow:hidden}
 
 /* Modal close button */
 .btn-close{
-  background:transparent;
-  border-color:var(--muted);
-  opacity:0.6;
+  width:20px;
+  height:20px;
+  border:0;
+  margin-left:auto;
+  opacity:.75;
+  background:transparent
+    url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23e5edf3'%3e%3cpath d='M.293.293a1 1 0 011.414 0L8 6.586 14.293.293a1 1 0 111.414 1.414L9.414 8l6.293 6.293a1 1 0 01-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 01-1.414-1.414L6.586 8 .293 1.707a1 1 0 010-1.414z'/%3e%3c/svg%3e")
+    center/1em auto no-repeat;
   border-radius:4px;
+  cursor:pointer;
 }
 
 .btn-close:hover{
-  background:rgba(74,158,255,0.1);
-  border-color:var(--accent);
   opacity:1;
 }
 
@@ -453,8 +482,9 @@ input[type="number"]::-webkit-inner-spin-button{
 footer{padding:20px 0;color:var(--muted);font-size:11px}
 
 /* DASH COMPONENTS */
-.shell .dash-input-container{background:#0d1b28;border:1px solid #395168;color:#e5edf3;border-radius:6px}
-.shell .dash-input-element{background:transparent!important;color:#e5edf3!important;border:0!important;width:100%!important}
+.dash-input-container{display:flex;background:#0d1b28;border:1px solid #395168;color:#e5edf3;border-radius:6px}
+.dash-input-element{background:transparent!important;color:#e5edf3!important;border:0!important;flex:1 1 auto;min-width:60px;width:auto!important}
+.dash-input-stepper{flex:0 0 28px;width:28px;min-width:28px}
 .shell .dash-dropdown{background:#172b3c!important;color:#e5edf3!important;border:1px solid #395168!important;min-height:38px;width:100%}
 .shell .dash-dropdown-value{color:#e5edf3!important}
 
@@ -577,6 +607,21 @@ footer{padding:20px 0;color:var(--muted);font-size:11px}
   z-index: 20;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
   margin: 0;
+}
+
+.rail-popup .popup-body{
+  position:relative;
+}
+
+.rail-popup .popup-body::after{
+  content:'';
+  position:sticky;
+  bottom:0;
+  left:0;
+  right:0;
+  height:24px;
+  background:linear-gradient(to bottom, transparent, var(--popup-bg, #172b3c));
+  pointer-events:none;
 }
 
 .rail-popup-head{
