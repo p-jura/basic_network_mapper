@@ -186,7 +186,7 @@ def create(control):
                          className='mode-badge', title='Tryb offline — bez aktywnego sondowania sieci.'
                          if control.offline else 'Tryb na żywo — aktywne odkrywanie sieci jest możliwe.'),
                 html.Span(id='header-info', className='header-info'),
-                html.Span('💾', className='draft-indicator', title='Niezapisany szkic pozostaje tylko w tej karcie')
+                html.Div(className='draft-indicator', id='draft-indicator', title='Niezapisany szkic pozostaje tylko w tej karcie')
             ]),
             html.Div(className='header-project', children=[
                 html.Div(dcc.Dropdown(id='project', options=projects(control.root), placeholder='Projekt',
@@ -226,7 +226,7 @@ def create(control):
                         html.Div([
                             html.Div('1. Tryb odkrywania', className='step-title'),
                             html.Div(id='step1-status', className='step-status pending'),
-                            button('⚙ Tryb odkrywania','open-source-mode-popup', className='rail-trigger',
+                            button(['Tryb odkrywania', html.Span('▸', className='chev')],'open-source-mode-popup', className='rail-trigger',
                                    title='Wybierz, co chcesz odkryć: sieć tego komputera, routery/switche lub oba źródła.'),
                         ], className='step-body'),
                     ], id='step1-container', className='step'),
@@ -237,19 +237,19 @@ def create(control):
                         html.Div([
                             html.Div('2. Sieć i zakres', className='step-title'),
                             html.Div(id='step2-status', className='step-status pending'),
-                            button('🔧 Konfiguruj sieć','open-network-config'),
-                            button('⚡ Limity skanowania','open-limits-config'),
+                            button(['Konfiguruj sieć', html.Span('▸', className='chev')],'open-network-config'),
+                            button(['Limity skanowania', html.Span('▸', className='chev')],'open-limits-config'),
                         ], className='step-body'),
                     ], id='step2-container', className='step'),
 
                     # Step 2b: Urządzenia i dostęp (disabled by default)
                     html.Div([
-                        html.Div('⬡', id='step2b-num', className='step-num'),
+                        html.Div('—', id='step2b-num', className='step-num'),
                         html.Div([
                             html.Div('Urządzenia i dostęp', className='step-title'),
                             html.Div('Wymaga trybu Routery/switche', className='step-hint'),
                             html.Div(id='step2b-status', className='step-status pending'),
-                            button('🖥 Urządzenia i dostęp','open-devices-popup', className='rail-trigger',
+                            button(['Urządzenia i dostęp', html.Span('▸', className='chev')],'open-devices-popup', className='rail-trigger',
                                    title='Dodaj profile dostępu i urządzenia startowe do odczytu SNMP/SSH.'),
                         ], className='step-body'),
                     ], id='step-devices', className='step disabled-step'),
@@ -273,13 +273,13 @@ def create(control):
                     html.Div([
                         html.Div('4', id='step4-num', className='step-num'),
                         html.Div([
-                            html.Div('4. Sprawdź i zapisz', className='step-title'),
+                            html.Div('4. Sprawdź konfigurację', className='step-title'),
                             html.Div(id='editor-pending-text',className='muted'),
                             html.Div([
                                 button('Zapisz konfigurację','save'),
                                 button('Sprawdź konfigurację — bez skanowania','prepare',disabled=control.offline,
                                        title='Sprawdza konfigurację i pokazuje plan bez sondowania hostów ani odczytów SNMP/SSH. Podgląd jest ważny 120 sekund.'),
-                            ]),
+                            ], className='button-row'),
                             html.Div(id='save-success', className='save-success-message'),
                             html.Pre(id='preview',children='Wybierz projekt i sposób odkrywania, następnie sprawdź konfigurację.',className='preview'),
                         ], className='step-body'),
@@ -288,7 +288,7 @@ def create(control):
                     html.Hr(),
 
                     # Advanced JSON editor trigger (less prominent)
-                    button('⚡ Zaawansowane (JSON)','open-advanced-popup', className='rail-trigger',
+                    button('Zaawansowane (JSON)','open-advanced-popup', className='rail-trigger',
                            title='Edycja źródłowego JSON urządzeń, profili, zakresów i limitów.',
                            style={'fontSize':'12px','height':'30px','marginBottom':'12px'}),
 
@@ -347,16 +347,16 @@ def create(control):
                 html.Div([html.H2('Mapa i zapisane wyniki'),html.Span(id='snapshot-meta',className='muted')],className='map-heading'),
                 html.Div([html.Div(dcc.Dropdown(id='snapshot',options=[{'label':'Najnowszy wynik','value':'latest'}],value='latest',clearable=False),
                                     title='Wybierz, który zapisany wynik wczytać do podglądu mapy.'),
-                    button('Pokaż zapisany wynik','load',
+                    button('Pokaż wynik','load',
                            title='Wczytuje wybrany zapisany wynik bez uruchamiania nowego skanowania.'),
                     html.Div(className='filter-sep'),
                     text('search','Szukaj IP / MAC / nazwy',debounce=True),
                     html.Div(dcc.Dropdown(id='vlan',options=[{'label':'Wszystkie VLAN-y','value':'all'},{'label':'VLAN nieustalony','value':'unknown'}],value='all',clearable=False),
                                  title='Filtruje VLAN ustalony z danych infrastruktury. Nie zmienia VLAN-u laptopa; sam adres IPv4 nie potwierdza numeru VLAN.'),
-                    dcc.Checklist(id='expand',options=[{'label':'Pokaż hosty w dużym grafie','value':'yes'}],value=[]),
-                    button('Dopasuj i ułóż','layout',
+                    dcc.Checklist(id='expand',options=[{'label':'Hosty','value':'yes'}],value=[]),
+                    button('Ułóż','layout',
                            title='Przelicza układ grafu i dopasowuje widok do wszystkich widocznych węzłów.'),
-                    button('Wyczyść filtry','clear-filters',
+                    button('Wyczyść','clear-filters',
                            title='Resetuje wyszukiwanie, VLAN i przełącznik hostów do wartości domyślnych.'),
                     html.Div(className='filter-sep'),
                 ],className='filter-bar'),
@@ -373,7 +373,7 @@ def create(control):
                         html.Div(dcc.Dropdown(id='image-format',value='png',clearable=False,style={'minWidth':'140px'},
                                 options=[{'label':'PNG widoku','value':'png'},{'label':'SVG widoku','value':'svg'}]),
                                         title='Format pliku obrazu eksportowanego z widoku mapy.'),
-                        button('Eksportuj obraz','export-image',
+                        button('Eksportuj','export-image',
                                title='Obraz obejmuje widoczny kadr i aktualne filtry. Eksport JSON/CSV zawiera pełny wybrany wynik.'),
                     ], className='export-group'),
                     html.Div([
@@ -381,13 +381,13 @@ def create(control):
                         html.Div(dcc.Dropdown(id='format',value='topology-json',clearable=False,options=[{'label':t,'value':v} for t,v in [
                             ('Topologia JSON — pełny wynik','topology-json'),('Urządzenia CSV','nodes-csv'),('Relacje CSV','edges-csv'),('Źródła JSON — do odtworzenia','source-json'),('Obserwacje CSV','source-csv')]]),
                                      title='Format danych do eksportu: pełna topologia, same węzły/relacje w CSV, lub surowe źródła do odtworzenia.'),
-                        button('Zapisz prywatny eksport','export',
+                        button('Zapisz','export',
                                title='Zapisuje eksport lokalnie w katalogu projektu; sekrety są redagowane przed zapisem.'),
-                        button('Pobierz kopię','download-data',
+                        button('Pobierz','download-data',
                                title='Pobiera wybrany format danych jako plik na dysk.'),
                     ], className='export-group'),
                 ],className='export-bar'),
                 html.Div(id='export-status',role='status'),html.Details([html.Summary('Historia i ograniczenia'),html.Div(id='history')],open=False)
-            ],className='workspace'),html.Aside([html.H2('Szczegóły'),html.Div(id='details',children='Otwórz mapę i wybierz urządzenie lub połączenie.')],className='details')
+            ],className='workspace'),html.Aside([html.H2('Szczegóły'),html.Div(id='details',children='Otwórz mapę i wybierz urządzenie lub połączenie, aby zobaczyć szczegóły.')],className='details')
         ]),html.Footer('Pawel Juroszek · FL Development / Dane lokalne · wyłącznie odczyt urządzeń')
     ],className='shell')

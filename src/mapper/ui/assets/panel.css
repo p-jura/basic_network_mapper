@@ -14,9 +14,10 @@ header{
   gap:0;
   border-bottom:1px solid var(--line);
   padding:8px 12px;
-  height:44px;
+  height:48px;
   margin:0 0 0 0;
-  line-height:44px;
+  line-height:48px;
+  background:var(--surface);
 }
 
 .header-left{display:flex;align-items:center;gap:10px}
@@ -47,7 +48,7 @@ header{
 main{
   /* 3-column layout: Sidebar (232px) + Workspace (1fr) + Details (240px) */
   display:grid;
-  grid-template-columns:232px 1fr 240px;
+  grid-template-columns:256px 1fr 240px;
   gap:16px;
   margin:0;
   padding:0;
@@ -146,7 +147,7 @@ label:first-of-type{margin-top:0}
 /* UTILITIES */
 .muted{font-size:12px;color:var(--muted)}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.6 ui-monospace,monospace;color:#b7ccdb}
-hr{margin:8px 0;border:none;border-top:1px solid #ddd}
+hr{margin:8px 0;border:none;border-top:1px solid rgba(41,61,84,.4)}
 
 
 /* Help inline text — ALWAYS HIDDEN (use help-trigger/tooltip instead) */
@@ -177,12 +178,12 @@ hr{margin:8px 0;border:none;border-top:1px solid #ddd}
 
 /* Legend text in graph section */
 .legend{
-  font-size:12px;
+  font-size:11px;
   color:var(--muted);
   margin:12px 0;
   line-height:1.5;
-  padding:8px 12px;
-  background:rgba(41,64,84,0.2);
+  padding:6px 12px;
+  background:rgba(41,64,84,.15);
   border-left:3px solid var(--accent);
   border-radius:4px;
 }
@@ -277,13 +278,15 @@ hr{margin:8px 0;border:none;border-top:1px solid #ddd}
 /* Horizontal row of buttons (e.g. sekcja 3. Urządzenia i dostęp) */
 .button-row{
   display:flex;
-  flex-direction:column;
+  flex-direction:row;
   gap:8px;
+  flex-wrap:wrap;
   margin-top:8px;
 }
 
 .button-row button{
-  width:100%;
+  flex:1;
+  min-width:0;
   text-align:left;
   padding:10px 14px;
 }
@@ -485,7 +488,7 @@ input[type="number"]::-webkit-inner-spin-button{
 
 
 /* FOOTER */
-footer{padding:20px 0;color:var(--muted);font-size:11px}
+footer{padding:6px 16px;color:var(--muted);font-size:11px;border-top:1px solid var(--line)}
 
 /* DASH COMPONENTS */
 .dash-input-container{display:flex;background:#0d1b28;border:1px solid #395168;color:#e5edf3;border-radius:6px}
@@ -591,6 +594,7 @@ footer{padding:20px 0;color:var(--muted);font-size:11px}
   box-sizing:border-box;
   display:flex;
   align-items:center;
+  justify-content:space-between;
 }
 
 .rail-trigger:hover{
@@ -607,7 +611,7 @@ footer{padding:20px 0;color:var(--muted);font-size:11px}
   max-height: calc(100vh - 140px);
   overflow-y: auto;
   background: #132333;
-  border: 1px solid var(--line);
+  border: 1px solid #2c6cc9;
   border-radius: 8px;
   padding: 16px;
   z-index: 20;
@@ -727,7 +731,7 @@ aside.settings.settings{padding:0;overflow:hidden}
 .step.done .step-num{border-color:var(--step-done);color:var(--step-done);background:rgba(74,217,145,.1)}
 .step.active .step-num{border-color:var(--step-active);color:#fff;background:var(--step-active)}
 .step.warn .step-num{border-color:#f5a623;color:#f5a623}
-.step.disabled-step{opacity:.4}
+.step.disabled-step{opacity:.5}
 
 .step-num{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;border:2px solid var(--step-pending);color:var(--step-pending);background:transparent;transition:all .2s}
 .step-body{flex:1 1 auto;min-width:0}
@@ -806,7 +810,7 @@ main{grid-template-rows:1fr}
   position:fixed;
   bottom:0;
   left:0;
-  width:232px;
+  width:256px;
   z-index:100;
   background:var(--surface);
   border-top:1px solid var(--line);
@@ -814,3 +818,36 @@ main{grid-template-rows:1fr}
 }
 /* Dodaj padding-bottom do scrollowalnego obszaru żeby treść nie schowała się pod fixed footer */
 .sidebar-scroll{padding-bottom:190px}
+
+/* ═══════════════════════════════════════════════════════════
+   UI Phase 2 — fix batch: badge, filter/export compact, chevrons, draft, scan gradient
+   ═══════════════════════════════════════════════════════════ */
+
+/* P1.1 Badge LIVE */
+.mode-badge{background:#2c6cc9;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.mode-badge.offline{background:#5a3e3e;color:#f2b8b8}
+.status-dot{width:6px;height:6px;border-radius:50%;background:#4ad991;display:inline-block}
+
+/* P1.4 Filter-bar compact */
+.filter-bar select,.filter-bar input{height:28px;font-size:12px;padding:0 8px}
+.filter-bar button{height:28px;font-size:11px;padding:0 10px}
+.filter-bar .dash-dropdown .Select-control{height:28px!important;min-height:28px!important}
+.filter-bar input[type=text]{min-width:160px;flex:1 1 auto}
+
+/* P1.5 Export-bar compact */
+.export-bar select,.export-bar button{height:28px;font-size:11px;padding:0 8px}
+.export-bar .dash-dropdown .Select-control{min-height:28px!important;height:28px!important}
+
+/* P3.4 Chevron in rail-trigger */
+.chev{color:var(--muted);font-size:11px;flex-shrink:0;margin-left:auto}
+
+/* P3.7 Draft indicator */
+.draft-indicator{width:8px;height:8px;border-radius:50%;background:#f5a623;flex-shrink:0;display:none}
+.draft-indicator.visible{display:inline-block}
+
+/* P4.3 SKANUJ gradient */
+.scan-btn.primary,button#start.primary{background:linear-gradient(135deg,#4a9eff,#2c7aed)!important;border-color:#4a9eff}
+.scan-btn.primary:hover,button#start.primary:hover{background:linear-gradient(135deg,#5aadff,#3d8aff)!important}
+
+/* P4.5 Textarea focus expand */
+#management-ranges:focus{height:80px!important}
