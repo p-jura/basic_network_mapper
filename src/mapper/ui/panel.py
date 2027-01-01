@@ -845,4 +845,95 @@ def create_panel(control, assets):
         except Exception:
             return hide, '', {'display': 'block'}, hide, hide
 
+    # ── UI Phase 2: Stepper + progress + empty state callbacks ──
+
+    @app.callback(
+        Output('step1-num', 'className'),
+        Output('step1-status', 'children'),
+        Output('step1-status', 'className'),
+        Output('step1-container', 'className'),
+        Output('step2-num', 'className'),
+        Output('step2-status', 'children'),
+        Output('step2-status', 'className'),
+        Output('step2-container', 'className'),
+        Output('step3-num', 'className'),
+        Output('step3-status', 'children'),
+        Output('step3-status', 'className'),
+        Output('step3-container', 'className'),
+        Output('step4-num', 'className'),
+        Output('step4-container', 'className'),
+        Output('step-devices', 'className'),
+        Output('prog-1', 'className'),
+        Output('prog-2', 'className'),
+        Output('prog-3', 'className'),
+        Output('prog-4', 'className'),
+        Output('start-reason', 'children', allow_duplicate=True),
+        Input('source-mode', 'value'),
+        Input('interface', 'value'),
+        Input('cidr', 'value'),
+        Input('management-ranges', 'value'),
+        Input('preview', 'children'),
+        Input('form-project', 'data'),
+        prevent_initial_call=True
+    )
+    def update_stepper(mode, interface, cidr, ranges_text, preview, form_project):
+        """Update stepper step classes, progress segments and disabled-reason."""
+        s1_done = mode in {'local', 'managed', 'combined'}
+        s2_done = bool(interface and cidr and cidr.strip()) if mode in {'local', 'combined'} else (mode == 'managed')
+        devices_enabled = mode in {'managed', 'combined'}
+        s3_done = bool(ranges_text and ranges_text.strip())
+        placeholder = 'Wybierz projekt i sposób odkrywania'
+        s4_done = bool(preview and isinstance(preview, str) and placeholder not in preview and 'Szkic zmieniony' not in preview)
+
+        def step_cls(done, active=False):
+            return 'step done' if done else ('step active' if active else 'step')
+
+        def prog_cls(done, active=False):
+            return 'progress-segment done' if done else ('progress-segment active' if active else 'progress-segment')
+
+        s1_active = not s1_done
+        s2_active = s1_done and not s2_done
+        s3_active = s1_done and s2_done and not s3_done
+        s4_active = s1_done and s2_done and s3_done and not s4_done
+
+        s1_text = ('✓ Tryb wybrany', 'step-status ok') if s1_done else ('Wybierz tryb odkrywania', 'step-status pending')
+        s2_text = ('✓ Sieć skonfigurowana', 'step-status ok') if s2_done else ('Skonfiguruj sieć', 'step-status pending')
+        s3_text = ('✓ Zakresy ustawione', 'step-status ok') if s3_done else ('Podaj dozwolone zakresy', 'step-status pending')
+
+        if not form_project:
+            reason = 'Wybierz projekt'
+        elif not s1_done:
+            reason = 'Wybierz tryb odkrywania w kroku 1'
+        elif not s2_done:
+            reason = 'Skonfiguruj sieć i zakres w kroku 2'
+        elif not s3_done:
+            reason = 'Podaj dozwolone zakresy w kroku 3'
+        elif not s4_done:
+            reason = 'Sprawdź konfigurację w kroku 4'
+        else:
+            reason = ''
+
+        return (
+            'step-num', s1_text[0], s1_text[1], step_cls(s1_done, s1_active),
+            'step-num', s2_text[0], s2_text[1], step_cls(s2_done, s2_active),
+            'step-num', s3_text[0], s3_text[1], step_cls(s3_done, s3_active),
+            'step-num', step_cls(s4_done, s4_active),
+            'step' if devices_enabled else 'step disabled-step',
+            prog_cls(s1_done, s1_active),
+            prog_cls(s2_done, s2_active),
+            prog_cls(s3_done, s3_active),
+            prog_cls(s4_done, s4_active),
+            reason,
+        )
+
+    @app.callback(
+        Output('map-empty-state', 'style'),
+        Input('map', 'elements')
+    )
+    def toggle_map_empty_state(elements):
+        """Show empty state when map has no elements."""
+        if not elements:
+            return {'display': 'flex'}
+        return {'display': 'none'}
+
     return app

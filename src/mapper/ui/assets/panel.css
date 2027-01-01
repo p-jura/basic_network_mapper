@@ -708,3 +708,109 @@ footer{padding:20px 0;color:var(--muted);font-size:11px}
 .row-btn-danger:hover{
   border-color:#d14b4b;
 }
+
+/* ═══════════════════════════════════════════════════════════
+   UI Phase 2 — stepper, sticky footer, filter-bar, exports
+   ═══════════════════════════════════════════════════════════ */
+
+:root{--step-done:#4ad991;--step-active:#4a9eff;--step-pending:#3a4f66}
+
+/* Sidebar layout: flex column with scroll + sticky */
+aside.settings.settings{padding:0;overflow:hidden}
+.settings{display:flex;flex-direction:column;overflow:hidden;padding:0}
+.sidebar-scroll{flex:1 1 auto;overflow-y:auto;padding:16px 16px 0;min-height:0}
+.sidebar-sticky{flex:0 0 auto;padding:12px 16px;border-top:1px solid var(--line);background:var(--surface)}
+
+/* Stepper steps */
+.step{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid rgba(41,61,84,.4);align-items:flex-start}
+.step:last-child{border-bottom:none}
+.step.done .step-num{border-color:var(--step-done);color:var(--step-done);background:rgba(74,217,145,.1)}
+.step.active .step-num{border-color:var(--step-active);color:#fff;background:var(--step-active)}
+.step.warn .step-num{border-color:#f5a623;color:#f5a623}
+.step.disabled-step{opacity:.4}
+
+.step-num{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;border:2px solid var(--step-pending);color:var(--step-pending);background:transparent;transition:all .2s}
+.step-body{flex:1 1 auto;min-width:0}
+.step-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px}
+.step-hint{font-size:11px;color:var(--muted);line-height:1.4}
+.step-status{font-size:11px;margin-top:2px}
+.step-status.ok{color:var(--step-done)}
+.step-status.pending{color:var(--muted)}
+.step-status.warn{color:#f5a623}
+
+/* SCAN button */
+.scan-btn{width:100%;height:44px;font-size:15px;font-weight:700;letter-spacing:.3px;border-radius:8px;justify-content:center}
+
+/* Disabled reason text */
+.disabled-reason{font-size:11px;color:#f5a623;text-align:center;margin-top:6px;line-height:1.3;min-height:16px}
+
+/* Progress bar */
+.progress-bar{display:flex;gap:4px;margin-bottom:8px}
+.progress-segment{flex:1;height:4px;border-radius:2px;background:var(--step-pending);transition:background .3s}
+.progress-segment.done{background:var(--step-done)}
+.progress-segment.active{background:var(--step-active)}
+.progress-segment.warn{background:#f5a623}
+
+/* Filter bar */
+.filter-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 12px;background:rgba(19,35,51,.6);border:1px solid var(--line);border-radius:8px;margin-bottom:8px;flex:0 0 auto}
+.filter-bar > *{flex-shrink:0}
+.filter-bar .dash-dropdown{min-width:130px}
+.filter-sep{width:1px;height:20px;background:var(--line);flex-shrink:0}
+
+/* Empty state */
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1 1 auto;min-height:200px;padding:32px;text-align:center}
+.empty-state-icon{font-size:40px;margin-bottom:8px;opacity:.5}
+.empty-state-title{font-size:15px;font-weight:600;margin-bottom:4px}
+.empty-state-desc{font-size:12px;color:var(--muted);margin-bottom:16px;line-height:1.5;max-width:300px}
+
+/* Export bar */
+.export-bar{display:flex;gap:16px;flex-wrap:wrap;flex:0 0 auto;padding:8px 0;border-top:1px solid rgba(41,61,84,.4);margin-top:8px;align-items:center}
+.export-group{display:flex;gap:6px;align-items:center}
+.export-group-label{font-size:11px;color:var(--muted);white-space:nowrap;font-weight:600}
+
+/* Header project selector */
+.header-project{display:flex;align-items:center;gap:6px;flex:1 1 auto;justify-content:center;max-width:560px}
+.header-project .dash-dropdown{min-width:160px}
+.header-project input[type=text]{height:32px;width:140px;min-width:0}
+.header-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+
+/* Header grid update for 3-column layout */
+header{grid-template-columns:auto 1fr auto}
+
+/* Toast notification */
+.toast-notification{position:fixed;top:56px;right:16px;background:#1a3a2a;border:1px solid #4ad991;border-radius:8px;padding:10px 16px;color:#4ad991;font-size:13px;z-index:200;box-shadow:0 4px 16px rgba(0,0,0,.4);display:flex;align-items:center;gap:8px;animation:toastFadeInOut 5s forwards}
+@keyframes toastFadeInOut{0%{opacity:0;transform:translateY(-8px)}10%{opacity:1;transform:translateY(0)}80%{opacity:1}100%{opacity:0}}
+
+/* Rail popup arrow */
+.rail-popup::before{content:'';position:absolute;left:-8px;top:18px;border:8px solid transparent;border-right-color:var(--line)}
+
+/* UI Phase 2 — fixes */
+/* Textarea zakresów: kompaktowa w stepperze */
+#management-ranges{height:56px!important;min-height:40px;resize:vertical}
+/* Sidebar settings: pełna wysokość wymagana dla sticky footer */
+html,body,.shell{height:100%}
+main{min-height:0;flex:1 1 auto}
+aside.settings{height:100%}
+
+/* UI Phase 2 — sticky footer fix */
+/* Shell musi być przykuty do viewport, nie rosnąć do contentu */
+.shell{height:100vh!important;overflow:hidden}
+main{overflow:hidden}
+
+/* UI Phase 2 — grid row fix: wiersz gridu musi mieć 1fr nie auto */
+main{grid-template-rows:1fr}
+
+/* UI Phase 2 — sticky footer: position:fixed zamiast flex */
+/* aside nie ma constrained height w grid z auto rows; fixed daje pewny efekt */
+.sidebar-sticky{
+  position:fixed;
+  bottom:0;
+  left:0;
+  width:232px;
+  z-index:100;
+  background:var(--surface);
+  border-top:1px solid var(--line);
+  padding:12px 16px
+}
+/* Dodaj padding-bottom do scrollowalnego obszaru żeby treść nie schowała się pod fixed footer */
+.sidebar-scroll{padding-bottom:190px}

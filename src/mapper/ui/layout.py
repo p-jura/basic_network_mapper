@@ -187,43 +187,114 @@ def create(control):
                          if control.offline else 'Tryb na żywo — aktywne odkrywanie sieci jest możliwe.'),
                 html.Span(id='header-info', className='header-info'),
                 html.Span('💾', className='draft-indicator', title='Niezapisany szkic pozostaje tylko w tej karcie')
-            ])
-        ]),
-        html.Div(className='project-bar', children=[
-            html.Div(dcc.Dropdown(id='project', options=projects(control.root), placeholder='Projekt',
-                                clearable=False, style={'minWidth': '180px'}),
-                     title='Wybierz projekt roboczy. Każdy projekt ma osobną, izolowaną konfigurację i historię.'),
-            dcc.Input(id='new-name', type='text', placeholder='Nazwa nowego projektu',
-                      style={'minWidth': '160px'}),
-            button('+ Utwórz', 'create', title='Utwórz nowy projekt'),
-            button('🔄', 'refresh-projects', title='Odśwież listę projektów'),
-            html.Div(className='project-menu-more', children=[
-                html.Button('⋮', id='project-menu-toggle', className='menu-toggle', 
-                           title='Więcej opcji'),
-                html.Div(id='project-menu-dropdown', className='project-menu-dropdown', 
-                        style={'display': 'none'}, children=[
-                    dcc.Upload(children=html.A('⬆️ Importuj JSON', href='#'), 
-                              id='upload', multiple=False, accept='.json',
-                              style={'display': 'block', 'padding': '8px 12px'}),
-                    html.A('📋 Demo offline', href='#', id='demo-link', 
-                          style={'display': 'block', 'padding': '8px 12px'},
-                          n_clicks=0),
+            ]),
+            html.Div(className='header-project', children=[
+                html.Div(dcc.Dropdown(id='project', options=projects(control.root), placeholder='Projekt',
+                                    clearable=False, style={'minWidth': '180px'}),
+                         title='Wybierz projekt roboczy. Każdy projekt ma osobną, izolowaną konfigurację i historię.'),
+                dcc.Input(id='new-name', type='text', placeholder='Nazwa nowego projektu',
+                          style={'minWidth': '160px'}),
+                button('+ Utwórz', 'create', title='Utwórz nowy projekt'),
+                button('🔄', 'refresh-projects', title='Odśwież listę projektów'),
+                html.Div(className='project-menu-more', children=[
+                    html.Button('⋮', id='project-menu-toggle', className='menu-toggle',
+                               title='Więcej opcji'),
+                    html.Div(id='project-menu-dropdown', className='project-menu-dropdown',
+                            style={'display': 'none'}, children=[
+                        dcc.Upload(children=html.A('⬆️ Importuj JSON', href='#'),
+                                  id='upload', multiple=False, accept='.json',
+                                  style={'display': 'block', 'padding': '8px 12px'}),
+                        html.A('📋 Demo offline', href='#', id='demo-link',
+                              style={'display': 'block', 'padding': '8px 12px'},
+                              n_clicks=0),
+                    ])
                 ])
-            ])
+            ]),
+            html.Div(id='header-status', className='header-right', children=[
+                html.Span(id='header-project-status', className='header-project-status')
+            ]),
         ]),
 
         html.Div(id='message',role='status',className='message'),
         html.Main([
             html.Aside([
+                # ── sidebar-scroll: scrollable configuration steps ──
                 html.Div([
-                    button('⚙ Tryb odkrywania','open-source-mode-popup', className='rail-trigger',
-                           title='Wybierz, co chcesz odkryć: sieć tego komputera, routery/switche lub oba źródła.'),
-                    button('🖥 Urządzenia i dostęp','open-devices-popup', className='rail-trigger',
-                           title='Dodaj profile dostępu i urządzenia startowe do odczytu SNMP/SSH.'),
-                    button('⚡ Zaawansowane (JSON)','open-advanced-popup', className='rail-trigger',
-                           title='Edycja źródłowego JSON urządzeń, profili, zakresów i limitów.'),
-                ], className='rail-menu'),
+                    # Step 1: Tryb odkrywania
+                    html.Div([
+                        html.Div('1', id='step1-num', className='step-num'),
+                        html.Div([
+                            html.Div('1. Tryb odkrywania', className='step-title'),
+                            html.Div(id='step1-status', className='step-status pending'),
+                            button('⚙ Tryb odkrywania','open-source-mode-popup', className='rail-trigger',
+                                   title='Wybierz, co chcesz odkryć: sieć tego komputera, routery/switche lub oba źródła.'),
+                        ], className='step-body'),
+                    ], id='step1-container', className='step'),
 
+                    # Step 2: Sieć i zakres
+                    html.Div([
+                        html.Div('2', id='step2-num', className='step-num'),
+                        html.Div([
+                            html.Div('2. Sieć i zakres', className='step-title'),
+                            html.Div(id='step2-status', className='step-status pending'),
+                            button('🔧 Konfiguruj sieć','open-network-config'),
+                            button('⚡ Limity skanowania','open-limits-config'),
+                        ], className='step-body'),
+                    ], id='step2-container', className='step'),
+
+                    # Step 2b: Urządzenia i dostęp (disabled by default)
+                    html.Div([
+                        html.Div('⬡', id='step2b-num', className='step-num'),
+                        html.Div([
+                            html.Div('Urządzenia i dostęp', className='step-title'),
+                            html.Div('Wymaga trybu Routery/switche', className='step-hint'),
+                            html.Div(id='step2b-status', className='step-status pending'),
+                            button('🖥 Urządzenia i dostęp','open-devices-popup', className='rail-trigger',
+                                   title='Dodaj profile dostępu i urządzenia startowe do odczytu SNMP/SSH.'),
+                        ], className='step-body'),
+                    ], id='step-devices', className='step disabled-step'),
+
+                    # Step 3: Dozwolone zakresy
+                    html.Div([
+                        html.Div('3', id='step3-num', className='step-num'),
+                        html.Div([
+                            html.Div('3. Dozwolone zakresy', className='step-title'),
+                            html.Div(id='step3-status', className='step-status pending'),
+                            label('Dozwolone zakresy zarządzania', 'ranges', required=True),
+                            help_inline("Zakresy IPv4 w notacji CIDR. Urządzenia spoza tych zakresów będą ignorowane", "192.0.2.0/24\n10.0.0.0/8"),
+                            dcc.Textarea(id='management-ranges',value='',placeholder='Jeden prefiks w wierszu, np. 192.0.2.0/24'),
+                            html.Div(id='management-ranges-status', role='alert', className='validation-error'),
+                        ], className='step-body'),
+                    ], id='step3-container', className='step'),
+
+                    html.Hr(),
+
+                    # Step 4: Sprawdź i zapisz
+                    html.Div([
+                        html.Div('4', id='step4-num', className='step-num'),
+                        html.Div([
+                            html.Div('4. Sprawdź i zapisz', className='step-title'),
+                            html.Div(id='editor-pending-text',className='muted'),
+                            html.Div([
+                                button('Zapisz konfigurację','save'),
+                                button('Sprawdź konfigurację — bez skanowania','prepare',disabled=control.offline,
+                                       title='Sprawdza konfigurację i pokazuje plan bez sondowania hostów ani odczytów SNMP/SSH. Podgląd jest ważny 120 sekund.'),
+                            ]),
+                            html.Div(id='save-success', className='save-success-message'),
+                            html.Pre(id='preview',children='Wybierz projekt i sposób odkrywania, następnie sprawdź konfigurację.',className='preview'),
+                        ], className='step-body'),
+                    ], id='step4-container', className='step'),
+
+                    html.Hr(),
+
+                    # Advanced JSON editor trigger (less prominent)
+                    button('⚡ Zaawansowane (JSON)','open-advanced-popup', className='rail-trigger',
+                           title='Edycja źródłowego JSON urządzeń, profili, zakresów i limitów.',
+                           style={'fontSize':'12px','height':'30px','marginBottom':'12px'}),
+
+                ], className='sidebar-scroll'),
+
+                # ── Rail popups (fixed position, outside scroll) ──
                 html.Div([
                     html.Div([html.H3('Tryb odkrywania'),
                               button('✕','source-mode-popup-close', className='rail-popup-close', title='Zamknij')],
@@ -232,18 +303,15 @@ def create(control):
                         {'label':'Sieć tego komputera','value':'local'},{'label':'Routery i switche','value':'managed'},
                         {'label':'Sieć komputera oraz urządzenia','value':'combined'}]),
                     html.P('Zapisany wynik można otworzyć niezależnie od tego wyboru.',className='muted'),
-                    html.Div([
-                        button('🔧 Konfiguruj sieć','open-network-config'),
-                        button('⚡ Limity skanowania','open-limits-config')
-                    ], className='button-group', id='local-section'),
+                    html.Div(html.P('Sieć i limity konfiguruj w kroku 2 poniżej.',className='muted'), className='button-group', id='local-section'),
                 ], id='source-mode-popup', className='rail-popup', style={'display':'none'}),
 
                 html.Div([
                     html.Div([html.H3('Urządzenia i dostęp'),
                               button('✕','devices-popup-close', className='rail-popup-close', title='Zamknij')],
                              className='rail-popup-head'),
-                    html.P('Ta sekcja dotyczy tylko trybu odkrywania „Routery i switche” lub '
-                           '„Sieć komputera oraz urządzenia”. Wybierz jeden z nich w „Tryb odkrywania”, '
+                    html.P('Ta sekcja dotyczy tylko trybu odkrywania „Routery i switche" lub '
+                           '„Sieć komputera oraz urządzenia". Wybierz jeden z nich w „Tryb odkrywania", '
                            'aby dodać profile dostępu i urządzenia startowe.',
                            id='managed-section-hint', className='muted'),
                     *[html.Div(devices, id='managed-section', style={'display':'none'})],
@@ -258,24 +326,22 @@ def create(control):
                     label('Dozwolone zakresy'),dcc.Textarea(id='ranges',value='[]'),label('Wszystkie limity'),dcc.Textarea(id='limits',value='{}')
                 ], id='advanced-popup', className='rail-popup', style={'display':'none'}),
 
-                label('Dozwolone zakresy zarządzania', 'ranges', required=True),
-                help_inline("Zakresy IPv4 w notacji CIDR. Urządzenia spoza tych zakresów będą ignorowane", "192.0.2.0/24\n10.0.0.0/8"),
-                dcc.Textarea(id='management-ranges',value='',placeholder='Jeden prefiks w wierszu, np. 192.0.2.0/24'),
-                html.Div(id='management-ranges-status', role='alert', className='validation-error'),
-
-                group('Sprawdź i rozpocznij',[
-                    html.Div(id='editor-pending-text',className='muted'),button('Zapisz konfigurację','save'),
-                    html.Div(id='save-success', className='save-success-message'),
-                    html.Div([button('Sprawdź konfigurację — bez skanowania','prepare',disabled=control.offline,
-                                      title='Sprawdza konfigurację i pokazuje plan bez sondowania hostów ani odczytów SNMP/SSH. Podgląd jest ważny 120 sekund.')],className='action-help'),
-                    html.Pre(id='preview',children='Wybierz projekt i sposób odkrywania, następnie sprawdź konfigurację.',className='preview'),
-                    html.Div([button('🔍 SKANUJ SIEĆ','start',disabled=True,className='primary',
-                                      title='Uruchamia dokładnie sprawdzony plan. Najpierw wybierz projekt, zapisz edycję urządzeń/profili i przygotuj aktualny podgląd.')],className='action-help'),
+                # ── sidebar-sticky: always visible scan controls ──
+                html.Div([
+                    html.Div([
+                        html.Div(id='prog-1', className='progress-segment'),
+                        html.Div(id='prog-2', className='progress-segment'),
+                        html.Div(id='prog-3', className='progress-segment'),
+                        html.Div(id='prog-4', className='progress-segment'),
+                    ], id='config-progress', className='progress-bar'),
+                    button('🔍 SKANUJ SIEĆ','start',disabled=True,className='scan-btn primary',
+                           title='Uruchamia dokładnie sprawdzony plan. Najpierw wybierz projekt, zapisz edycję urządzeń/profili i przygotuj aktualny podgląd.'),
                     html.Div(id='spinner-container', style={'display':'none'}, children=[html.Div(className='spinner'),html.Div('Skanowanie w toku...', className='spinner-text'),html.Div(id='spinner-progress', className='spinner-progress')]),
-                    html.Div(id='start-reason',className='muted'),
+                    html.Div(id='start-reason', className='disabled-reason'),
                     button('Przerwij bieżące odkrywanie','cancel',style={'display':'none'}),
                     button('Wyłącz kolejne uruchomienia','disarm',style={'display':'none'}),
-                    html.Pre(id='status',className='status')])
+                    html.Pre(id='status',className='status'),
+                ], className='sidebar-sticky'),
             ],className='settings'),
             html.Section([
                 html.Div([html.H2('Mapa i zapisane wyniki'),html.Span(id='snapshot-meta',className='muted')],className='map-heading'),
@@ -283,6 +349,7 @@ def create(control):
                                     title='Wybierz, który zapisany wynik wczytać do podglądu mapy.'),
                     button('Pokaż zapisany wynik','load',
                            title='Wczytuje wybrany zapisany wynik bez uruchamiania nowego skanowania.'),
+                    html.Div(className='filter-sep'),
                     text('search','Szukaj IP / MAC / nazwy',debounce=True),
                     html.Div(dcc.Dropdown(id='vlan',options=[{'label':'Wszystkie VLAN-y','value':'all'},{'label':'VLAN nieustalony','value':'unknown'}],value='all',clearable=False),
                                  title='Filtruje VLAN ustalony z danych infrastruktury. Nie zmienia VLAN-u laptopa; sam adres IPv4 nie potwierdza numeru VLAN.'),
@@ -290,21 +357,36 @@ def create(control):
                     button('Dopasuj i ułóż','layout',
                            title='Przelicza układ grafu i dopasowuje widok do wszystkich widocznych węzłów.'),
                     button('Wyczyść filtry','clear-filters',
-                           title='Resetuje wyszukiwanie, VLAN i przełącznik hostów do wartości domyślnych.')],className='filters'),
+                           title='Resetuje wyszukiwanie, VLAN i przełącznik hostów do wartości domyślnych.'),
+                    html.Div(className='filter-sep'),
+                ],className='filter-bar'),
                 html.P('Wspólna sieć nie oznacza bezpośredniego kabla. Linie przerywane: relacja logiczna lub kandydat. Niebieska: LLDP. Zielona: przypisanie z dowodów.',className='legend'),
+                html.Div(id='map-empty-state', className='empty-state', style={'display':'flex'}, children=[
+                    html.Div('🗺️', className='empty-state-icon'),
+                    html.Div('Mapa jest pusta', className='empty-state-title'),
+                    html.Div('Wybierz projekt, skonfiguruj odkrywanie i uruchom skan, aby zobaczyć mapę sieci. Możesz też wczytać zapisany wynik.', className='empty-state-desc'),
+                ]),
                 html.Div(id='visible-count',className='muted'),cyto.Cytoscape(id='map',elements=[],layout={'name':'circle','padding':65},stylesheet=STYLES,minZoom=.05,maxZoom=3,responsive=False,style={'height':'60vh','minHeight':'350px','width':'100%'}),
-                html.Div([html.Div(dcc.Dropdown(id='image-format',value='png',clearable=False,style={'minWidth':'140px'},
-                        options=[{'label':'PNG widoku','value':'png'},{'label':'SVG widoku','value':'svg'}]),
-                                    title='Format pliku obrazu eksportowanego z widoku mapy.'),
-                    button('Eksportuj obraz','export-image',
-                           title='Obraz obejmuje widoczny kadr i aktualne filtry. Eksport JSON/CSV zawiera pełny wybrany wynik.'),
-                    html.Div(dcc.Dropdown(id='format',value='topology-json',clearable=False,options=[{'label':t,'value':v} for t,v in [
-                        ('Topologia JSON — pełny wynik','topology-json'),('Urządzenia CSV','nodes-csv'),('Relacje CSV','edges-csv'),('Źródła JSON — do odtworzenia','source-json'),('Obserwacje CSV','source-csv')]]),
-                                 title='Format danych do eksportu: pełna topologia, same węzły/relacje w CSV, lub surowe źródła do odtworzenia.'),
-                    button('Zapisz prywatny eksport','export',
-                           title='Zapisuje eksport lokalnie w katalogu projektu; sekrety są redagowane przed zapisem.'),
-                    button('Pobierz kopię','download-data',
-                           title='Pobiera wybrany format danych jako plik na dysk.')],className='exports'),
+                html.Div([
+                    html.Div([
+                        html.Span('Obraz:', className='export-group-label'),
+                        html.Div(dcc.Dropdown(id='image-format',value='png',clearable=False,style={'minWidth':'140px'},
+                                options=[{'label':'PNG widoku','value':'png'},{'label':'SVG widoku','value':'svg'}]),
+                                        title='Format pliku obrazu eksportowanego z widoku mapy.'),
+                        button('Eksportuj obraz','export-image',
+                               title='Obraz obejmuje widoczny kadr i aktualne filtry. Eksport JSON/CSV zawiera pełny wybrany wynik.'),
+                    ], className='export-group'),
+                    html.Div([
+                        html.Span('Dane:', className='export-group-label'),
+                        html.Div(dcc.Dropdown(id='format',value='topology-json',clearable=False,options=[{'label':t,'value':v} for t,v in [
+                            ('Topologia JSON — pełny wynik','topology-json'),('Urządzenia CSV','nodes-csv'),('Relacje CSV','edges-csv'),('Źródła JSON — do odtworzenia','source-json'),('Obserwacje CSV','source-csv')]]),
+                                     title='Format danych do eksportu: pełna topologia, same węzły/relacje w CSV, lub surowe źródła do odtworzenia.'),
+                        button('Zapisz prywatny eksport','export',
+                               title='Zapisuje eksport lokalnie w katalogu projektu; sekrety są redagowane przed zapisem.'),
+                        button('Pobierz kopię','download-data',
+                               title='Pobiera wybrany format danych jako plik na dysk.'),
+                    ], className='export-group'),
+                ],className='export-bar'),
                 html.Div(id='export-status',role='status'),html.Details([html.Summary('Historia i ograniczenia'),html.Div(id='history')],open=False)
             ],className='workspace'),html.Aside([html.H2('Szczegóły'),html.Div(id='details',children='Otwórz mapę i wybierz urządzenie lub połączenie.')],className='details')
         ]),html.Footer('Pawel Juroszek · FL Development / Dane lokalne · wyłącznie odczyt urządzeń')
