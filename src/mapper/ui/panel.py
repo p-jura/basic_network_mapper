@@ -8,7 +8,7 @@ from ..models import safe_json
 from .controller import digest
 from .data import projects, config_read, save_config, import_upload, read_view, export_private, forbidden
 from .graph import project, vlans, details, STYLES
-from .forms import seed_value, profile_value, device_rows, profile_rows
+from .forms import seed_value, profile_value, device_rows, profile_rows, validate_cidr
 
 
 def status_text(status):
@@ -162,23 +162,11 @@ def create_panel(control, assets):
             print(f"Auto-detect error: {e}")
             return no_update, no_update, f'❌ Błąd auto-detektu: {str(e)}'
 
-    @app.callback(Output('save-success', 'children'),
-                  Input('save', 'n_clicks'),
-                  State('project', 'value'),
-                  prevent_initial_call=True)
-    def show_save_success(n_clicks, pid):
-        """Pokaż komunikat sukcesu po zapisaniu konfiguracji (FIX #1)"""
-        if not pid:
-            return html.Div('❌ Brak projektu', className='error-message')
-        return html.Div([
-            html.Span('✅ ', style={'fontSize': '14px', 'marginRight': '6px'}),
-            html.Span('Konfiguracja zapisana!')
-        ], className='success-message')
-
     @app.callback(Output('save', 'disabled'), Output('prepare', 'disabled'), Output('start', 'disabled'), Output('start-reason','children'),
                   Output('save', 'title'), Output('prepare', 'title'), Output('start', 'title'),
-                  Input('project', 'value'), Input('form-project', 'data'), Input('approval', 'data'), Input('source-mode','value'), Input('editors-pending','data'))
-    def ready(pid, loaded, approval, mode, editing):
+                  Input('project', 'value'), Input('form-project', 'data'), Input('approval', 'data'), Input('source-mode','value'), Input('editors-pending','data'),
+                  Input('cidr-status', 'children'))
+    def ready(pid, loaded, approval, mode, editing, cidr_status):
         pending = not pid or loaded != pid
         invalid = mode not in {'local','managed','combined'} or bool(editing)
         reason = ('Wybierz projekt i poczekaj na wczytanie ustawień.' if pending else
@@ -215,7 +203,10 @@ def create_panel(control, assets):
         elif not approval:
             start_tooltip = 'Sprawdź konfigurację — bez skanowania (przycisk poniżej) aby wygenerować podgląd'
         
-        return (pending or invalid, pending or invalid or control.offline, 
+        cidr_error = mode in {'local', 'combined'} and str(cidr_status or '').startswith('❌')
+        if cidr_error:
+            prepare_tooltip = 'Popraw zakres IPv4 w kroku 2.'
+        return (pending or invalid, pending or invalid or control.offline or cidr_error,
                 pending or invalid or control.offline or not approval or bool((approval or {}).get('missing')), 
                 reason, save_tooltip, prepare_tooltip, start_tooltip)
 
@@ -229,6 +220,7 @@ def create_panel(control, assets):
     @app.callback(Output('project', 'options'), Output('project', 'value'), Output('view-ref', 'data'),
                   Output('job-ref', 'data'), Output('approval', 'data'), Output('preview', 'children'),
                   Output('message', 'children'), Output('snapshot', 'options'), Output('status', 'children'), Output('snapshot', 'value'),
+                  Output('save-success', 'hidden'), Input('dismiss-save', 'n_clicks'),
                   Input('create', 'n_clicks'), Input('demo-link', 'n_clicks'), Input('refresh-projects', 'n_clicks'),
                   Input('upload', 'contents'), Input('project', 'value'), Input('load', 'n_clicks'),
                   Input('save', 'n_clicks'), Input('prepare', 'n_clicks'), Input('start', 'n_clicks'),
@@ -241,12 +233,16 @@ def create_panel(control, assets):
                   State('job-ref', 'data'), State('approval', 'data'), State('repeat', 'value'), State('minutes', 'value'),
                   State('interface-facts','data'), State('device-modal','is_open'), State('profile-modal','is_open'),
                   prevent_initial_call=True)
-    def actions(_create, _demo, _refresh, upload, pid, _load, _save, _prepare, _start, _cancel, _disarm, _poll,
+    def actions(_dismiss, _create, _demo, _refresh, upload, pid, _load, _save, _prepare, _start, _cancel, _disarm, _poll,
                 interface, cidr, seeds, profiles, ranges, limits, recursive, recursive_profile,
                 mode, range_text, rate, parallel, timeout, editing, loaded_project, name, cycle, ref, jobref, approval, repeat, minutes, facts,
                 device_modal_open, profile_modal_open):
-        output = [no_update] * 10
+        output = [no_update] * 11
         trigger = ctx.triggered_id
+        if trigger in {'dismiss-save', 'save', 'project'}:
+            output[10] = True
+        if trigger == 'dismiss-save':
+            return output
         try:
             if trigger in {'save', 'prepare', 'start'} and (not pid or loaded_project != pid):
                 raise MapperError('PROJECT_FORM_NOT_READY')
@@ -313,6 +309,7 @@ def create_panel(control, assets):
                 save_config(control.root, pid, cfg)
                 output[4] = None
                 if trigger == 'save':
+                    output[10] = False
                     output[6] = 'Zapisano konfigurację bez sekretów. Nowy start wymaga podglądu.'
                     return output
                 job_id = control.prepare(pid)
@@ -357,7 +354,7 @@ def create_panel(control, assets):
             history_view = html.Div([html.Ul(source_items) if source_items else None,html.Ul(warning_items) if warning_items else html.P('Brak dodatkowych ostrzeżeń.'), html.P(f"Zdarzenia historii: {len(data['history'])}"),html.Details([html.Summary('Szczegóły dowodów i historii'),html.Pre(json.dumps({'zdarzenia':data['history'],'ostrzeżenia':g['warnings']},ensure_ascii=False,indent=2))])])
             return elements, count, meta, defaults + [{'label': f'VLAN {v}', 'value': str(v)} for v in vlans(g)], history_view
         except (MapperError, ValueError):
-            return [], 'Wczytaj mapę.', '', defaults, ''
+            return [], '', '(brak załadowanego wyniku)', defaults, ''
 
     app.clientside_callback(ClientsideFunction(namespace='mapper',function_name='arrange'),
                            Output('map','layout'),Input('layout','n_clicks'),Input('map','elements'))
@@ -389,7 +386,7 @@ def create_panel(control, assets):
                 rows += [html.Dt(label), html.Dd(value)]
             return html.Div([html.Dl(rows), html.Details([html.Summary('Surowe dowody i ograniczenia'), html.Pre(json.dumps(evidence, ensure_ascii=False, indent=2))])] if evidence else [html.Dl(rows)])
         except MapperError:
-            return 'Wczytaj mapę i kliknij urządzenie lub połączenie.'
+            return 'Otwórz mapę i wybierz urządzenie lub połączenie, aby zobaczyć szczegóły.'
 
     @app.callback(Output('map', 'generateImage'), Input('export-image', 'n_clicks'),
                   State('image-format', 'value'), State('view-ref', 'data'), State('project', 'value'), prevent_initial_call=True)
@@ -425,21 +422,6 @@ def create_panel(control, assets):
         except (MapperError, OSError) as exc:
             return no_update, problem(exc.code if isinstance(exc, MapperError) else 'EXPORT_FAILED')
     
-    # P0.3: Button disable on validation error
-    @app.callback(
-        Output('prepare', 'disabled', allow_duplicate=True),
-        Input('source-mode', 'value'),
-        Input('cidr-status', 'children'),
-        prevent_initial_call='initial_duplicate'
-    )
-    def disable_prepare_on_error(mode, cidr_err):
-        """Disable prepare button when validation errors present (P0.3)."""
-        if mode == 'local':
-            cidr_has_error = cidr_err and str(cidr_err).startswith('❌')
-            return cidr_has_error
-        return False
-    
-
     # FIX #9: Project menu dropdown toggle
     @app.callback(Output('project-menu-dropdown', 'style'),
                   Input('project-menu-toggle', 'n_clicks'),
@@ -500,26 +482,25 @@ def create_panel(control, assets):
     @app.callback(Output('source-mode-popup', 'style'),
                   Output('devices-popup', 'style'),
                   Output('advanced-popup', 'style'),
+                  Output('rail-popup-backdrop', 'style'),
                   Input('open-source-mode-popup', 'n_clicks'),
                   Input('open-devices-popup', 'n_clicks'),
                   Input('open-advanced-popup', 'n_clicks'),
                   Input('source-mode-popup-close', 'n_clicks'),
                   Input('devices-popup-close', 'n_clicks'),
                   Input('advanced-popup-close', 'n_clicks'),
+                  Input('rail-popup-backdrop', 'n_clicks'),
                   prevent_initial_call=True)
     def toggle_rail_popups(*_clicks):
         """Pokazuje wybrany popup, zamyka pozostałe; zamknięcie chowa wszystkie."""
         hidden = {'display': 'none'}
         shown = {'display': 'block'}
-        mapping = {
+        panels = {
             'open-source-mode-popup': (shown, hidden, hidden),
             'open-devices-popup': (hidden, shown, hidden),
             'open-advanced-popup': (hidden, hidden, shown),
-            'source-mode-popup-close': (hidden, hidden, hidden),
-            'devices-popup-close': (hidden, hidden, hidden),
-            'advanced-popup-close': (hidden, hidden, hidden),
         }
-        return mapping.get(ctx.triggered_id, (hidden, hidden, hidden))
+        return (*panels[ctx.triggered_id], shown) if ctx.triggered_id in panels else (hidden,) * 4
 
     # FIX #4: Device and Profile Modal Callbacks
 
@@ -803,136 +784,119 @@ def create_panel(control, assets):
         except MapperError as exc:
             return True, problem(exc.code), profiles_json, no_update, no_update
 
-        # FIX #8: Header info feedback (compact, responsive to state)
-    @app.callback(Output('header-info', 'children'),
-                  Input('form-project', 'data'),
-                  State('project', 'value'),
-                  State('source-mode', 'value'))
-    def update_header_info(form_data, project, mode):
-        """Show current project + mode in compact header."""
-        if not project:
-            return ""
-        try:
-            cfg = config_read(control.root, project)
-            name = str(cfg.get('name') or project)
-        except (MapperError, OSError):
-            name = project
-        mode_label = {'local': 'Sieć lokalna', 'managed': 'Urządzenia', 'combined': 'Wszystko'}.get(mode, 'tryb nie wybrany')
-        return f"Projekt: {name} · {mode_label}"
+    @app.callback(Output('header-info', 'children'), Output('header-project-status', 'className'),
+                  Input('form-project', 'data'), Input('project', 'value'))
+    def project_status(loaded, project):
+        if project and project == loaded:
+            return 'Projekt wybrany', 'header-project-status selected'
+        return ('Wczytywanie…' if project else 'Wybierz projekt'), 'header-project-status'
+
+    @app.callback(Output('draft-indicator', 'className'), Input('editors-pending', 'data'))
+    def editor_indicator(pending):
+        return 'draft-indicator visible' if pending else 'draft-indicator'
 
     # FIX #1-2: Show spinner during scanning (Phase 1)
-    # Cancel/disarm widoczne tylko gdy relevantne: cancel gdy jest aktywne zadanie,
-    # disarm gdy ustawione jest powtarzanie (zasada: nie chowac sciezki awaryjnej gdy jest potrzebna).
     @app.callback(Output('spinner-container', 'style'),
                   Output('spinner-progress', 'children'),
                   Output('status', 'style'),
-                  Output('cancel', 'style'),
                   Output('disarm', 'style'),
-                  Input('job-ref', 'data'),
-                  Input('poll', 'n_intervals'),
-                  prevent_initial_call=True)
-    def show_spinner_during_collection(job_ref, _):
-        """Display spinner + cancel during scanning; disarm only when repeat is armed."""
-        hide, show = {'display': 'none'}, {'display': 'inline-block'}
-        try:
-            st = control.status()
-            running = bool(st.get('jobs'))
-            cancel_style = show if running else hide
-            disarm_style = show if st.get('repeat') else hide
-            if running:
-                return {'display': 'block'}, 'Skanowanie w toku...', hide, cancel_style, disarm_style
-            return hide, '', {'display': 'block'}, cancel_style, disarm_style
-        except Exception:
-            return hide, '', {'display': 'block'}, hide, hide
+                  Input('job-ref', 'data'), Input('poll', 'n_intervals'))
+    def show_collection_progress(_job_ref, _tick):
+        status = control.status()
+        collection = next((job for job in status['jobs']
+                           if job['id'] == status['last_collection']), None)
+        hidden = {'display': 'none'}
+        local_jobs = any(job != collection for job in status['jobs'])
+        show_status = (local_jobs or status['repeat']) and not collection
+        progress = status_text(status) if collection else ''
+        return ({'display': 'flex'} if collection else hidden, progress,
+                {} if show_status else hidden, {} if status['repeat'] else hidden)
 
     # ── UI Phase 2: Stepper + progress + empty state callbacks ──
 
     @app.callback(
-        Output('step1-num', 'className'),
+        Output('step1-num', 'children'),
         Output('step1-status', 'children'),
         Output('step1-status', 'className'),
         Output('step1-container', 'className'),
-        Output('step2-num', 'className'),
+        Output('step2-num', 'children'),
         Output('step2-status', 'children'),
         Output('step2-status', 'className'),
         Output('step2-container', 'className'),
-        Output('step3-num', 'className'),
+        Output('step3-num', 'children'),
         Output('step3-status', 'children'),
         Output('step3-status', 'className'),
         Output('step3-container', 'className'),
-        Output('step4-num', 'className'),
+        Output('step4-num', 'children'),
         Output('step4-container', 'className'),
         Output('step-devices', 'className'),
+        Output('step2b-num', 'children'),
         Output('prog-1', 'className'),
         Output('prog-2', 'className'),
         Output('prog-3', 'className'),
         Output('prog-4', 'className'),
-        Output('start-reason', 'children', allow_duplicate=True),
-        Input('source-mode', 'value'),
-        Input('interface', 'value'),
-        Input('cidr', 'value'),
-        Input('management-ranges', 'value'),
-        Input('preview', 'children'),
-        Input('form-project', 'data'),
-        prevent_initial_call=True
+        Input('source-mode', 'value'), Input('interface', 'value'),
+        Input('cidr', 'value'), Input('management-ranges', 'value'), Input('approval', 'data'),
     )
-    def update_stepper(mode, interface, cidr, ranges_text, preview, form_project):
-        """Update stepper step classes, progress segments and disabled-reason."""
-        s1_done = mode in {'local', 'managed', 'combined'}
-        s2_done = bool(interface and cidr and cidr.strip()) if mode in {'local', 'combined'} else (mode == 'managed')
-        devices_enabled = mode in {'managed', 'combined'}
-        s3_done = bool(ranges_text and ranges_text.strip())
-        placeholder = 'Wybierz projekt i sposób odkrywania'
-        s4_done = bool(preview and isinstance(preview, str) and placeholder not in preview and 'Szkic zmieniony' not in preview)
+    def update_stepper(mode, interface, cidr, ranges_text, approval):
+        from ipaddress import IPv4Network
 
-        def step_cls(done, active=False):
-            return 'step done' if done else ('step active' if active else 'step')
+        modes = {'local': 'Sieć tego komputera', 'managed': 'Routery i switche',
+                 'combined': 'Sieć komputera oraz urządzenia'}
+        local = mode in {'local', 'combined'}
+        managed = mode in {'managed', 'combined'}
+        network_ok = bool(interface and validate_cidr(cidr)[0] == 'valid')
+        prefixes = (ranges_text or '').replace(',', ' ').split()
+        try:
+            for prefix in prefixes:
+                IPv4Network(prefix)
+            range_error = False
+        except ValueError:
+            range_error = True
 
-        def prog_cls(done, active=False):
-            return 'progress-segment done' if done else ('progress-segment active' if active else 'progress-segment')
+        mode_state = 'done' if mode in modes else 'active'
+        network_state, network_text = '', 'Interfejs, zakres IPv4, limity'
+        if mode == 'managed':
+            network_state, network_text = 'disabled-step', 'Dotyczy trybu z siecią lokalną'
+        elif local:
+            network_state = 'active'
+            if network_ok:
+                network_state, network_text = 'done', str(cidr)
 
-        s1_active = not s1_done
-        s2_active = s1_done and not s2_done
-        s3_active = s1_done and s2_done and not s3_done
-        s4_active = s1_done and s2_done and s3_done and not s4_done
+        range_state, range_text = '', 'Dotyczy odczytów urządzeń'
+        if range_error:
+            range_state, range_text = 'warn', '⚠ Sprawdź poprawność zakresów'
+        elif prefixes:
+            range_state, range_text = 'done', 'Poprawne zakresy IPv4'
+        elif managed:
+            range_state = '' if network_state == 'active' else 'active'
+            range_text = 'Podaj dozwolone zakresy'
 
-        s1_text = ('✓ Tryb wybrany', 'step-status ok') if s1_done else ('Wybierz tryb odkrywania', 'step-status pending')
-        s2_text = ('✓ Sieć skonfigurowana', 'step-status ok') if s2_done else ('Interfejs, zakres IPv4, limity', 'step-status pending')
-        s3_text = ('✓ Zakresy ustawione', 'step-status ok') if s3_done else ('Zakresy IPv4 w notacji CIDR', 'step-status pending')
+        preview_state = ''
+        if (approval or {}).get('token'):
+            preview_state = 'done'
+        elif mode in modes and network_state != 'active' and range_state not in {'active', 'warn'}:
+            preview_state = 'active'
 
-        if not form_project:
-            reason = 'Wybierz projekt'
-        elif not s1_done:
-            reason = 'Wybierz tryb odkrywania w kroku 1'
-        elif not s2_done:
-            reason = 'Interfejs, zakres IPv4, limity — krok 2'
-        elif not s3_done:
-            reason = 'Zakresy IPv4 w notacji CIDR — krok 3'
-        elif not s4_done:
-            reason = 'Sprawdź konfigurację w kroku 4'
-        else:
-            reason = ''
-
-        return (
-            'step-num', s1_text[0], s1_text[1], step_cls(s1_done, s1_active),
-            'step-num', s2_text[0], s2_text[1], step_cls(s2_done, s2_active),
-            'step-num', s3_text[0], s3_text[1], step_cls(s3_done, s3_active),
-            'step-num', step_cls(s4_done, s4_active),
-            'step' if devices_enabled else 'step disabled-step',
-            prog_cls(s1_done, s1_active),
-            prog_cls(s2_done, s2_active),
-            prog_cls(s3_done, s3_active),
-            prog_cls(s4_done, s4_active),
-            reason,
-        )
+        states = [mode_state, network_state, range_state, preview_state]
+        titles = [modes.get(mode, 'Wybierz tryb odkrywania'), network_text, range_text]
+        output = []
+        for number, state in enumerate(states, 1):
+            output.append('✓' if state == 'done' else '—' if state == 'disabled-step' else str(number))
+            if number <= len(titles):
+                status = {'done': 'ok', 'warn': 'warn'}.get(state, 'pending')
+                output.extend([titles[number - 1], f'step-status {status}'])
+            output.append(f'step {state}'.strip())
+        output.extend(['step' if managed else 'step disabled-step', '2b' if managed else '—'])
+        return [*output, *(f'progress-segment {state}'.strip() for state in states)]
 
     @app.callback(
         Output('map-empty-state', 'style'),
-        Input('map', 'elements')
+        Input('visible-count', 'children')
     )
-    def toggle_map_empty_state(elements):
-        """Show empty state when map has no elements."""
-        if not elements:
+    def toggle_map_empty_state(count):
+        """A loaded result may contain zero matching nodes after filtering."""
+        if not count:
             return {'display': 'flex'}
         return {'display': 'none'}
 

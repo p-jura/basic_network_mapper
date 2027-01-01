@@ -26,6 +26,22 @@ class GuidedTests(ProtectedTest):
                    allowed_ranges=['192.0.2.0/29'])
         return cfg
 
+    def test_save_confirmation_follows_successful_write(self):
+        cfg = self.config()
+        pid = cfg['project_id']
+        control = Controller(self.root, offline=True)
+        self.addCleanup(control.close)
+        app = create_app(self.root, controller=control)
+        values = {'project': pid, 'form-project': pid, 'source-mode': 'managed',
+                  'seeds': json.dumps(cfg['seeds']), 'profiles': json.dumps(cfg['profiles']),
+                  'ranges': json.dumps(cfg['allowed_ranges']), 'limits': json.dumps(cfg['limits']),
+                  'management-ranges': '192.0.2.0/29', 'save': 1}
+        for mode, hidden in [('managed', False), ('invalid', True)]:
+            with self.subTest(mode=mode):
+                values['source-mode'] = mode
+                result = lan.LanTests.callback(self, app, '..project.options', values, 'save.n_clicks')
+                self.assertIs(result['save-success']['hidden'], hidden)
+
     def test_mode_projection_preserves_draft_profiles_limits_and_known_contexts(self):
         cfg=self.config();original=copy.deepcopy(cfg)
         cfg['limits']['walk_records']=4321;original=copy.deepcopy(cfg)

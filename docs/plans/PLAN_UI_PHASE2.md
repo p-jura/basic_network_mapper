@@ -448,3 +448,21 @@ Sprawdź: czy jest callback patrzący na 'project-bar' jako Output/Input? Jeśli
 - Logika callbacków discovery/topology/export
 - Pliki inne niż layout.py, panel.py, panel.css
 - Żadnych skanów sieciowych
+
+## Weryfikacja układu względem HTML, 1 stycznia 2027
+
+Porównanie wykonano w Chromium na macOS, z osobnym katalogiem danych i syntetycznym projektem w trybie offline. Punktem odniesienia był DOM zatwierdzonego HTML przy tej samej wielkości okna. Pomiary dotyczą geometrii widoku głównego. Makieta pokazuje także przykładowe dane, adnotacje projektowe i kilka stanów jednocześnie. W panelu popup, postęp skanu i potwierdzenie zapisu zależą od czynności operatora.
+
+| Okno | Wysokość filtrów (makieta / panel) | Pole mapy (makieta i panel) |
+|---|---:|---:|
+| 1203 × 730 | 80 / 80 px | 609 × 353 px |
+| 1366 × 768 | 46 / 46 px | 772 × 425 px |
+| 2304 × 1228 | 46 / 46 px | 1710 × 885 px |
+
+[Przed poprawką](../screenshots/phase2/przed-1366.png) · [Po poprawce, wybrany tryb lokalny w panelu offline](../screenshots/phase2/po-1366.png) · [Otwarty wybór trybu](../screenshots/phase2/popup-1366.png)
+
+- `PYTHONPATH=tests/critical:src .venv/bin/python -m unittest discover -s tests/critical` — 72 testy OK, w tym zapis udany i odrzucony.
+- `PYTHONPATH=src .venv/bin/python -m unittest discover -s tests/browser -p test_phase2_layout.py` — OK. Test otwiera rzeczywistą makietę i panel, porównuje dziewięć elementów przy trzech wielkościach okna z tolerancją 1 px, sprawdza widoczność przycisku startu i pełne etykiety czterech list.
+- Dodatkowa próba w Chromium — wybór projektu, otwarcie i zamknięcie popupu źródła, wybór trybu, otwarcie konfiguracji sieci, wczytanie i filtrowanie syntetycznej mapy. Podczas porównań widoku głównego i popupu konsola nie zgłosiła błędów.
+- `PYTHONPATH=src .venv/bin/python -m unittest discover -s tests/browser -p test_form_validation.py` — dotychczasowe sześć scenariuszy zatrzymuje się w przygotowaniu na historycznym selektorze `#project input`; obecny Dash renderuje przycisk `#project`. Scenariusze odwołują się też do poprzedniego edytora inline. Pełny odbiór formularzy pozostaje otwarty.
+- `git diff --check` — OK. Odbiór dotyczy wersji źródłowej; nie wykonywano aktywnego skanu ani przebudowy paczki dystrybucyjnej.
