@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Mapper sieci — DESIGN_UI_PHASE2 (propozycje poprawek UX)</title>
+<style>
+  :root{
+    --bg:#0b1520; --surface:#1a2635; --surface2:#132333; --border:#293d54;
+    --text:#e5edf3; --muted:#8fa3b8; --accent:#4a9eff; --accent-dim:#2c6cc9;
+    --danger:#ff6b6b; --ok:#4ad991; --warn:#f5a623;
+    --step-done:#4ad991; --step-active:#4a9eff; --step-pending:#3a4f66;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;overflow:hidden;}
+  body{background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;
+    display:flex;flex-direction:column;}
+
+  /* ====== HEADER ====== */
+  /* ZMIANA: Selektor projektu przeniesiony do headera (było: osobny project-bar) */
+  header{
+    height:48px;flex:0 0 48px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 16px;background:var(--surface);border-bottom:1px solid var(--border);
+    gap:12px;
+  }
+  .header-left{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+  .brand{font-weight:700;font-size:14px;letter-spacing:-0.3px;white-space:nowrap;}
+  .badge{background:var(--accent-dim);color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;}
+  .badge-offline{background:#5a3e3e;color:#f2b8b8;}
+  .draft-dot{width:8px;height:8px;border-radius:50%;background:var(--warn);flex-shrink:0;
+    title:attr(data-title);}
+
+  /* ZMIANA: Selektor projektu inline w headerze */
+  .header-project{display:flex;align-items:center;gap:6px;flex:1 1 auto;justify-content:center;max-width:480px;}
+  .header-project select{min-width:160px;height:32px;background:var(--surface2);color:var(--text);
+    border:1px solid var(--border);border-radius:6px;padding:0 10px;font-size:13px;}
+  .header-project input{height:32px;background:var(--surface2);color:var(--text);
+    border:1px solid var(--border);border-radius:6px;padding:0 10px;font-size:13px;width:140px;}
+
+  .header-right{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+
+  select,input,textarea{background:var(--surface2);color:var(--text);border:1px solid var(--border);
+    border-radius:6px;padding:0 10px;height:32px;font-size:13px;outline:none;}
+  textarea{height:auto;padding:8px 10px;resize:vertical;}
+  input:focus,textarea:focus,select:focus{border-color:var(--accent);}
+
+  button{height:36px;padding:0 14px;border-radius:6px;border:1px solid var(--border);
+    background:var(--surface2);color:var(--text);font-size:13px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    transition:border-color .15s,background .15s;}
+  button:hover{border-color:var(--accent);}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#06121f;font-weight:600;}
+  button.primary:hover{background:#5aadff;}
+  button.secondary{background:transparent;}
+  button.icon{width:36px;padding:0;justify-content:center;}
+  button:disabled{opacity:.35;cursor:not-allowed;pointer-events:none;}
+
+  .muted{color:var(--muted);font-size:12px;}
+  h2{font-size:16px;margin:0 0 8px;}
+  h3{font-size:14px;margin:0 0 8px;color:var(--text);}
+  label{font-size:13px;color:var(--muted);display:block;margin:8px 0 4px;}
+  p{margin:4px 0;font-size:12px;line-height:1.4;}
+
+  /* ====== MESSAGE BAR ====== */
+  .message-bar{flex:0 0 auto;padding:6px 16px;min-height:24px;}
+
+  /* ====== MAIN GRID ====== */
+  main{flex:1 1 auto;min-height:0;display:grid;
+    grid-template-columns:256px 1fr 240px;gap:16px;padding:0 16px 16px;}
+
+  /* ====== SIDEBAR ====== */
+  aside.settings{
+    display:flex;flex-direction:column;background:var(--surface);
+    border:1px solid var(--border);border-radius:10px;
+    overflow:hidden;min-height:0;position:relative;
+  }
+  .sidebar-scroll{flex:1 1 auto;overflow-y:auto;padding:16px 16px 0;min-height:0;}
+
+  /* ZMIANA: Sticky footer w sidebarze z przyciskiem SKANUJ — zawsze widoczny */
+  .sidebar-sticky{
+    flex:0 0 auto;padding:12px 16px;
+    border-top:1px solid var(--border);
+    background:var(--surface);
+  }
+
+  /* ====== STEPPER — numerowane kroki ====== */
+  /* ZMIANA: Kroki konfiguracji numerowane z wizualnym statusem */
+  .step{
+    display:flex;gap:12px;padding:10px 0;
+    border-bottom:1px solid rgba(41,61,84,.4);
+    align-items:flex-start;
+  }
+  .step:last-child{border-bottom:none;}
+  .step-num{
+    width:28px;height:28px;border-radius:50%;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:700;
+    border:2px solid var(--step-pending);color:var(--step-pending);
+    background:transparent;transition:all .2s;
+  }
+  .step.done .step-num{border-color:var(--step-done);color:var(--step-done);background:rgba(74,217,145,.1);}
+  .step.active .step-num{border-color:var(--step-active);color:#fff;background:var(--step-active);}
+  .step.warn .step-num{border-color:var(--warn);color:var(--warn);}
+  .step-body{flex:1 1 auto;min-width:0;}
+  .step-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px;cursor:pointer;}
+  .step-title:hover{color:var(--accent);}
+  .step-hint{font-size:11px;color:var(--muted);line-height:1.4;}
+  .step-status{font-size:11px;margin-top:2px;}
+  .step-status.ok{color:var(--step-done);}
+  .step-status.pending{color:var(--muted);}
+  .step-status.warn{color:var(--warn);}
+
+  /* Rail trigger buttons */
+  .rail-trigger{
+    width:100%;height:36px;text-align:left;padding:0 12px;font-size:13px;
+    background:rgba(26,47,63,.6);border:1px solid var(--border);color:var(--text);
+    display:flex;align-items:center;justify-content:space-between;
+    margin-top:6px;
+  }
+  .rail-trigger:hover{background:#254252;border-color:var(--accent);}
+  .chev{color:var(--muted);font-size:11px;}
+
+  /* ZMIANA: Textarea zakresów kompaktowa — 2 wiersze domyślnie */
+  .compact-textarea{width:100%;height:48px;font:12px/1.4 ui-monospace,monospace;
+    transition:height .2s;}
+  .compact-textarea:focus{height:80px;}
+
+  /* ====== POPUPY — z backdrop i strzałką ====== */
+  /* ZMIANA: Overlay backdrop dla popupów */
+  .popup-overlay{
+    position:fixed;top:0;left:0;right:0;bottom:0;
+    background:rgba(0,0,0,.3);z-index:19;
+  }
+  .rail-popup{
+    position:fixed;top:76px;left:280px;width:340px;max-height:calc(100vh - 140px);
+    overflow-y:auto;background:var(--surface);border:1px solid var(--accent-dim);
+    border-radius:10px;padding:16px;z-index:20;
+    box-shadow:0 8px 32px rgba(0,0,0,.5);
+  }
+  /* ZMIANA: Strzałka łącząca popup z przyciskiem */
+  .rail-popup::before{
+    content:'';position:absolute;top:20px;left:-8px;
+    border:8px solid transparent;border-right-color:var(--accent-dim);
+    border-left:none;
+  }
+  .rail-popup h4{margin:0 0 10px;font-size:14px;display:flex;justify-content:space-between;align-items:center;}
+  .close-x{height:28px;width:28px;padding:0;border-radius:6px;font-size:14px;}
+
+  /* Entity lists */
+  ul.entity-list{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:6px;}
+  li.row-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;
+    background:var(--surface2);border:1px solid var(--border);border-radius:6px;font-size:12px;}
+  .row-actions{display:flex;gap:6px;}
+  .row-actions button{height:28px;padding:0 8px;font-size:11px;}
+
+  /* ====== WORKSPACE ====== */
+  .workspace{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+    padding:16px;display:flex;flex-direction:column;min-height:0;overflow:hidden;}
+  .map-heading{display:flex;justify-content:space-between;align-items:center;flex:0 0 auto;margin-bottom:8px;}
+
+  /* ZMIANA: Filtry w kompaktowym toolbarze */
+  .filter-bar{
+    display:flex;gap:6px;flex-wrap:wrap;align-items:center;
+    padding:8px 12px;background:rgba(19,35,51,.6);border:1px solid var(--border);
+    border-radius:8px;margin-bottom:8px;flex:0 0 auto;
+  }
+  .filter-bar select,.filter-bar input{height:28px;font-size:12px;padding:0 8px;}
+  .filter-bar button{height:28px;font-size:11px;padding:0 10px;}
+  .filter-bar input[type=text]{min-width:160px;flex:1 1 auto;}
+  .filter-sep{width:1px;height:20px;background:var(--border);flex-shrink:0;}
+
+  .legend{font-size:11px;color:var(--muted);margin:0 0 8px;line-height:1.4;
+    padding:6px 12px;background:rgba(41,64,84,.15);border-left:3px solid var(--accent);
+    border-radius:4px;flex:0 0 auto;}
+  .graph-placeholder{flex:1 1 auto;min-height:200px;border:1px dashed var(--border);border-radius:8px;
+    display:flex;align-items:center;justify-content:center;color:var(--muted);background:var(--surface2);
+    flex-direction:column;gap:12px;}
+
+  /* ZMIANA: Pusty stan mapy z CTA */
+  .empty-state{text-align:center;max-width:320px;}
+  .empty-state .empty-icon{font-size:40px;margin-bottom:8px;opacity:.5;}
+  .empty-state .empty-title{font-size:15px;font-weight:600;color:var(--text);margin-bottom:4px;}
+  .empty-state .empty-desc{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.5;}
+  .empty-state button{margin:0 auto;}
+
+  /* ZMIANA: Eksporty zgrupowane */
+  .export-bar{
+    display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;flex:0 0 auto;
+    padding:8px 0;border-top:1px solid rgba(41,61,84,.4);
+  }
+  .export-group{display:flex;gap:6px;align-items:center;}
+  .export-group-label{font-size:11px;color:var(--muted);white-space:nowrap;font-weight:600;}
+  .export-group select,.export-group button{height:28px;font-size:11px;padding:0 8px;}
+
+  /* ====== DETAILS ====== */
+  aside.details{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+    padding:16px;overflow-y:auto;min-height:0;}
+
+  /* ====== FOOTER ====== */
+  footer{flex:0 0 auto;padding:6px 16px;color:var(--muted);font-size:11px;
+    border-top:1px solid var(--border);}
+
+  /* ====== SCAN BUTTON — dominant ====== */
+  /* ZMIANA: Przycisk SKANUJ zawsze widoczny (sticky footer sidebara) */
+  .scan-btn{
+    width:100%;height:44px;font-size:15px;font-weight:700;letter-spacing:.3px;
+    border-radius:8px;position:relative;
+  }
+  .scan-btn.primary{background:linear-gradient(135deg,#4a9eff,#2c7aed);border-color:#4a9eff;}
+  .scan-btn.primary:hover{background:linear-gradient(135deg,#5aadff,#3d8aff);}
+
+  /* ZMIANA: Disabled reason pod przyciskiem */
+  .disabled-reason{
+    font-size:11px;color:var(--warn);text-align:center;margin-top:6px;
+    line-height:1.3;
+  }
+
+  /* ZMIANA: Progress checklist */
+  .progress-bar{
+    display:flex;gap:4px;margin-bottom:8px;
+  }
+  .progress-segment{
+    flex:1;height:4px;border-radius:2px;background:var(--step-pending);
+    transition:background .3s;
+  }
+  .progress-segment.done{background:var(--step-done);}
+  .progress-segment.active{background:var(--step-active);}
+
+  /* Toast notification */
+  .toast{
+    position:fixed;top:56px;right:16px;
+    background:#1a3a2a;border:1px solid var(--ok);border-radius:8px;
+    padding:10px 16px;color:var(--ok);font-size:13px;z-index:100;
+    box-shadow:0 4px 16px rgba(0,0,0,.4);
+    display:flex;align-items:center;gap:8px;
+  }
+  .toast .toast-close{width:24px;height:24px;padding:0;border:none;background:transparent;
+    color:var(--ok);cursor:pointer;font-size:14px;}
+
+  /* Spinner */
+  .spinner-mock{display:flex;align-items:center;gap:10px;background:var(--surface2);
+    border:1px solid var(--border);border-radius:8px;padding:12px;margin:8px 0;}
+  .spinner-dot{width:20px;height:20px;border-radius:50%;border:3px solid var(--border);
+    border-top-color:var(--accent);animation:spin .8s linear infinite;}
+  @keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+  /* Status box */
+  .status-box{background:var(--surface2);border:1px solid var(--border);border-radius:6px;
+    padding:8px 10px;font-family:ui-monospace,monospace;font-size:11px;white-space:pre-wrap;
+    color:var(--muted);margin-top:6px;max-height:120px;overflow-y:auto;}
+
+  /* Pill */
+  .pill{font-size:11px;padding:2px 8px;border-radius:10px;display:inline-flex;align-items:center;gap:4px;}
+  .pill-ok{background:rgba(74,217,145,.12);color:var(--ok);border:1px solid rgba(74,217,145,.3);}
+  .pill-warn{background:rgba(245,166,35,.12);color:var(--warn);border:1px solid rgba(245,166,35,.3);}
+  .pill-info{background:rgba(74,158,255,.12);color:var(--accent);border:1px solid rgba(74,158,255,.3);}
+
+  /* Button group */
+  .button-group{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
+  .button-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+  .button-row button{flex:1;}
+
+  /* Section divider */
+  .section-divider{border:none;border-top:1px solid rgba(41,61,84,.4);margin:12px 0;}
+
+  /* Annotations */
+  .annot{font-size:10px;color:#4a6070;font-family:ui-monospace,monospace;
+    border-left:2px solid #2a4050;padding-left:6px;margin:4px 0;display:block;}
+  .change-marker{
+    background:rgba(74,158,255,.08);border:1px dashed var(--accent-dim);
+    border-radius:6px;padding:6px 8px;margin:6px 0;
+    font-size:10px;color:var(--accent);line-height:1.4;
+  }
+</style>
+</head>
+<body>
+
+<!-- ====== HEADER ====== -->
+<!-- ZMIANA: Selektor projektu przeniesiony do headera — oszczędza 48px wertykalnie, eliminuje osobny project-bar -->
+<header>
+  <div class="header-left">
+    <span class="brand">MAPPER · 0.5.0rc3</span>
+    <span class="badge">LIVE</span>
+    <!-- ZMIANA: Wskaźnik niezapisanego draftu jako kolorowa kropka zamiast emoji 💾 -->
+    <div class="draft-dot" title="Niezapisany szkic — zmiany pozostają tylko w tej karcie" style="display:none;"></div>
+  </div>
+
+  <div class="header-project">
+    <select style="min-width:160px"><option>Wybierz projekt…</option><option selected>Biuro_główne</option></select>
+    <input placeholder="Nowy projekt…" style="width:120px;">
+    <button class="icon" title="Utwórz nowy projekt" style="width:32px;height:32px;font-size:12px;">+</button>
+    <button class="icon" title="Odśwież listę projektów" style="width:32px;height:32px;font-size:11px;">↻</button>
+    <button class="icon" title="Więcej: import JSON, demo offline" style="width:32px;height:32px;font-size:14px;">⋮</button>
+  </div>
+
+  <div class="header-right">
+    <span class="pill pill-ok">Projekt wybrany</span>
+  </div>
+</header>
+
+<!-- Message bar -->
+<div class="message-bar">
+  <span class="muted" style="font-size:11px;">Gotowy do konfiguracji</span>
+</div>
+
+<!-- ====== TOAST — przykład powiadomienia sukcesu ====== -->
+<!-- ZMIANA: Toast zamiast subtelnej animacji fadeInOut -->
+<div class="toast">
+  ✓ Konfiguracja zapisana
+  <button class="toast-close">✕</button>
+</div>
+
+<main>
+  <!-- ====== LEFT SIDEBAR ====== -->
+  <aside class="settings">
+    <div class="sidebar-scroll">
+
+      <!-- ZMIANA: Stepper — numerowane kroki z wizualnym statusem -->
+      <div class="change-marker"><!-- ZMIANA: Stepper konfiguracji z numerami i statusem — zastępuje płaskie przyciski bez kolejności --></div>
+
+      <!-- Krok 1: Tryb odkrywania — DONE -->
+      <div class="step done">
+        <div class="step-num">✓</div>
+        <div class="step-body">
+          <div class="step-title">1. Tryb odkrywania</div>
+          <div class="step-status ok">Sieć tego komputera</div>
+          <button class="rail-trigger" style="margin-top:6px;">
+            <span>Zmień tryb</span><span class="chev">▸</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Krok 2: Konfiguracja sieci — ACTIVE -->
+      <div class="step active">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-title">2. Sieć i zakres</div>
+          <div class="step-hint">Interfejs, zakres IPv4, limity</div>
+          <button class="rail-trigger" style="margin-top:6px;">
+            <span>Konfiguruj sieć</span><span class="chev">▸</span>
+          </button>
+          <button class="rail-trigger">
+            <span>Limity skanowania</span><span class="chev">▸</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Krok 2b: Urządzenia i dostęp (warunkowy — tylko managed/combined) -->
+      <div class="step" style="opacity:.5;" title="Widoczne tylko w trybie 'Routery i switche' lub 'Sieć + urządzenia'">
+        <div class="step-num">—</div>
+        <div class="step-body">
+          <div class="step-title" style="color:var(--muted);">Urządzenia i dostęp</div>
+          <div class="step-hint">Wymaga trybu „Routery/switche"</div>
+        </div>
+      </div>
+
+      <!-- Krok 3: Zakresy zarządzania — WARN -->
+      <div class="step warn">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-title">3. Dozwolone zakresy</div>
+          <div class="step-hint">Zakresy IPv4 w notacji CIDR</div>
+          <!-- ZMIANA: Textarea kompaktowa — 2 wiersze domyślnie, expand on focus -->
+          <textarea class="compact-textarea" placeholder="192.0.2.0/24" style="margin-top:6px;width:100%;">192.0.2.0/24</textarea>
+          <div class="step-status warn">⚠ Sprawdź poprawność zakresów</div>
+        </div>
+      </div>
+
+      <hr class="section-divider">
+
+      <!-- Krok 4: Sprawdź -->
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <div class="step-title">4. Sprawdź konfigurację</div>
+          <div class="button-row" style="margin-top:6px;">
+            <button style="flex:1;font-size:12px;">Zapisz</button>
+            <button style="flex:2;font-size:12px;">Sprawdź — bez skanu</button>
+          </div>
+          <div class="status-box" style="margin-top:6px;">
+Tryb: Sieć tego komputera
+Interfejs: en0 (192.168.1.5/24)
+Zakres: 192.0.2.0/24
+Cele: 254 adresów
+Budżet: 240s
+          </div>
+        </div>
+      </div>
+
+      <!-- Zaawansowane (JSON) — na dole, mniej eksponowane -->
+      <hr class="section-divider">
+      <button class="rail-trigger" style="opacity:.7;font-size:12px;">
+        <span>Zaawansowane (JSON)</span><span class="chev">▸</span>
+      </button>
+
+      <div class="annot" style="margin-top:8px;">Stepper wizualizuje postęp konfiguracji. Każdy krok ma status: ✓ done / numer active / ⚠ warn / — disabled</div>
+    </div>
+
+    <!-- ZMIANA: Sticky footer z SKANUJ SIEĆ — zawsze widoczny bez scrollowania -->
+    <div class="sidebar-sticky">
+      <div class="change-marker"><!-- ZMIANA: Przycisk SKANUJ sticky na dole sidebara — zawsze widoczny niezależnie od scrollowania --></div>
+
+      <!-- ZMIANA: Mini progress bar — wizualne podsumowanie kroków -->
+      <div class="progress-bar">
+        <div class="progress-segment done"></div>
+        <div class="progress-segment active"></div>
+        <div class="progress-segment" style="background:var(--warn);"></div>
+        <div class="progress-segment"></div>
+      </div>
+
+      <button class="scan-btn primary" disabled title="Uzupełnij zakresy zarządzania i sprawdź konfigurację">
+        🔍 SKANUJ SIEĆ
+      </button>
+      <!-- ZMIANA: Disabled reason widoczny inline pod przyciskiem -->
+      <div class="disabled-reason">Uzupełnij zakresy i sprawdź konfigurację (krok 3 i 4)</div>
+    </div>
+  </aside>
+
+  <!-- ====== WORKSPACE ====== -->
+  <section class="workspace">
+    <div class="map-heading">
+      <h2 style="margin:0;">Mapa i zapisane wyniki</h2>
+      <span class="muted">(brak załadowanego wyniku)</span>
+    </div>
+
+    <!-- ZMIANA: Filtry w kompaktowym toolbarze z separatorami -->
+    <div class="filter-bar">
+      <select style="min-width:130px;"><option>Najnowszy wynik</option></select>
+      <button>Pokaż wynik</button>
+      <div class="filter-sep"></div>
+      <input type="text" placeholder="Szukaj IP / MAC / nazwy">
+      <select><option>Wszystkie VLAN-y</option><option>VLAN nieustalony</option></select>
+      <label style="margin:0;font-size:12px;display:flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap;">
+        <input type="checkbox" style="height:14px;width:14px;accent-color:var(--accent);"> Hosty
+      </label>
+      <div class="filter-sep"></div>
+      <button>Ułóż</button>
+      <button>Wyczyść</button>
+    </div>
+
+    <div class="legend">Wspólna sieć ≠ bezpośredni kabel. Przerywana: logiczna/kandydat. Niebieska: LLDP. Zielona: z dowodów.</div>
+
+    <!-- ZMIANA: Pusty stan mapy z CTA kierującym do następnego kroku -->
+    <div class="graph-placeholder">
+      <div class="empty-state">
+        <div class="empty-icon">🗺</div>
+        <div class="empty-title">Mapa jest pusta</div>
+        <div class="empty-desc">Wybierz projekt, skonfiguruj tryb odkrywania i zakres, a następnie uruchom skanowanie aby zobaczyć topologię sieci.</div>
+        <div style="display:flex;gap:8px;justify-content:center;">
+          <span class="pill pill-info">← Konfiguracja w panelu bocznym</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ZMIANA: Eksporty zgrupowane w dwie sekcje z etykietami -->
+    <div class="export-bar">
+      <div class="export-group">
+        <span class="export-group-label">Obraz:</span>
+        <select><option>PNG</option><option>SVG</option></select>
+        <button>Eksportuj</button>
+      </div>
+      <div class="export-group">
+        <span class="export-group-label">Dane:</span>
+        <select><option>Topologia JSON</option><option>Urządzenia CSV</option><option>Relacje CSV</option><option>Źródła JSON</option></select>
+        <button>Zapisz</button>
+        <button>Pobierz</button>
+      </div>
+    </div>
+
+    <details style="margin-top:8px;flex:0 0 auto;">
+      <summary style="cursor:pointer;color:var(--muted);font-size:12px;">Historia i ograniczenia</summary>
+    </details>
+  </section>
+
+  <!-- ====== DETAILS ====== -->
+  <aside class="details">
+    <h2>Szczegóły</h2>
+    <p class="muted" style="margin-top:8px;">Otwórz mapę i wybierz urządzenie lub połączenie, aby zobaczyć szczegóły.</p>
+  </aside>
+</main>
+
+<footer>Paweł Juroszek · FL Development / Dane lokalne · wyłącznie odczyt urządzeń</footer>
+
+<!-- ====== POPUP OVERLAY + POPUP przykład ====== -->
+<!-- ZMIANA: Backdrop overlay + strzałka łącząca popup z przyciskiem -->
+<div class="popup-overlay" style="display:block;"></div>
+<div class="rail-popup" style="display:block;top:200px;">
+  <h4>Tryb odkrywania <button class="close-x" title="Zamknij">✕</button></h4>
+  <select style="width:100%;margin-bottom:8px;">
+    <option>Wybierz sposób odkrywania…</option>
+    <option selected>Sieć tego komputera</option>
+    <option>Routery i switche</option>
+    <option>Sieć komputera oraz urządzenia</option>
+  </select>
+  <p class="muted">Zapisany wynik można otworzyć niezależnie od tego wyboru.</p>
+
+  <div class="change-marker"><!-- ZMIANA: Przyciski podrzędne „Konfiguruj sieć" i „Limity" przeniesione do kroku 2 steppera — popup jest krótszy i bardziej focused --></div>
+</div>
+
+<!-- ====== WARIANT: Stan z uruchomionym skanem (sekcja referencyjna) ====== -->
+<div style="position:fixed;bottom:0;left:0;right:0;background:var(--surface2);border-top:1px solid var(--border);
+  padding:12px 16px;z-index:50;display:flex;align-items:center;gap:16px;">
+  <div class="spinner-dot"></div>
+  <div style="flex:1;">
+    <div style="color:var(--accent);font-weight:600;font-size:13px;">Skanowanie w toku…</div>
+    <div class="muted" style="font-size:11px;">Cele: 254 · Odpowiedziało: 87 · Czas: 48s / 240s</div>
+  </div>
+  <button class="secondary" style="height:32px;border-color:var(--danger);color:var(--danger);">Przerwij</button>
+  <div class="change-marker" style="position:absolute;top:-28px;right:16px;"><!-- ZMIANA: Pasek skanowania na dole ekranu — widoczny niezależnie od scrollowania --></div>
+</div>
+
+</body>
+</html>
