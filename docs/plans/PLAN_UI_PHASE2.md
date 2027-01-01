@@ -446,7 +446,7 @@ Sprawdź: czy jest callback patrzący na 'project-bar' jako Output/Input? Jeśli
 - Modale (device-modal, profile-modal, network-config-modal, limits-modal)
 - Wszystkie ID komponentów Dash
 - Logika callbacków discovery/topology/export
-- Pliki inne niż layout.py, panel.py, panel.css
+- Kod aplikacji poza layout.py, panel.py i panel.css. Testy regresji dotkniętego UI oraz wyniki odbioru należą do zakresu zadania.
 - Żadnych skanów sieciowych
 
 ## Weryfikacja układu względem HTML, 1 stycznia 2027

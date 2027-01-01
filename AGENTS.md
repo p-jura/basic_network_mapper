@@ -220,7 +220,8 @@ Role określają rodzaj pracy, a nie konkretny model ani dostawcę.
   specyfikacji, jeśli wystarczy grep lub nagłówek.
 - Długie logi testów zapisuj do pliku i czytaj tylko podsumowanie oraz
   nieprzechodzące przypadki.
-- Po poprawkach ponowne review obejmuje tylko diff poprawek. Findings
+- Po poprawkach ponowne review kodu obejmuje diff poprawek. Odbiór działania
+  obejmuje również elementy zależne od zmiany (np. mapa poniżej paska filtrów). Findings
   kosmetyczne poprawia się bez kolejnej rundy. Po 2 rundach z otwartymi
   findings eskaluj do użytkownika zamiast uruchamiać kolejną.
 
@@ -232,3 +233,19 @@ zostało sprawdzone; ograniczenia/niepewność są widoczne; dokumentacja
 odpowiada zachowaniu; zależności/licencje są udokumentowane, jeśli dodano;
 diff nie zawiera przypadkowych danych ani zmian; a niewykonane testy i
 blokady są jawnie wymienione.
+
+### Odbiór zmian UI
+
+- Przy przekazaniu zadania zachowaj źródło oczekiwań i kryteria użytkownika.
+  Rozpisanie pracy na poprawki CSS lub callbacki nie zamyka żadnego kryterium.
+- Uruchom zmienioną wersję na lokalnych danych testowych. Przy wdrażaniu
+  makiety otwórz również wzorzec w tej samej przeglądarce, przy tym samym
+  rozmiarze okna i porównywalnym stanie. Dla układu zmierz dotknięte obszary;
+  dla interakcji wykonaj akcję operatora i sprawdź jej widoczny skutek.
+- W odbiorze przypisz każdemu kryterium oczekiwany i zaobserwowany wynik,
+  wersję lub test oraz status: spełnione, niespełnione albo niesprawdzone.
+  Wykorzystaj istniejący test, gdy sprawdza dokładnie to kryterium.
+  Otwarte kryterium wymaga poprawki, opisania blokady lub decyzji użytkownika.
+- Przy powtarzającym się defekcie dodaj mały test regresji. Najpierw potwierdź,
+  że na wadliwej wersji test zgłasza właśnie ten defekt, potem uruchom go po
+  poprawce. Zrzuty dołącz, gdy pomagają ocenić różnicę.
