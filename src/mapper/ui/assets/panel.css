@@ -756,8 +756,13 @@ aside.settings.settings{padding:0;overflow:hidden}
 .progress-segment.warn{background:#f5a623}
 
 /* Filter bar */
-.filter-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 12px;background:rgba(19,35,51,.6);border:1px solid var(--line);border-radius:8px;margin-bottom:8px;flex:0 0 auto}
-.filter-bar > *{flex-shrink:0}
+.filter-bar{display:flex;gap:6px;flex-wrap:nowrap;align-items:center;padding:6px 12px;border-bottom:1px solid var(--line);overflow-x:auto;flex:0 0 auto}
+/* Input wyszukiwania zajmuje wolne miejsce */
+.filter-bar input[type=text],.filter-bar input[id*=search]{flex:1 1 140px;min-width:100px}
+/* Pozostałe elementy nie rosną */
+.filter-bar button,.filter-bar .dash-dropdown,.filter-bar select{flex:0 0 auto;white-space:nowrap}
+/* Checkbox Hosty */
+.filter-bar .dash-checklist{flex:0 0 auto}
 .filter-bar .dash-dropdown{min-width:130px}
 .filter-sep{width:1px;height:20px;background:var(--line);flex-shrink:0}
 
@@ -789,8 +794,7 @@ header{grid-template-columns:auto 1fr auto}
 .rail-popup::before{content:'';position:absolute;left:-8px;top:18px;border:8px solid transparent;border-right-color:var(--line)}
 
 /* UI Phase 2 — fixes */
-/* Textarea zakresów: kompaktowa w stepperze */
-#management-ranges{height:56px!important;min-height:40px;resize:vertical}
+/* Textarea zakresów: kompaktowa w stepperze — see Problem 5 rules below */
 /* Sidebar settings: pełna wysokość wymagana dla sticky footer */
 html,body,.shell{height:100%}
 main{min-height:0;flex:1 1 auto}
@@ -832,7 +836,6 @@ main{grid-template-rows:1fr}
 .filter-bar select,.filter-bar input{height:28px;font-size:12px;padding:0 8px}
 .filter-bar button{height:28px;font-size:11px;padding:0 10px}
 .filter-bar .dash-dropdown .Select-control{height:28px!important;min-height:28px!important}
-.filter-bar input[type=text]{min-width:160px;flex:1 1 auto}
 
 /* P1.5 Export-bar compact */
 .export-bar select,.export-bar button{height:28px;font-size:11px;padding:0 8px}
@@ -851,3 +854,30 @@ main{grid-template-rows:1fr}
 
 /* P4.5 Textarea focus expand */
 #management-ranges:focus{height:80px!important}
+
+/* Problem 2: Ukryj starą etykietę pola w kroku 3 — duplikuje tytuł kroku */
+#ranges-label, label[for=management-ranges], .step-body label:first-child {
+  display: none !important;
+}
+/* Ukryj spinner help_inline podczas ładowania */
+.help-inline-loading, ._dash-loading, [class*=loading]:not(.progress) {
+  display: none !important;
+}
+
+/* Problem 4: Ukryj zbędną etykietę "Wybierz projekt" */
+.header-project-label { display: none; }
+
+/* Problem 5: Textarea kroku 3 — kompaktowe pole */
+#management-ranges {
+  height: 36px !important;
+  min-height: 36px;
+  resize: vertical;
+  font-size: 12px;
+  padding: 6px 8px;
+  font-family: monospace;
+  line-height: 1.4;
+  transition: height 0.2s;
+}
+#management-ranges:focus {
+  height: 80px !important;
+}

@@ -226,7 +226,7 @@ def create(control):
                         html.Div([
                             html.Div('1. Tryb odkrywania', className='step-title'),
                             html.Div(id='step1-status', className='step-status pending'),
-                            button(['Tryb odkrywania', html.Span('▸', className='chev')],'open-source-mode-popup', className='rail-trigger',
+                            button(['Tryb odkrywania', html.Span('›', className='chev')],'open-source-mode-popup', className='rail-trigger',
                                    title='Wybierz, co chcesz odkryć: sieć tego komputera, routery/switche lub oba źródła.'),
                         ], className='step-body'),
                     ], id='step1-container', className='step'),
@@ -237,8 +237,8 @@ def create(control):
                         html.Div([
                             html.Div('2. Sieć i zakres', className='step-title'),
                             html.Div(id='step2-status', className='step-status pending'),
-                            button(['Konfiguruj sieć', html.Span('▸', className='chev')],'open-network-config'),
-                            button(['Limity skanowania', html.Span('▸', className='chev')],'open-limits-config'),
+                            button(['Konfiguruj sieć', html.Span('›', className='chev')],'open-network-config'),
+                            button(['Limity skanowania', html.Span('›', className='chev')],'open-limits-config'),
                         ], className='step-body'),
                     ], id='step2-container', className='step'),
 
@@ -247,9 +247,9 @@ def create(control):
                         html.Div('—', id='step2b-num', className='step-num'),
                         html.Div([
                             html.Div('Urządzenia i dostęp', className='step-title'),
-                            html.Div('Wymaga trybu Routery/switche', className='step-hint'),
+                            html.Div('Wymaga trybu \u201eRoutery/switche\u201c', className='step-hint'),
                             html.Div(id='step2b-status', className='step-status pending'),
-                            button(['Urządzenia i dostęp', html.Span('▸', className='chev')],'open-devices-popup', className='rail-trigger',
+                            button(['Urządzenia i dostęp', html.Span('›', className='chev')],'open-devices-popup', className='rail-trigger',
                                    title='Dodaj profile dostępu i urządzenia startowe do odczytu SNMP/SSH.'),
                         ], className='step-body'),
                     ], id='step-devices', className='step disabled-step'),
@@ -260,8 +260,7 @@ def create(control):
                         html.Div([
                             html.Div('3. Dozwolone zakresy', className='step-title'),
                             html.Div(id='step3-status', className='step-status pending'),
-                            label('Dozwolone zakresy zarządzania', 'ranges', required=True),
-                            help_inline("Zakresy IPv4 w notacji CIDR. Urządzenia spoza tych zakresów będą ignorowane", "192.0.2.0/24\n10.0.0.0/8"),
+                            label('', 'ranges', required=False),
                             dcc.Textarea(id='management-ranges',value='',placeholder='Jeden prefiks w wierszu, np. 192.0.2.0/24'),
                             html.Div(id='management-ranges-status', role='alert', className='validation-error'),
                         ], className='step-body'),
@@ -276,8 +275,8 @@ def create(control):
                             html.Div('4. Sprawdź konfigurację', className='step-title'),
                             html.Div(id='editor-pending-text',className='muted'),
                             html.Div([
-                                button('Zapisz konfigurację','save'),
-                                button('Sprawdź konfigurację — bez skanowania','prepare',disabled=control.offline,
+                                button('Zapisz','save'),
+                                button('Bez skanu','prepare',disabled=control.offline,
                                        title='Sprawdza konfigurację i pokazuje plan bez sondowania hostów ani odczytów SNMP/SSH. Podgląd jest ważny 120 sekund.'),
                             ], className='button-row'),
                             html.Div(id='save-success', className='save-success-message'),
@@ -364,7 +363,7 @@ def create(control):
                 html.Div(id='map-empty-state', className='empty-state', style={'display':'flex'}, children=[
                     html.Div('🗺️', className='empty-state-icon'),
                     html.Div('Mapa jest pusta', className='empty-state-title'),
-                    html.Div('Wybierz projekt, skonfiguruj odkrywanie i uruchom skan, aby zobaczyć mapę sieci. Możesz też wczytać zapisany wynik.', className='empty-state-desc'),
+                    html.Div('Wybierz projekt, skonfiguruj tryb odkrywania i zakresy, a następnie uruchom skanowanie aby zobaczyć topologię sieci.', className='empty-state-desc'),
                 ]),
                 html.Div(id='visible-count',className='muted'),cyto.Cytoscape(id='map',elements=[],layout={'name':'circle','padding':65},stylesheet=STYLES,minZoom=.05,maxZoom=3,responsive=False,style={'height':'60vh','minHeight':'350px','width':'100%'}),
                 html.Div([

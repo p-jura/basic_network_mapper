@@ -811,7 +811,7 @@ def create_panel(control, assets):
     def update_header_info(form_data, project, mode):
         """Show current project + mode in compact header."""
         if not project:
-            return "Wybierz projekt"
+            return ""
         try:
             cfg = config_read(control.root, project)
             name = str(cfg.get('name') or project)
@@ -897,17 +897,17 @@ def create_panel(control, assets):
         s4_active = s1_done and s2_done and s3_done and not s4_done
 
         s1_text = ('✓ Tryb wybrany', 'step-status ok') if s1_done else ('Wybierz tryb odkrywania', 'step-status pending')
-        s2_text = ('✓ Sieć skonfigurowana', 'step-status ok') if s2_done else ('Skonfiguruj sieć', 'step-status pending')
-        s3_text = ('✓ Zakresy ustawione', 'step-status ok') if s3_done else ('Podaj dozwolone zakresy', 'step-status pending')
+        s2_text = ('✓ Sieć skonfigurowana', 'step-status ok') if s2_done else ('Interfejs, zakres IPv4, limity', 'step-status pending')
+        s3_text = ('✓ Zakresy ustawione', 'step-status ok') if s3_done else ('Zakresy IPv4 w notacji CIDR', 'step-status pending')
 
         if not form_project:
             reason = 'Wybierz projekt'
         elif not s1_done:
             reason = 'Wybierz tryb odkrywania w kroku 1'
         elif not s2_done:
-            reason = 'Skonfiguruj sieć i zakres w kroku 2'
+            reason = 'Interfejs, zakres IPv4, limity — krok 2'
         elif not s3_done:
-            reason = 'Podaj dozwolone zakresy w kroku 3'
+            reason = 'Zakresy IPv4 w notacji CIDR — krok 3'
         elif not s4_done:
             reason = 'Sprawdź konfigurację w kroku 4'
         else:
