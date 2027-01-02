@@ -202,6 +202,17 @@ Role określają rodzaj pracy, a nie konkretny model ani dostawcę.
   [Tester manualny UI](.agents/skills/11-manual-ui-tester.md).
   Użyj roli pasującej do zadania i zawsze zweryfikuj wynik.
 
+### Triage przy wyborze roli
+
+Jeśli następna rola jest oczywista, wybierz ją bezpośrednio. Drobne zadanie
+wykonaj w sesji głównej, jeśli mieści się w jej zakresie i nie wymaga
+niezależnego sprawdzenia. Użyj [Doradcy triage](.agents/skills/12-triage.md),
+gdy niejasna granica odpowiedzialności zmienia kolejność pracy, zakres
+uprawnień lub wymagany dowód. Jeśli delegowanie jest dostępne i dozwolone,
+możesz zlecić doradcy sam wybór roli. Ten sam sposób wyboru można zastosować
+w sesji głównej. Przed przekazaniem sprawdź, czy rekomendowana rola pasuje
+do zadania i czy zachowano kryteria użytkownika.
+
 ### Klasy modeli i oszczędność limitu
 
 | Klasa | Effort | Zadania |
