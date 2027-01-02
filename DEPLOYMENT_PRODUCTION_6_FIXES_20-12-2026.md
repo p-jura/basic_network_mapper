@@ -158,22 +158,11 @@ python3.13 --version  # Should be 3.13.x
 
 ### Rollback Plan
 
-If critical issue found:
-
-```bash
-# Option 1: Quick restart
-pkill -9 -f "mapper panel"
-sleep 2
-.venv/bin/mapper panel --offline  # Test
-.venv/bin/mapper panel            # Prod
-
-# Option 2: Revert code
-git revert HEAD~6              # Revert 6 FIX'es
-git push
-
-# Option 3: Use old branch
-git checkout main~7            # Go back 7 commits
-```
+This section described the December 2026 release. For current panel checks use
+the [Phase 2 offline procedure](docs/plans/PLAN_UI_PHASE2.md). For an authorized
+rollback, identify the deployed revision, target process, active jobs and repeat
+schedule first. Restore the selected known-good revision through the repository
+PR process and verify the running panel. A restart alone does not revert code.
 
 ---
 

@@ -34,7 +34,7 @@ Dokumentacja projektu znajduje się w `docs/`; spis treści: `docs/README.md`.
 | Model danych, SQLite, izolacja projektów, historia | odpowiednie sekcje `docs/PLAN_STARTOWY.md` i `docs/poradniki/ETAP_2_MODEL_DANYCH_I_KOLEKTORY.md`; dodatkowo uzgodnienia bezpieczeństwa w `docs/WYMAGANIA_PROJEKTU.md` |
 | Interfejsy, trasy, ARP/sąsiedzi, ping, podstawowy skaner | `docs/PLAN_STARTOWY.md` §4–6, `docs/poradniki/ETAP_1_ODKRYWANIE_PODSTAWOWE.md`; zweryfikuj zachowanie platformy w kodzie i testach |
 | SNMP, SSH, FDB, VLAN, LLDP, korelacja topologii | odpowiednie sekcje `docs/PLAN_STARTOWY.md`, `docs/poradniki/ETAP_2_MODEL_DANYCH_I_KOLEKTORY.md`, wymagania dot. tylko odczytu i sekretów |
-| Panel, graf, eksport, offline | `README.md`, `docs/PLAN_STARTOWY.md` §7 i właściwe kryteria odbioru w poradnikach |
+| Panel, graf, eksport, offline | `README.md`, `docs/PLAN_STARTOWY.md` §7 i właściwy poradnik. Dla UI Phase 2 obowiązują [zatwierdzona makieta](DESIGN_UI_PHASE2.html) i [odbiór w planie Phase 2](docs/plans/PLAN_UI_PHASE2.md#faza-f--uruchomienie-i-weryfikacja). |
 | Zależności, pakowanie, licencje | `docs/PLAN_STARTOWY.md` §2, `docs/WYMAGANIA_PROJEKTU.md` — bezpłatność komponentów i zachowanie notice/licencji |
 | CI lub narzędzia repozytorium | sprawdź najpierw, czy istnieje dedykowany workflow/plan; projekt zakłada brak rozbudowanego CI/CD, nie dodawaj go bez uzasadnionej potrzeby i akceptacji |
 | Flutter/Dart | tylko gdy użytkownik jawnie wybierze odrębny wariant Flutter/Dart; wtedy użyj `docs/archiwum/flutter-dart/PLAN_APLIKACJI_TOPOLOGII_MVP.md` i `docs/archiwum/flutter-dart/PORADNIK_ETAP_0_1.md`, nie mieszaj jego kodu ze stosem Python |
@@ -186,14 +186,32 @@ Role określają rodzaj pracy, a nie konkretny model ani dostawcę.
   wymaga niezależnego review. Przekazuj wyłącznie potrzebny kontekst.
 - **Przy delegowaniu do subagenta** (Architekt, Tester, Reviewer, Debugger)
   przekaż jasno: ścieżkę zadania, cel, kryteria akceptacji, ograniczenia
-  i potrzebny kontekst. **Zweryfikuj wynik subagenta przed akceptacją.**
+  i potrzebny kontekst. Wskaż źródło oczekiwanego zachowania oraz warunki
+  odtworzenia. Przy dzieleniu zadania zachowaj w planie kryteria pozostające
+  poza bieżącym krokiem. **Zweryfikuj wynik subagenta przed akceptacją.**
 - **Role z `.agents/skills/`** to instrukcje dla agentów:
   [Architekt](.agents/skills/01-architect.md),
   [Wykonawca](.agents/skills/02-clean-coder.md),
   [Tester](.agents/skills/04-test-engineer.md),
   [Reviewer](.agents/skills/03-solid-reviewer.md),
-  [Debugger](.agents/skills/08-debugger.md).
+  [Debugger](.agents/skills/08-debugger.md),
+  [Bezpieczeństwo i wydajność](.agents/skills/05-security-performance.md),
+  [Git i GitHub](.agents/skills/07-git-github.md),
+  [Migracje SQLite](.agents/skills/09-db-migrator.md),
+  [Audyt zależności](.agents/skills/10-dependency-auditor.md),
+  [Tester manualny UI](.agents/skills/11-manual-ui-tester.md).
   Użyj roli pasującej do zadania i zawsze zweryfikuj wynik.
+
+### Triage przy wyborze roli
+
+Jeśli następna rola jest oczywista, wybierz ją bezpośrednio. Drobne zadanie
+wykonaj w sesji głównej, jeśli mieści się w jej zakresie i nie wymaga
+niezależnego sprawdzenia. Użyj [Doradcy triage](.agents/skills/12-triage.md),
+gdy niejasna granica odpowiedzialności zmienia kolejność pracy, zakres
+uprawnień lub wymagany dowód. Jeśli delegowanie jest dostępne i dozwolone,
+możesz zlecić doradcy sam wybór roli. Ten sam sposób wyboru można zastosować
+w sesji głównej. Przed przekazaniem sprawdź, czy rekomendowana rola pasuje
+do zadania i czy zachowano kryteria użytkownika.
 
 ### Klasy modeli i oszczędność limitu
 
@@ -220,7 +238,8 @@ Role określają rodzaj pracy, a nie konkretny model ani dostawcę.
   specyfikacji, jeśli wystarczy grep lub nagłówek.
 - Długie logi testów zapisuj do pliku i czytaj tylko podsumowanie oraz
   nieprzechodzące przypadki.
-- Po poprawkach ponowne review obejmuje tylko diff poprawek. Findings
+- Po poprawkach ponowne review kodu obejmuje diff poprawek. Odbiór działania
+  obejmuje również elementy zależne od zmiany (np. mapa poniżej paska filtrów). Findings
   kosmetyczne poprawia się bez kolejnej rundy. Po 2 rundach z otwartymi
   findings eskaluj do użytkownika zamiast uruchamiać kolejną.
 
@@ -232,3 +251,26 @@ zostało sprawdzone; ograniczenia/niepewność są widoczne; dokumentacja
 odpowiada zachowaniu; zależności/licencje są udokumentowane, jeśli dodano;
 diff nie zawiera przypadkowych danych ani zmian; a niewykonane testy i
 blokady są jawnie wymienione.
+
+Przy każdym zadaniu powiąż kryterium z wynikiem z właściwej warstwy.
+Przykładowo izolację danych potwierdź przez odczyt z dwóch projektów,
+a odtworzenie eksportu przez ponowny import syntetycznego wyniku.
+Oznacz osobno implementację, sprawdzenie wersji źródłowej, sprawdzenie
+paczki i odbiór operatora, jeśli zadanie obejmuje te etapy. Dla otwartego
+kryterium zapisz brakujący wynik albo decyzję o zmianie zakresu.
+
+### Odbiór zmian UI
+
+- Przy przekazaniu zadania zachowaj źródło oczekiwań i kryteria użytkownika.
+  Rozpisanie pracy na poprawki CSS lub callbacki nie zamyka żadnego kryterium.
+- Uruchom zmienioną wersję na lokalnych danych testowych. Przy wdrażaniu
+  makiety otwórz również wzorzec w tej samej przeglądarce, przy tym samym
+  rozmiarze okna i porównywalnym stanie. Dla układu zmierz dotknięte obszary;
+  dla interakcji wykonaj akcję operatora i sprawdź jej widoczny skutek.
+- W odbiorze przypisz każdemu kryterium oczekiwany i zaobserwowany wynik,
+  wersję lub test oraz status: spełnione, niespełnione albo niesprawdzone.
+  Wykorzystaj istniejący test, gdy sprawdza dokładnie to kryterium.
+  Otwarte kryterium wymaga poprawki, opisania blokady lub decyzji użytkownika.
+- Przy powtarzającym się defekcie dodaj mały test regresji. Najpierw potwierdź,
+  że na wadliwej wersji test zgłasza właśnie ten defekt, potem uruchom go po
+  poprawce. Zrzuty dołącz, gdy pomagają ocenić różnicę.

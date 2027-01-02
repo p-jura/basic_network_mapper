@@ -18,6 +18,11 @@ Aktualny kandydat to **0.5.0rc3**: czytelny panel, formularze, pomoc „i”, sa
 - [Komponenty, licencje i noty](THIRD_PARTY_NOTICES.md); oryginalne teksty pozostają w [third_party_licenses](../third_party_licenses/).
 - [MIT własnych elementów projektu — Pawel Juroszek (FL Development)](../LICENSE) i [stan prawny oraz warunki wydania](licencje/STAN_PRAWNY_I_DYSTRYBUCJA.md). Licencje bibliotek i zasobów zewnętrznych obowiązują odrębnie.
 
+## Odbiór UI Phase 2
+
+- [Makieta](../DESIGN_UI_PHASE2.html) i [plan z procedurą odbioru](plans/PLAN_UI_PHASE2.md).
+- [Audyt instrukcji agentów i sposób ich sprawdzenia](plans/AUDYT_INSTRUKCJI_AGENTOW.md).
+
 ## Poradniki
 
 - [Etap 5B — zatwierdzony plan czytelnego panelu i konfiguracji](poradniki/ETAP_5B_CZYTELNY_PANEL_I_KONFIGURACJA.md) — wdrożony 0.5.0rc3; odbiory częściowo otwarte.

@@ -1,5 +1,9 @@
 # FINALNE PODSUMOWANIE — TESTOWANIE I WDROŻENIE FAZY 1–3
 
+Raport historyczny. Do dzisiejszych prób i wyboru portu użyj
+[procedury offline w planie Phase 2](plans/PLAN_UI_PHASE2.md). Polecenia i
+identyfikatory procesów poniżej dotyczą opisanej wówczas wersji.
+
 **Data:** 20 grudnia 2026  
 **Tester:** Manual UI Tester (11-manual-ui-tester.md)  
 **Środowisko:** http://127.0.0.1:8050 (offline mode → normal mode)  

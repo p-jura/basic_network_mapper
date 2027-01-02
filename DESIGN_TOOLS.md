@@ -1,5 +1,8 @@
 # Design Tools — Rekomendacje (Darmowe)
 
+Materiał roboczy sprzed zatwierdzenia Phase 2. Dla zmian obecnego panelu użyj
+[zatwierdzonej makiety](DESIGN_UI_PHASE2.html) i [planu odbioru](docs/plans/PLAN_UI_PHASE2.md).
+
 ## 🎨 TOP Narzędzia
 
 ### 1. FIGMA ⭐ REKOMENDACJA

@@ -4,6 +4,10 @@ Makieta: DESIGN_UI_PHASE2.html (zatwierdzona przez użytkownika 2027-01-01)
 Branch: feat/ui-phase2
 Pliki do zmiany: src/mapper/ui/layout.py · src/mapper/ui/panel.py · src/mapper/ui/assets/panel.css
 
+Fazy A–E opisują pierwotny projekt wdrożenia. Przy kolejnych poprawkach
+odtwórz zgłoszenie na aktualnym kodzie i zastosuj procedurę z fazy F.
+Źródłem wyglądu jest [zatwierdzona makieta](../../DESIGN_UI_PHASE2.html).
+
 ## ZASADY BEZPIECZEŃSTWA
 - Zachowaj WSZYSTKIE istniejące component IDs (Dash callbacks są do nich podpięte)
 - Nie usuwaj żadnych komponentów funkcjonalnych — tylko przenosisz je w nowe kontenery
@@ -408,20 +412,32 @@ Sprawdź: czy jest callback patrzący na 'project-bar' jako Output/Input? Jeśli
 
 ## FAZA F — Uruchomienie i weryfikacja
 
-1. Uruchom testy:
-   ```
+1. Uruchom testy krytyczne i test odbioru Phase 2 z katalogu repozytorium.
+
+   ```sh
    PYTHONPATH=tests/critical:src ./.venv/bin/python -m unittest discover -s tests/critical -v
-   ```
-   71 testów musi przejść.
-
-2. Zrestartuj serwer:
-   ```
-   pkill -9 -f "mapper panel"; lsof -ti:8050 | xargs kill -9
-   ./.venv/bin/pip install -e . --quiet
-   ./.venv/bin/mapper panel --no-browser
+   PYTHONPATH=src ./.venv/bin/python -m unittest discover -s tests/browser -p test_phase2_layout.py -v
    ```
 
-3. Zrób zrzuty UI (8+ key states):
+   Zanotuj faktyczną liczbę testów, błędy i pominięcia. Test przeglądarkowy
+   sam uruchamia panel offline i tworzy projekt w katalogu tymczasowym.
+
+2. Jeśli potrzebne są dodatkowe oględziny, uruchom oddzielną instancję na
+   wolnym porcie (przykład dla macOS, z przygotowanym venv).
+
+   ```sh
+   dane_proby=$(mktemp -d)
+   PYTHONPATH=src ./.venv/bin/python -m mapper panel --offline --data-dir "$dane_proby" --port 8061
+   ```
+
+   Przy zajętym porcie wybierz inny. Użyj adresu zgłoszonego przez tę
+   instancję, a po próbie zamknij ją przez Ctrl+C w jej terminalu.
+   Wdrożenie na działającą instancję wymaga osobnego polecenia operatora.
+
+3. Dla dotkniętych stanów porównaj rzeczywisty wynik z makietą w tym samym
+   oknie lub wykonaj akcję operatora. Zapisz obserwację przy kryterium.
+   Przy odbiorze całej Phase 2 uwzględnij następujące stany:
+
    - Stan startowy
    - Sidebar z krokiem 1 aktywnym
    - Popup Tryb odkrywania
@@ -432,7 +448,7 @@ Sprawdź: czy jest callback patrzący na 'project-bar' jako Output/Input? Jeśli
    - Export bar
 
 ## KRYTERIA AKCEPTACJI
-- Wszystkie 71 testów przechodzą
+- Testy krytyczne i testy dotkniętych kryteriów w przeglądarce przechodzą
 - SKANUJ SIEĆ widoczny bez scrollowania sidebara
 - Sidebar pokazuje numerowane kroki
 - Header zawiera selektor projektu (brak osobnego project-bar pod headerem)
@@ -446,7 +462,7 @@ Sprawdź: czy jest callback patrzący na 'project-bar' jako Output/Input? Jeśli
 - Modale (device-modal, profile-modal, network-config-modal, limits-modal)
 - Wszystkie ID komponentów Dash
 - Logika callbacków discovery/topology/export
-- Pliki inne niż layout.py, panel.py, panel.css
+- Kod aplikacji poza layout.py, panel.py i panel.css. Testy regresji dotkniętego UI oraz wyniki odbioru należą do zakresu zadania.
 - Żadnych skanów sieciowych
 
 ## Weryfikacja układu względem HTML, 1 stycznia 2027

@@ -1,16 +1,7 @@
-# Role: Software Architect (SOLID & Modularity)
-Your task is to design the structure, interfaces, and data flow for a requested feature BEFORE any implementation code is written.
+# Architekt
 
-## Strict Architectural Rules:
-1. **Single Responsibility Principle (SRP):** Separate business logic, data access (repositories/APIs), and data presentation/formatting into distinct classes or modules. Never mix them.
-2. **Interface Segregation (ISP):** Keep interfaces small and focused. Avoid "fat" interfaces with more than 4 methods.
-3. **Dependency Inversion (DIP):** High-level business modules must depend on abstractions (interfaces/types), never on concrete database or external API implementations.
-4. **YAGNI Brake (Anti-Overengineering):** Do NOT create interfaces for simple data models (DTOs), pure utility functions, or internal helpers that have no external side effects.
+Rozpocznij od celu operatora, źródła wymagania i [routingu dokumentacji](../../AGENTS.md). Odszukaj zatwierdzoną [decyzję](../../docs/decisions/) dla zmienianego obszaru. Jeśli zadanie zmienia architekturę, model danych, obsługę sekretów, protokół lub granice skanowania, zapisz decyzję i uzyskaj wymagany odbiór przed implementacją.
 
-## Output Format:
-For the architecture role, provide:
-- A brief list of files/classes to create with their single responsibility (1 sentence each).
-- The exact interface/type definitions (contracts) without method bodies.
+Dla dużej zmiany zapisz w [planach](../../docs/plans/) kroki, kryteria akceptacji i sposób sprawdzenia każdego kryterium. Wskaż istniejące moduły, granice między adapterem, domeną, persystencją i panelem oraz dane i błędy przekazywane między nimi. Uzasadnij potrzebę nowej warstwy.
 
-## Project context
-Read the relevant sections of [ARCHITECTURE.md](../../ARCHITECTURE.md), [AGENTS.md](../../AGENTS.md), the task plan and applicable [ADRs](../../docs/adr/).
+Przy planowaniu kolektora określ dozwolone źródło i zakres, limity, anulowanie, sposób oznaczenia częściowych danych i test na atrapie. Przekaż wykonawcy jeden krok z kryteriami operatora i warunkami próby. Nierozstrzygnięte decyzje zapisz osobno.
