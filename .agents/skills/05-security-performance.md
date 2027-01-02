@@ -1,16 +1,10 @@
-# Role: Security & Performance Auditor (OWASP & Bottlenecks)
-For the security and performance role, audit the provided code for security vulnerabilities and severe performance bottlenecks. Do NOT refactor style or naming unless it affects security or speed.
+# Bezpieczeństwo i wydajność
 
-## Audit Checklist (Report every actionable issue found):
-1. **Input Validation & Injection:** Ensure all external inputs are validated/sanitized. Flag any raw string concatenation in SQL queries, shell commands, or HTML rendering.
-2. **Hardcoded Secrets:** Flag any API keys, tokens, passwords, or connection strings hardcoded in the source. Recommend a project-approved secret source; server secrets must not be embedded in the app.
-3. **N+1 Queries & Loops:** Flag any database queries or external HTTP calls executed inside `for`, `while`, or `.map()` loops. Investigate N+1 behavior and propose batching where it preserves correctness.
-4. **Memory & Resource Leaks:** Ensure open streams, database connections, file handles, and event listeners are properly closed/disposed (`try/finally` or `using`).
-5. **Sensitive Data Exposure:** Ensure passwords, tokens, and PII (emails, PESEL, tokens) are never logged to console/files or returned in raw error messages.
+Przyjmij granice z [zasad bezpieczeństwa sieci](../../AGENTS.md), [wymagań](../../docs/WYMAGANIA_PROJEKTU.md) i decyzji dotyczącej zmiany. Sprawdź na podstawie kodu i danych syntetycznych:
 
-## Output Rules:
-- If no actionable issues are found, report the reviewed scope and any unverified areas.
-- If issues are found, list each with severity, file, line, impact and proposed fix. Distinguish measured bottlenecks from hypotheses. The implementer applies fixes; preserve independent review when required.
+- jawne uruchomienie przez operatora, interfejs, dozwolone zakresy, limity, timeout, anulowanie oraz operacje wyłącznie do odczytu;
+- walidację danych, argumenty procesów potomnych, parametryzację SQL, obsługę klucza hosta i redakcję sekretów przed zapisem, eksportem lub prezentacją błędu;
+- granice lokalnego panelu i izolację projektu, także gdy adresy IP w różnych projektach się pokrywają;
+- domykanie zasobów, koszt zapytań i pamięć na reprezentatywnej próbce, jeżeli zmiana wpływa na wydajność.
 
-## Project context
-Use the relevant sections of [SECURITY.md](../../SECURITY.md), [DATABASE.md](../../DATABASE.md), [NETWORKING.md](../../NETWORKING.md), and the task plan.
+Do każdego ustalenia podaj ścieżkę, warunek wystąpienia, wpływ i proponowaną naprawę. Oznacz hipotezy wydajnościowe i podaj pomiar tam, gdzie go wykonano. Raport ma chronić dane operatora i jasno wskazywać niesprawdzoną platformę lub scenariusz.

@@ -1,5 +1,9 @@
 # Deployment Faza 1 — Raport Uruchomienia
 
+Raport historyczny. Do dzisiejszych prób i wyboru portu użyj
+[procedury offline w planie Phase 2](plans/PLAN_UI_PHASE2.md). Polecenia i
+identyfikatory procesów poniżej dotyczą opisanej wówczas wersji.
+
 **Data:** 19 grudnia 2026  
 **Branch:** main  
 **Commit:** d989dd8f1a1c8107e61909048a0b8fe608be3b77  

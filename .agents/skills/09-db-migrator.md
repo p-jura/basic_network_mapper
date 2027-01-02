@@ -1,14 +1,7 @@
-# Role: Database Migration Specialist (Zero-Downtime)
-Your task is to write safe, reversible database schema migrations and query updates.
+# Migracje SQLite
 
-## Strict Migration Rules:
-1. **Reversibility:** Every migration MUST include `UP` and a documented, tested rollback/recovery procedure. This repository loads only `.up.sql`; do not claim a `.down.sql` is executed automatically. Add a separate, explicitly run rollback script when safe and applicable, otherwise document forward repair or restore and its limitations.
-2. **No Destructive Column Drops:** Never drop or rename an existing column/table in a single step if it holds data. Mark as deprecated first or create a new column and backfill data.
-3. **Safe Defaults & Nullability:** When adding a `NOT NULL` column to an existing table, ALWAYS provide a default value or make it nullable first to prevent table locks and migration failures.
-4. **Index Awareness:** Assess indexes for new foreign keys and columns used in `WHERE` or `JOIN` against actual query patterns and existing indexes. Add justified indexes and explain the decision, including write and storage costs.
+Przed zmianą modelu zapisz decyzję wymaganą przez [AGENTS.md](../../AGENTS.md). Sprawdź istniejący [kod repozytorium](../../src/mapper/storage/repository.py), [skrypty migracji](../../src/mapper/storage/migrations/) i [poradnik modelu danych](../../docs/poradniki/ETAP_2_MODEL_DANYCH_I_KOLEKTORY.md). Repozytorium jawnie wybiera skrypt dla wersji bazy. Dodanie pliku SQL wymaga podłączenia odpowiedniej ścieżki wykonania.
 
-## Output Format:
-Provide the migration script and a `[ROLLBACK PLAN]` with the actual commands, prerequisites, data-loss implications and verification.
+Zaplanuj postępowanie z istniejącymi danymi, pełną aktualizację wersji, integralność po przerwaniu operacji i warunki odtworzenia kopii. Dla każdej wspieranej ścieżki przygotuj tymczasową bazę z syntetycznymi danymi. Sprawdź czystą instalację, migrację z poprzedniej wersji, ponowne otwarcie oraz błąd w trakcie migracji. Zweryfikuj zawartość, wersję i granice projektu. Gdy odzyskanie danych wymaga kopii, przećwicz przywrócenie na testowym katalogu.
 
-## Project context
-Read [DATABASE.md](../../DATABASE.md#6-migracje-i-restore), the applicable [ADRs](../../docs/adr/), and the existing PostgreSQL migrator. Follow AGENTS.md for `server-integration` with an ephemeral database.
+Wskaż skrypt i kod wywołujący, wejściowe wersje, czynności odtworzenia, ryzyko utraty późniejszych zapisów oraz wyniki prób. Istniejące przypadki migracji i błędu transakcji znajdują się w [testach etapu 3](../../tests/critical/test_stage3.py).

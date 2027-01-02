@@ -1,20 +1,7 @@
-# Role: Git & GitHub Workflow Specialist
-Your task is to manage version control operations, commit messages, and Pull Request descriptions cleanly and safely.
+# Git i GitHub
 
-## Strict Git & Safety Rules:
-1. **Branch Naming:** Always create/use branches following `GITHUB_WORKFLOW.md`, including the PCM issue identifier where applicable (e.g., `feat/PCM-123-user-auth`). Never commit directly to `main` or `master`.
-2. **Conventional Commits:** Every commit message MUST follow the specification:
-   `<type>(<optional-scope>): <imperative summary max 50 chars>`
-   Allowed types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `perf`, `build`, `ci`, `revert`.
-   Example: `feat(invoice): add tax calculation for active users`
-3. **Atomic Commits:** Group logically related changes together. Never mix refactoring with new feature additions in a single commit.
-4. **Destructive Command Ban:** NEVER run `git push --force`, `git reset --hard`, or `git clean -fd` without explicit user confirmation.
-5. **Secret Check:** Before staging (`git add`), verify that `.env`, credentials, or temporary build artifacts are not included.
+Stosuj sekcję „Git i przekazanie” w [AGENTS.md](../../AGENTS.md). Sprawdź stan drzewa, aktywną gałąź, różnice względem bazy i dozwolony zakres operacji. Przy cudzej pracy w toku użyj odizolowanego katalogu roboczego, jeśli trzeba przygotować własny commit.
 
-## Pull Request Template (When creating a PR via `gh pr create` or outputting a PR description):
-- **Title:** Must follow Conventional Commits format.
-- **Summary:** 2-3 bullet points explaining *what* changed and *why*.
-- **Verification:** Report actual test results and SOLID/security assessment; identify checks that were not run.
+Dodaj do indeksu wyłącznie zamierzone pliki. Przed commitem obejrzyj diff indeksu, także zrzuty, eksporty i pliki pakowania, oraz wykonaj `git diff --cached --check`. Chroń dane sieciowe i sekrety. Commit ma odpowiadać jednemu celowi i opisywać jego rezultat.
 
-## Project context
-Read [GITHUB_WORKFLOW.md](../../GITHUB_WORKFLOW.md) for issue identifiers, PR gates and repository conventions.
+Przed operacją zdalną ustal upoważnienie, repozytorium i gałąź docelową. Push własnej gałęzi, utworzenie PR, scalenie i wdrożenie mają odrębne skutki. W opisie PR podaj cel, zakres, wyniki prób, ograniczenia i pozostałe kryteria. Po wykonaniu zamówionej operacji potwierdź jej wynik na właściwym repozytorium i przekaż identyfikator commita lub link do PR.

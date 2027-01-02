@@ -1,5 +1,8 @@
 # Design Prompt — Mapper sieci v0.5.0rc3
 
+Materiał roboczy sprzed zatwierdzenia Phase 2. Dla zmian obecnego panelu użyj
+[zatwierdzonej makiety](DESIGN_UI_PHASE2.html) i [planu odbioru](docs/plans/PLAN_UI_PHASE2.md).
+
 ## Kontekst aplikacji
 
 **Mapper sieci** to desktop aplikacja (Python 3.13 + Dash) do mapowania lokalnych sieci IPv4.
